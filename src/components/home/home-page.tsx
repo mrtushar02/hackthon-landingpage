@@ -1,6 +1,7 @@
 "use client";
 
 import { EventWhy } from "./sections/event";
+import { EndlessGallery } from "./sections/endless-gallery";
 import { FinalCta } from "./sections/final-cta";
 import { SiteFooter } from "./sections/footer";
 import { Guidelines } from "./sections/guidelines";
@@ -19,8 +20,9 @@ import { Tracks } from "./sections/tracks";
 /**
  * INNOVATEX 6.0 — public homepage.
  * GTA6 Vice-sunset identity in pure liquid glass: cinematic hero (untouched),
- * sunset marquee, numbered story chapters (01–09) with scroll-driven motion,
- * rolling Counter stats, run-of-show timeline and the guidelines playbook.
+ * sunset marquee, numbered story chapters (01–10) with scroll-driven motion,
+ * the open world (with About Us + Contact panels) and the endless gallery
+ * landing after the partners, followed by crew, home base and final CTA.
  */
 export function HomePage() {
   return (
@@ -31,12 +33,13 @@ export function HomePage() {
         <Hero />
         <Marquee />
         <EventWhy />
-        <Journey />
         <RunOfShow />
         <Tracks />
         <Guidelines />
         <Prizes />
         <Sponsors />
+        <Journey />
+        <EndlessGallery />
         <Team />
         <Giet />
         <FinalCta />

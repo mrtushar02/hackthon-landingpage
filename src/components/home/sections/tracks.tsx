@@ -20,7 +20,7 @@ const TRACK_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * 04 / THE CHALLENGE — sticky editorial column on the left; track rows on
+ * 03 / THE CHALLENGE — sticky editorial column on the left; track rows on
  * the right glide in alternately from each side over a dim build-room
  * backdrop. Each row carries an accent icon tile and a hover slide cue.
  */
@@ -33,7 +33,7 @@ export function Tracks() {
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left — sticky intro column */}
           <SlideIn direction="left" className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-            <Eyebrow index="04" label="The Challenge" />
+            <Eyebrow index="03" label="The Challenge" />
             <h2
               id="tracks-title"
               className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"

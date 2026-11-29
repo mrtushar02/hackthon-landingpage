@@ -445,8 +445,88 @@ export const worldCounters = [
   { id: "mission", value: 1, label: "Shared mission" },
 ];
 
+/* ------------------------------------------------------------------ */
+/* 07 / The Open World — closing "About Us" and "Contact" panels       */
+/* ------------------------------------------------------------------ */
+
+/** The About Us panel story — who engineers InnovateX. */
+export const aboutStory = {
+  chip: "About Us",
+  body: "InnovateX is engineered by the GIET innovation community — students, faculty and industry mentors who believe one relentless weekend can change a trajectory. Six editions in, classroom ideas here have grown into funded startups and national-stage wins.",
+};
+
+/** Rolling stat numbers shown inside the About Us panel. */
+export const aboutStats = [
+  { id: "editions", value: 6, suffix: "", label: "Editions strong" },
+  { id: "builders", value: 400, suffix: "+", label: "Builders last season" },
+  { id: "mentors", value: 30, suffix: "+", label: "Mentors on the floor" },
+] as const;
+
+/** One row of the Contact panel — phone, social or venue line. */
+export interface ContactChannel {
+  id: string;
+  label: string;
+  value: string;
+  /** Absolute href (tel:/https:) or null for a plain venue line. */
+  href: string | null;
+  icon: string; // lucide icon name hint
+  accent: string; // css color
+}
+
+/** Direct lines to the InnovateX 6.0 organizing desk. */
+export const contactChannels: ContactChannel[] = [
+  {
+    id: "call-chiranjeeb",
+    label: "Event desk",
+    value: "+91 6371850005",
+    href: "tel:+916371850005",
+    icon: "phone",
+    accent: "#ff9b58",
+  },
+  {
+    id: "call-sidhu",
+    label: "Event desk",
+    value: "+91 8018262335",
+    href: "tel:+918018262335",
+    icon: "phone-call",
+    accent: "#ff9b58",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    value: "@innovatex_5.0_giet",
+    href: "https://www.instagram.com/innovatex_5.0_giet",
+    icon: "instagram",
+    accent: "#e15aa8",
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    value: "GIET Hackathon Club",
+    href: "https://www.linkedin.com/company/giet-hackathon-club-baniatangi/",
+    icon: "linkedin",
+    accent: "#7fd4e0",
+  },
+  {
+    id: "campus-web",
+    label: "Campus",
+    value: "giet.edu.in",
+    href: "https://giet.edu.in/",
+    icon: "globe",
+    accent: "#8d47e8",
+  },
+  {
+    id: "venue",
+    label: "Find us",
+    value: "GIET Baniatangi, Odisha",
+    href: null,
+    icon: "map-pin",
+    accent: "#7ef29d",
+  },
+];
+
 /**
- * The 05 / Guidelines playbook — rules of the game, judging split and
+ * The 04 / Guidelines playbook — rules of the game, judging split and
  * tips for a strong weekend, following the official InnovateX guideline set.
  */
 export const guidelines: GuidelineCard[] = [

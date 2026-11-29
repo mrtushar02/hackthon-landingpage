@@ -25,7 +25,7 @@ export function Team() {
 
       <SectionContainer className="relative z-10">
         <SlideIn direction="up">
-          <Eyebrow index="08" label="The Crew" />
+          <Eyebrow index="09" label="The Crew" />
           <h2
             id="team-title"
             className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"

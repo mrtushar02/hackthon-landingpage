@@ -92,7 +92,7 @@ export function Guidelines() {
       <SectionContainer className="relative z-10">
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <SlideIn direction="left" className="lg:col-span-7">
-            <Eyebrow index="05" label="Guidelines" />
+            <Eyebrow index="04" label="Guidelines" />
             <h2
               id="guidelines-title"
               className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"

@@ -7,11 +7,12 @@ import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import { scrollToSection } from "../shared";
 
 const EXPLORE_LINKS = [
-  { id: "world", label: "World" },
   { id: "schedule", label: "Run of Show" },
   { id: "tracks", label: "Tracks" },
   { id: "guidelines", label: "Guidelines" },
   { id: "prizes", label: "Rewards" },
+  { id: "world", label: "Open World" },
+  { id: "gallery", label: "Gallery" },
   { id: "giet", label: "GIET" },
 ];
 

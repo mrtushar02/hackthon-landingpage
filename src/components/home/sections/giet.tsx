@@ -56,7 +56,7 @@ export function Giet() {
 
           {/* Right — venue intro */}
           <SlideIn direction="right" delay={0.12} distance={110} className="lg:col-span-6">
-            <Eyebrow index="09" label="The Home Base" />
+            <Eyebrow index="10" label="The Home Base" />
             <h2
               id="giet-title"
               className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"

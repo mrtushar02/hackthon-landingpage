@@ -22,7 +22,7 @@ export function Prizes() {
 
       <SectionContainer className="relative z-10">
         <SlideIn direction="up" className="mx-auto max-w-3xl text-center">
-          <Eyebrow index="06" label="The Rewards" />
+          <Eyebrow index="05" label="The Rewards" />
           <h2
             id="prizes-title"
             className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"

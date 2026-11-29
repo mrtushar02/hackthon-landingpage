@@ -16,7 +16,7 @@ export function Sponsors() {
     <Section id="sponsors" labelledBy="sponsors-title" className="overflow-hidden">
       <SectionContainer>
         <SlideIn direction="up">
-          <Eyebrow index="07" label="Partners" />
+          <Eyebrow index="06" label="Partners" />
           <h2
             id="sponsors-title"
             className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"

@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 const PHASE_ICONS: LucideIcon[] = [Ticket, WandSparkles, Flag, Code2, PartyPopper, Trophy];
 
 /**
- * 03 / THE RUN OF SHOW — "Six phases. One weekend."
+ * 02 / THE RUN OF SHOW — "Six phases. One weekend."
  * Mission-timeline: a sunset spine draws itself as you scroll while phase
  * cards zig-zag in from the left and right, each stamped with a ghost
  * phase number, exact time and a phase icon.
@@ -38,7 +38,7 @@ export function RunOfShow() {
         {/* Header */}
         <div className="grid items-end gap-8 lg:grid-cols-12">
           <SlideIn direction="left" className="lg:col-span-8">
-            <Eyebrow index="03" label="The Run of Show" />
+            <Eyebrow index="02" label="The Run of Show" />
             <h2
               id="schedule-title"
               className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"

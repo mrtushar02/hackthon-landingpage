@@ -10,17 +10,32 @@ import {
   type MotionValue,
 } from "framer-motion";
 import {
+  Globe,
+  Instagram,
+  Linkedin,
+  MapPin,
+  Phone,
+  PhoneCall,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  aboutStats,
+  aboutStory,
+  contactChannels,
   journeyRegions,
   worldCounters,
   zonePins,
+  type ContactChannel,
   type JourneyRegion,
   type ZonePin,
 } from "@/lib/content/event-data";
+import { navigate } from "@/lib/router";
 import { Counter } from "@/components/ui/counter";
-import { Eyebrow } from "@/components/home/shared";
+import { Eyebrow, PillPrimary } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 
-const TOTAL = journeyRegions.length + 1;
+/** Intro + four chapters + About Us + Contact = seven pinned panels. */
+const TOTAL = journeyRegions.length + 3;
 /** Crossfade width, expressed as a fraction of total scroll progress. */
 const FADE = 0.07;
 const INTRO_PIN_LABELS = ["01 · PURI", "02 · EKAMRA", "04 · GIET HQ"];
@@ -48,6 +63,60 @@ function usePanelVisibility(opacity: MotionValue<number>) {
 interface IntroPanelProps {
   progress: MotionValue<number>;
   active: boolean;
+}
+
+/** Lucide lookup for the Contact panel channel rows. */
+const CONTACT_ICONS: Record<string, LucideIcon> = {
+  phone: Phone,
+  "phone-call": PhoneCall,
+  instagram: Instagram,
+  linkedin: Linkedin,
+  globe: Globe,
+  "map-pin": MapPin,
+};
+
+/** One compact contact row — an anchor when a href exists, plain tile otherwise. */
+function ContactRow({ channel }: { channel: ContactChannel }) {
+  const Icon = CONTACT_ICONS[channel.icon] ?? MapPin;
+  const body = (
+    <>
+      <span
+        aria-hidden
+        className="glass-chip flex size-7 shrink-0 items-center justify-center rounded-lg"
+        style={{ color: channel.accent }}
+      >
+        <Icon className="size-3.5" />
+      </span>
+      <span className="min-w-0 text-left">
+        <span className="block font-hud text-[8.5px] font-semibold uppercase tracking-[0.22em] text-ivory/45">
+          {channel.label}
+        </span>
+        <span className="block truncate text-[11px] font-semibold text-ivory/90 sm:text-xs">
+          {channel.value}
+        </span>
+      </span>
+    </>
+  );
+  const cls =
+    "glass flex items-center gap-2 rounded-2xl p-2 transition duration-300 hover:-translate-y-0.5";
+
+  if (!channel.href) {
+    return <div className={cls}>{body}</div>;
+  }
+  const external = channel.href.startsWith("http");
+  return (
+    <a
+      href={channel.href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      aria-label={`${channel.label}: ${channel.value}`}
+      className={cn(
+        cls,
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50"
+      )}
+    >
+      {body}
+    </a>
+  );
 }
 
 /** Panel 0 — "Odisha is your world" title card over the coastal artwork. */
@@ -88,7 +157,7 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
 
       <div className="relative flex h-full items-center justify-center px-6">
         <div className="max-w-3xl text-center">
-          <Eyebrow index="02" label="The Open World" />
+          <Eyebrow index="07" label="The Open World" />
           <h2 className="mt-5 font-display text-5xl font-black leading-[1.0] tracking-tight text-ivory sm:text-7xl">
             ODISHA IS YOUR
             <br />
@@ -114,6 +183,128 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Second-to-last panel — "About Us": the community behind InnovateX. */
+function AboutPanel({ progress, active }: IntroPanelProps) {
+  const opacity = usePanelOpacity(progress, journeyRegions.length + 1);
+  const visibility = usePanelVisibility(opacity);
+
+  return (
+    <motion.div
+      aria-hidden={!active}
+      style={{
+        opacity,
+        visibility,
+        zIndex: journeyRegions.length + 2,
+        pointerEvents: active ? "auto" : "none",
+      }}
+      className="absolute inset-0"
+    >
+      <img
+        src="/images/about-odisha.webp"
+        alt=""
+        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40"
+        draggable={false}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/35 to-midnight/65"
+      />
+
+      <div className="relative flex h-full items-center justify-center px-6">
+        <div className="glass glass-sheen w-full max-w-2xl rounded-[2rem] p-7 text-center sm:p-10">
+          <span className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/80">
+            <span aria-hidden className="size-1.5 rounded-full bg-gta-pink" />
+            {aboutStory.chip}
+          </span>
+          <h3 className="mt-5 font-display text-3xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl">
+            BUILT BY THE
+            <br />
+            <span className="text-gradient-brand">COMMUNITY.</span>
+          </h3>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ivory/70 sm:text-base">
+            {aboutStory.body}
+          </p>
+          <div className="mt-8 flex justify-center gap-8 sm:gap-14">
+            {aboutStats.map((stat) => (
+              <div key={stat.id}>
+                <Counter
+                  value={stat.value}
+                  suffix={stat.suffix}
+                  fontSize="clamp(1.9rem, 4.5vw, 2.7rem)"
+                  fontWeight={800}
+                  textColor="#f4f1ea"
+                  duration={1}
+                  stagger={0.06}
+                  bounce={0.22}
+                />
+                <p className="mt-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/50">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Final panel — "Contact": direct lines to the organizing desk. */
+function ContactPanel({ progress, active }: IntroPanelProps) {
+  const opacity = usePanelOpacity(progress, journeyRegions.length + 2);
+  const visibility = usePanelVisibility(opacity);
+
+  return (
+    <motion.div
+      aria-hidden={!active}
+      style={{
+        opacity,
+        visibility,
+        zIndex: journeyRegions.length + 3,
+        pointerEvents: active ? "auto" : "none",
+      }}
+      className="absolute inset-0"
+    >
+      <img
+        src="/images/map-bg.webp"
+        alt=""
+        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35"
+        draggable={false}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/30 to-midnight/60"
+      />
+
+      <div className="relative flex h-full items-center justify-center px-4 sm:px-6">
+        <div className="glass glass-sheen w-full max-w-lg rounded-[2rem] p-5 sm:p-8">
+          <div className="text-center">
+            <span className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/80">
+              <span aria-hidden className="size-1.5 rounded-full bg-sunset-orange" />
+              Contact
+            </span>
+            <h3 className="mt-5 font-display text-3xl font-black leading-[1.02] tracking-tight text-ivory sm:text-4xl">
+              TALK TO THE <span className="text-gradient-brand">DESK.</span>
+            </h3>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6">
+            {contactChannels.map((channel) => (
+              <ContactRow key={channel.id} channel={channel} />
+            ))}
+          </div>
+
+          <div className="mt-6 text-center">
+            <PillPrimary onClick={() => navigate("register")} className="w-full sm:w-auto">
+              Register your crew
+            </PillPrimary>
           </div>
         </div>
       </div>
@@ -197,10 +388,11 @@ function ChapterPanel({ region, pin, index, progress, active }: ChapterPanelProp
 }
 
 /**
- * THE JOURNEY — the GTA × Odisha scroll story. A ~520vh section pins a
- * full-screen viewport; scrolling cross-fades from the intro title card
- * through the four chapters (coast → Puri → Bhubaneswar → GIET campus)
- * with per-panel parallax and a chapter progress rail.
+ * THE OPEN WORLD (07) — the GTA × Odisha scroll story. A ~700vh section
+ * pins a full-screen viewport; scrolling cross-fades from the intro title
+ * card through the four chapters (coast → Puri → Bhubaneswar → GIET
+ * campus) and closes with About Us and Contact panels, with per-panel
+ * parallax and a chapter progress rail.
  */
 export function Journey() {
   const wrapRef = useRef<HTMLElement>(null);
@@ -231,14 +423,16 @@ export function Journey() {
       id: region.id,
       label: `Chapter ${region.chapter} — ${region.name}`,
     })),
+    { id: "about", label: "About Us — the community behind InnovateX" },
+    { id: "contact", label: "Contact — talk to the desk" },
   ];
 
   return (
     <section
       id="world"
       ref={wrapRef}
-      aria-label="The open world — Odisha in four chapters"
-      className="relative h-[520vh] bg-midnight"
+      aria-label="The open world — Odisha in four chapters, about InnovateX and contact"
+      className="relative h-[700vh] bg-midnight"
     >
       <div className="sticky top-0 h-screen overflow-hidden">
         <IntroPanel progress={scrollYProgress} active={active === 0} />
@@ -252,6 +446,14 @@ export function Journey() {
             active={active === i + 1}
           />
         ))}
+        <AboutPanel
+          progress={scrollYProgress}
+          active={active === journeyRegions.length + 1}
+        />
+        <ContactPanel
+          progress={scrollYProgress}
+          active={active === journeyRegions.length + 2}
+        />
 
         {/* Chapter progress rail */}
         <div className="absolute right-4 top-1/2 z-30 -translate-y-1/2 sm:right-8">
