@@ -338,7 +338,7 @@ function WorldLoading({ onEnter }: { onEnter: () => void }) {
     const start = performance.now();
     let raf = 0;
     const tick = () => {
-      const t = Math.min((performance.now() - start) / 2200, 1);
+      const t = Math.min((performance.now() - start) / 2000, 1);
       setProgress(Math.round(t * 100));
       if (t >= 1) {
         setReady(true);
@@ -350,85 +350,98 @@ function WorldLoading({ onEnter }: { onEnter: () => void }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const stepIndex = Math.min(Math.floor((progress / 100) * LOADING_STEPS.length), LOADING_STEPS.length - 1);
+  const stepIndex = Math.min(
+    Math.floor((progress / 100) * LOADING_STEPS.length),
+    LOADING_STEPS.length - 1
+  );
 
   return (
-    <div className="absolute inset-0 bg-midnight flex flex-col overflow-hidden">
-      {/* ambient glows */}
-      <div className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full bg-electric-purple/20 blur-[140px] animate-pulse-glow" />
-      <div className="absolute -bottom-52 -right-40 w-[620px] h-[620px] rounded-full bg-neon-pink/15 blur-[150px] animate-pulse-glow" />
-      {/* grid floor */}
+    <div className="absolute inset-0 bg-midnight overflow-hidden">
+      {/* cinematic backdrop */}
       <div
-        className="absolute inset-x-0 bottom-0 h-1/2 opacity-25"
+        className="absolute inset-0 opacity-45"
         style={{
-          backgroundImage:
-            "linear-gradient(rgba(66,201,222,0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(66,201,222,0.25) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "linear-gradient(to top, black, transparent)",
-          WebkitMaskImage: "linear-gradient(to top, black, transparent)",
+          backgroundImage: "url(/images/hero-bg.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          filter: "saturate(0.85)",
         }}
       />
+      <div className="absolute inset-0 bg-gradient-to-b from-midnight/70 via-midnight/55 to-midnight" />
 
-      <div className="relative flex-1 flex flex-col items-center justify-center p-6 gap-8">
-        <div className={`flex flex-col items-center ${reduced ? "" : "animate-float"}`}>
-          <ButterflyMark size={110} glow />
+      {/* soft ambient light — no neon */}
+      <div className="ambient-orb left-[8%] top-[16%] w-[420px] h-[420px] bg-electric-purple/35" />
+      <div className="ambient-orb right-[6%] bottom-[12%] w-[460px] h-[460px] bg-neon-pink/25" />
+
+      <div className="relative h-full flex flex-col items-center justify-center p-6 gap-7 overflow-y-auto scrollbar-cinematic">
+        {/* brand art in liquid glass */}
+        <div
+          className={`glass glass-sheen rounded-3xl p-2.5 max-w-[min(92vw,560px)] ${reduced ? "" : "animate-float"}`}
+        >
+          { }
+          <img
+            src="/brand/innovatex-neon.png"
+            alt="INNOVATEX 6.0 brand emblem"
+            className="w-full rounded-2xl object-cover select-none"
+            draggable={false}
+          />
         </div>
 
-        <div className="text-center space-y-3">
-          <div className="font-hud tracking-[0.5em] text-cyan-brand text-xs uppercase">
-            InnovateX 6.0 presents
+        <div className="text-center space-y-2.5">
+          <div className="font-hud tracking-[0.55em] text-cyan-brand/80 text-[11px] uppercase">
+            GIET innovation community presents
           </div>
-          <h1 className="font-display font-black text-4xl md:text-6xl text-ivory title-stroke uppercase">
+          <h1 className="font-display font-black text-4xl md:text-6xl text-ivory title-stroke uppercase leading-none">
             Odisha <span className="text-gradient-brand">—</span> The Next Frontier
           </h1>
-          <p className="text-muted-foreground max-w-md mx-auto text-sm md:text-base">
-            An open-world journey from the Coastal Highway to the GIET Innovation
-            Campus. Walk, drive, discover — then register for the hackathon.
+          <p className="text-ivory/60 max-w-md mx-auto text-sm md:text-[15px] leading-relaxed">
+            An open-world journey along the Bay of Bengal — walk, drive and
+            discover, then register for the hackathon at the GIET campus.
           </p>
         </div>
 
         {/* progress */}
-        <div className="w-full max-w-md space-y-3">
-          <div className="h-1.5 rounded-full bg-navy-light overflow-hidden">
+        <div className="w-full max-w-md space-y-2.5">
+          <div className="h-1.5 rounded-full bg-white/8 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue transition-[width] duration-200"
+              className="h-full rounded-full bg-gradient-to-r from-neon-pink/80 via-electric-purple/80 to-electric-blue/80 transition-[width] duration-200"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <div className="font-hud tracking-[0.25em] text-[11px] uppercase text-ivory/60 text-center">
+          <div className="font-hud tracking-[0.28em] text-[10px] uppercase text-ivory/50 text-center">
             {!ready ? LOADING_STEPS[stepIndex] : "World ready"}
           </div>
         </div>
 
-        {/* feature chips */}
-        <div className="flex flex-wrap justify-center gap-3">
+        {/* feature chips — liquid glass */}
+        <div className="hidden md:flex flex-wrap justify-center gap-3">
           {[
             { icon: Gamepad2, label: "Third-person exploration" },
             { icon: Zap, label: "Coastal GT driving" },
-            { icon: Map, label: "Six districts to discover" },
-            { icon: Volume2, label: "Spatial audio engine" },
+            { icon: Map, label: "Puri · Bhubaneswar · GIET" },
+            { icon: Volume2, label: "Spatial audio" },
           ].map((f) => (
             <div
               key={f.label}
-              className="glass-chip rounded-full px-4 py-2 flex items-center gap-2 text-xs text-ivory/75"
+              className="glass-chip rounded-full px-4 py-2 flex items-center gap-2 text-xs text-ivory/70"
             >
-              <f.icon className="h-3.5 w-3.5 text-cyan-brand" />
+              <f.icon className="h-3.5 w-3.5 text-cyan-brand/90" />
               {f.label}
             </div>
           ))}
         </div>
 
         {/* enter */}
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-2.5">
           <Button
             size="lg"
             onClick={onEnter}
             disabled={!ready}
-            className="text-lg px-10 py-6 rounded-full bg-gradient-to-r from-neon-pink to-electric-purple hover:opacity-95 text-white glow-pink disabled:opacity-40"
+            className="rounded-full px-10 py-6 text-base font-semibold bg-ivory text-midnight hover:bg-white disabled:opacity-40 transition-colors"
           >
-            {ready ? "ENTER WORLD" : "PREPARING…"}
+            {ready ? "Enter the frontier" : "Preparing…"}
           </Button>
-          <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+          <div className="text-[11px] text-ivory/45 flex items-center gap-1.5">
             <Volume2 className="h-3.5 w-3.5" />
             Headphones recommended — original spatial audio starts on entry
           </div>
@@ -436,9 +449,9 @@ function WorldLoading({ onEnter }: { onEnter: () => void }) {
 
         <button
           onClick={() => navigate("home")}
-          className="absolute top-4 left-4 glass-chip rounded-full pl-3 pr-4 py-2 flex items-center gap-2 text-ivory/80 hover:text-white text-xs font-hud tracking-[0.2em] uppercase"
+          className="glass-chip rounded-full pl-3 pr-4 py-2 flex items-center gap-2 text-ivory/75 hover:text-white text-xs font-hud tracking-[0.2em] uppercase"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to site
+          <ArrowLeft className="h-4 w-4" /> Skip to the site
         </button>
       </div>
     </div>
@@ -468,7 +481,7 @@ function WebGLFallback() {
       <div className="flex flex-wrap justify-center gap-3">
         <Button
           onClick={() => navigate("register")}
-          className="bg-gradient-to-r from-neon-pink to-electric-purple text-white"
+          className="bg-ivory text-midnight hover:bg-white"
         >
           Register Now
         </Button>

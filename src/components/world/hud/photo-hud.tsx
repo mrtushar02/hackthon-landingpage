@@ -55,7 +55,7 @@ export function PhotoHud({ onExit }: { onExit: () => void }) {
         <Button
           size="lg"
           onClick={capture}
-          className="rounded-full bg-gradient-to-r from-neon-pink to-electric-purple hover:opacity-90 text-white px-8"
+          className="rounded-full bg-ivory text-midnight hover:bg-white px-8 font-semibold"
         >
           <Download className="h-4 w-4 mr-2" /> Capture
         </Button>

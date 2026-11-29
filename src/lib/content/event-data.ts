@@ -71,6 +71,23 @@ export interface OdishaSpot {
   image: string;
 }
 
+/** One chapter of the cinematic "Odisha journey" scroll story on the homepage. */
+export interface JourneyRegion {
+  id: string;
+  chapter: string; // "01"–"04"
+  name: string;
+  description: string;
+  image: string;
+}
+
+/** Spirit-of-the-event guidelines (non-invented, generic code of conduct). */
+export interface Guideline {
+  id: string;
+  icon: string; // lucide icon name hint
+  title: string;
+  description: string;
+}
+
 export const eventConfig = {
   name: "INNOVATEX",
   edition: "6.0",
@@ -295,33 +312,65 @@ export const schedule: ScheduleItem[] = [
   },
 ];
 
+/**
+ * Award categories for INNOVATEX 6.0 (6 official awards).
+ * Amounts are intentionally null — prize money is announced at the event.
+ * NOTE: ids changed from p1..p3 to semantic ids (winner, first-runners-up, ...).
+ */
 export const prizes: Prize[] = [
   {
-    id: "p1",
-    title: "Grand Prize",
+    id: "winner",
+    title: "Winner",
     amount: null,
-    category: "Championship",
-    benefits: ["Winner trophy", "Certificate", "Mentorship session"],
+    category: "Champion Team",
+    benefits: ["Winner trophy", "Certificates", "Champion recognition"],
     sponsor: null,
     accent: "#ff9b58",
   },
   {
-    id: "p2",
-    title: "Track Winners",
+    id: "first-runners-up",
+    title: "1st Runners Up",
     amount: null,
-    category: "Per Track",
-    benefits: ["Track trophy", "Certificate", "Community recognition"],
+    category: "Second Place",
+    benefits: ["Runners-up trophy", "Certificates"],
     sponsor: null,
-    accent: "#f044a8",
+    accent: "#8d47e8",
   },
   {
-    id: "p3",
-    title: "Special Awards",
+    id: "best-design",
+    title: "Best Design",
     amount: null,
-    category: "Jury's Choice",
-    benefits: ["Recognition plaque", "Certificate"],
+    category: "Jury Award",
+    benefits: ["Recognition plaque", "Certificates"],
     sponsor: null,
-    accent: "#42c9de",
+    accent: "#e15aa8",
+  },
+  {
+    id: "most-innovative",
+    title: "Most Innovative",
+    amount: null,
+    category: "Jury Award",
+    benefits: ["Recognition plaque", "Certificates"],
+    sponsor: null,
+    accent: "#3d84e8",
+  },
+  {
+    id: "peoples-choice",
+    title: "People's Choice",
+    amount: null,
+    category: "Audience Award",
+    benefits: ["Audience trophy", "Certificates"],
+    sponsor: null,
+    accent: "#7fd4e0",
+  },
+  {
+    id: "dark-horse",
+    title: "Dark Horse Award",
+    amount: null,
+    category: "Wildcard Excellence",
+    benefits: ["Recognition plaque", "Certificates"],
+    sponsor: null,
+    accent: "#2e7d5b",
   },
 ];
 
@@ -449,6 +498,73 @@ export const odishaSpots: OdishaSpot[] = [
     description:
       "World-famous ikat weaves in red, white and black — the same threads that inspire our protagonist's gamucha.",
     image: "/images/odisha-textile.png",
+  },
+];
+
+/**
+ * The four chapters of the homepage scroll story — a cinematic drive
+ * across Odisha that ends at the GIET Innovation Campus.
+ */
+export const journeyRegions: JourneyRegion[] = [
+  {
+    id: "coast",
+    chapter: "01",
+    name: "The Coastal Road",
+    description:
+      "Palm-lined highway, the Bay of Bengal on your right and dusk settling over the water — where every journey begins.",
+    image: "/images/region-coast.png",
+  },
+  {
+    id: "puri",
+    chapter: "02",
+    name: "The Sacred City",
+    description:
+      "Puri — ancient spires over golden sands, where a millennium of heritage watches over the modern world.",
+    image: "/images/region-puri.png",
+  },
+  {
+    id: "bhubaneswar",
+    chapter: "03",
+    name: "The Temple Metropolis",
+    description:
+      "Bhubaneswar — the city of temples turned tech corridor, where Kalinga stone meets startup energy.",
+    image: "/images/region-bhubaneswar.png",
+  },
+  {
+    id: "campus",
+    chapter: "04",
+    name: "The Innovation Campus",
+    description:
+      "GIET, Baniatangi — the final destination. Where ideas meet mentors, stages and the judges' table.",
+    image: "/images/region-campus.png",
+  },
+];
+
+/** Spirit-of-the-event expectations shown as a compact strip on the homepage. */
+export const guidelines: Guideline[] = [
+  {
+    id: "g-team",
+    icon: "users",
+    title: "Form a team",
+    description: "Register as a team and build together — solo entries follow the same registration flow.",
+  },
+  {
+    id: "g-window",
+    icon: "clock",
+    title: "Build within the event window",
+    description: "All development happens inside the announced hackathon window.",
+  },
+  {
+    id: "g-original",
+    icon: "code",
+    title: "Original work only",
+    description: "Demo work your team actually built during the event — judges will check.",
+  },
+  {
+    id: "g-respect",
+    icon: "heart-pulse",
+    title: "Respect the campus",
+    description: "Look after the venue, the people and each other. It is a community event.",
   },
 ];
 

@@ -111,7 +111,15 @@ export function trackShortLabel(id: string): string {
 
 /* ------------------------------------------------------------------ */
 /* Status / badge styling                                              */
+/*                                                                     */
+/* PURE LIQUID GLASS: badges render as frosted glass chips (           */
+/* `.glass-chip` + semantic colored dot + text) instead of solid       */
+/* filled badges. `badgeClass` carries the full chip styling; `dotClass`*/
+/* the semantic status dot.                                            */
 /* ------------------------------------------------------------------ */
+
+const CHIP =
+  "glass-chip inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold uppercase tracking-[0.12em]";
 
 export const STATUS_ORDER: RegistrationStatus[] = [
   "DRAFT",
@@ -127,56 +135,53 @@ export const STATUS_META: Record<
 > = {
   DRAFT: {
     label: "Draft",
-    badgeClass: "border-slate-400/40 bg-slate-400/10 text-slate-300",
+    badgeClass: `${CHIP} text-slate-300`,
     dotClass: "bg-slate-400",
   },
   SUBMITTED: {
     label: "Submitted",
-    badgeClass: "border-amber-400/40 bg-amber-400/10 text-amber-300",
+    badgeClass: `${CHIP} text-amber-300`,
     dotClass: "bg-amber-400",
   },
   UNDER_REVIEW: {
     label: "Under Review",
-    badgeClass: "border-cyan-400/40 bg-cyan-400/10 text-cyan-300",
+    badgeClass: `${CHIP} text-cyan-300`,
     dotClass: "bg-cyan-400",
   },
   APPROVED: {
     label: "Approved",
-    badgeClass: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
+    badgeClass: `${CHIP} text-emerald-300`,
     dotClass: "bg-emerald-400",
   },
   REJECTED: {
     label: "Rejected",
-    badgeClass: "border-red-400/40 bg-red-400/10 text-red-300",
+    badgeClass: `${CHIP} text-red-300`,
     dotClass: "bg-red-400",
   },
 };
+
+const TAG_CHIP =
+  "glass-chip inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold uppercase tracking-[0.15em]";
 
 export const PRIORITY_META: Record<
   AnnouncementPriority,
   { label: string; badgeClass: string }
 > = {
-  LOW: { label: "Low", badgeClass: "border-slate-400/40 bg-slate-400/10 text-slate-300" },
-  NORMAL: { label: "Normal", badgeClass: "border-cyan-400/40 bg-cyan-400/10 text-cyan-300" },
-  HIGH: { label: "High", badgeClass: "border-amber-400/40 bg-amber-400/10 text-amber-300" },
-  URGENT: { label: "Urgent", badgeClass: "border-red-400/40 bg-red-400/10 text-red-300" },
+  LOW: { label: "Low", badgeClass: `${TAG_CHIP} text-slate-300` },
+  NORMAL: { label: "Normal", badgeClass: `${TAG_CHIP} text-cyan-300` },
+  HIGH: { label: "High", badgeClass: `${TAG_CHIP} text-amber-300` },
+  URGENT: { label: "Urgent", badgeClass: `${TAG_CHIP} text-red-300` },
 };
 
 export const CATEGORY_META: Record<
   AnnouncementCategory,
   { label: string; badgeClass: string }
 > = {
-  GENERAL: { label: "General", badgeClass: "border-slate-400/40 bg-slate-400/10 text-slate-300" },
-  REGISTRATION: {
-    label: "Registration",
-    badgeClass: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
-  },
-  SCHEDULE: { label: "Schedule", badgeClass: "border-cyan-400/40 bg-cyan-400/10 text-cyan-300" },
-  ALERT: { label: "Alert", badgeClass: "border-red-400/40 bg-red-400/10 text-red-300" },
-  EVENT: {
-    label: "Event",
-    badgeClass: "border-electric-purple/50 bg-electric-purple/10 text-[#c8a6f9]",
-  },
+  GENERAL: { label: "General", badgeClass: `${TAG_CHIP} text-slate-300` },
+  REGISTRATION: { label: "Registration", badgeClass: `${TAG_CHIP} text-emerald-300` },
+  SCHEDULE: { label: "Schedule", badgeClass: `${TAG_CHIP} text-cyan-300` },
+  ALERT: { label: "Alert", badgeClass: `${TAG_CHIP} text-red-300` },
+  EVENT: { label: "Event", badgeClass: `${TAG_CHIP} text-[#c8a6f9]` },
 };
 
 /* ------------------------------------------------------------------ */

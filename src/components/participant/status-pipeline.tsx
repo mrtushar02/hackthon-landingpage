@@ -11,17 +11,17 @@ export const STATUS_META: Record<
 > = {
   DRAFT: {
     label: "DRAFT",
-    badgeClassName: "border-border bg-muted text-muted-foreground",
+    badgeClassName: "border-white/15 bg-white/5 text-muted-foreground",
     caption: "Registration drafted — not yet submitted.",
   },
   SUBMITTED: {
     label: "SUBMITTED",
-    badgeClassName: "border-sunset-orange/40 bg-sunset-orange/10 text-sunset-orange",
+    badgeClassName: "border-sunset-orange/30 bg-sunset-orange/10 text-sunset-orange",
     caption: "Application submitted — awaiting organizer review.",
   },
   UNDER_REVIEW: {
     label: "UNDER REVIEW",
-    badgeClassName: "border-cyan-brand/40 bg-cyan-brand/10 text-cyan-brand",
+    badgeClassName: "border-cyan-brand/30 bg-cyan-brand/10 text-cyan-brand",
     caption: "Organizers are reviewing your registration.",
   },
   APPROVED: {
@@ -45,7 +45,8 @@ const PIPELINE: { status: RegistrationStatus; label: string }[] = [
 
 /**
  * Horizontal status pipeline: Draft → Submitted → Under Review → Approved.
- * Reached nodes glow with the brand gradient; REJECTED halts the line in red.
+ * Reached nodes fill softly with the brand purple (current gets a subtle ring);
+ * REJECTED halts the line in red.
  */
 export function StatusPipeline({ status }: { status: RegistrationStatus }) {
   const rejected = status === "REJECTED";
@@ -74,10 +75,10 @@ export function StatusPipeline({ status }: { status: RegistrationStatus }) {
                     "flex size-8 shrink-0 items-center justify-center rounded-full border font-hud text-xs font-semibold transition-colors",
                     reached &&
                       !rejected &&
-                      "border-transparent bg-gradient-to-br from-neon-pink via-electric-purple to-electric-blue text-white",
+                      "border-electric-purple/50 bg-electric-purple/25 text-ivory",
                     rejected && reached && "border-destructive/60 bg-destructive/15 text-destructive",
-                    isCurrent && "glow-pink",
-                    !reached && "border-border bg-navy/60 text-muted-foreground"
+                    isCurrent && "ring-1 ring-electric-purple/60",
+                    !reached && "border-white/15 bg-white/5 text-muted-foreground"
                   )}
                 >
                   {reached ? (
@@ -90,9 +91,9 @@ export function StatusPipeline({ status }: { status: RegistrationStatus }) {
                   className={cn(
                     "text-center font-hud text-[10px] tracking-[0.14em] uppercase",
                     isCurrent
-                      ? "text-neon-pink"
+                      ? "text-ivory"
                       : reached
-                        ? "text-ivory"
+                        ? "text-ivory/85"
                         : "text-muted-foreground"
                   )}
                 >
@@ -106,9 +107,9 @@ export function StatusPipeline({ status }: { status: RegistrationStatus }) {
                     "mt-4 h-0.5 min-w-2 flex-1 mx-1.5 sm:mx-2.5",
                     reached && index < reachedIndex
                       ? rejected
-                        ? "bg-destructive/60"
-                        : "bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue"
-                      : "bg-border/70"
+                        ? "bg-destructive/50"
+                        : "bg-electric-purple/40"
+                      : "bg-white/10"
                   )}
                 />
               )}

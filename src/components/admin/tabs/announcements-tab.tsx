@@ -8,16 +8,7 @@ import type {
   AnnouncementRecord,
 } from "@/lib/contracts";
 import { Megaphone, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -59,6 +50,12 @@ import {
 
 const CATEGORY_OPTIONS = Object.keys(CATEGORY_META) as AnnouncementCategory[];
 const PRIORITY_OPTIONS = Object.keys(PRIORITY_META) as AnnouncementPriority[];
+
+const GLASS_FIELD =
+  "rounded-xl border-white/12 bg-white/[0.04] text-ivory dark:border-white/12 dark:bg-white/[0.04]";
+
+const GLASS_GHOST_BUTTON =
+  "rounded-full border-white/12 bg-white/[0.04] text-ivory hover:bg-white/[0.08] hover:text-ivory dark:border-white/12 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:hover:text-ivory";
 
 /* ------------------------------------------------------------------ */
 /* Create / edit form dialog                                           */
@@ -131,12 +128,12 @@ function AnnouncementFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-navy p-6 text-ivory sm:max-w-lg">
+      <DialogContent className="glass-deep max-h-[90vh] overflow-y-auto rounded-2xl p-6 text-ivory sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-xl font-bold text-ivory">
             {announcement ? "Edit announcement" : "New announcement"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-ivory/60">
             {announcement
               ? "Update the content below — changes apply to the live feed."
               : "Compose a new announcement for INNOVATEX 6.0 participants."}
@@ -146,15 +143,23 @@ function AnnouncementFormDialog({
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ann-category">Category</Label>
+              <Label
+                htmlFor="ann-category"
+                className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+              >
+                Category
+              </Label>
               <Select
                 value={category}
                 onValueChange={(value) => setCategory(value as AnnouncementCategory)}
               >
-                <SelectTrigger id="ann-category" className="w-full border-white/10 bg-navy-light/40 text-ivory">
+                <SelectTrigger
+                  id="ann-category"
+                  className={`${GLASS_FIELD} dark:hover:bg-white/[0.08] w-full`}
+                >
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
-                <SelectContent className="border-white/10 bg-navy text-ivory">
+                <SelectContent className="glass-deep rounded-xl text-ivory">
                   {CATEGORY_OPTIONS.map((c) => (
                     <SelectItem key={c} value={c}>
                       {CATEGORY_META[c].label}
@@ -164,15 +169,23 @@ function AnnouncementFormDialog({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ann-priority">Priority</Label>
+              <Label
+                htmlFor="ann-priority"
+                className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+              >
+                Priority
+              </Label>
               <Select
                 value={priority}
                 onValueChange={(value) => setPriority(value as AnnouncementPriority)}
               >
-                <SelectTrigger id="ann-priority" className="w-full border-white/10 bg-navy-light/40 text-ivory">
+                <SelectTrigger
+                  id="ann-priority"
+                  className={`${GLASS_FIELD} dark:hover:bg-white/[0.08] w-full`}
+                >
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
-                <SelectContent className="border-white/10 bg-navy text-ivory">
+                <SelectContent className="glass-deep rounded-xl text-ivory">
                   {PRIORITY_OPTIONS.map((p) => (
                     <SelectItem key={p} value={p}>
                       {PRIORITY_META[p].label}
@@ -184,45 +197,60 @@ function AnnouncementFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ann-title">Title</Label>
+            <Label
+              htmlFor="ann-title"
+              className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+            >
+              Title
+            </Label>
             <Input
               id="ann-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Registrations are open"
-              className="bg-navy-light/40 text-ivory"
+              className={`${GLASS_FIELD} placeholder:text-ivory/35`}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ann-description">Description</Label>
+            <Label
+              htmlFor="ann-description"
+              className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+            >
+              Description
+            </Label>
             <Textarea
               id="ann-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What should participants know?"
               rows={4}
-              className="resize-y bg-navy-light/40 text-ivory"
+              className={`${GLASS_FIELD} resize-y placeholder:text-ivory/35`}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ann-date">Date</Label>
+            <Label
+              htmlFor="ann-date"
+              className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+            >
+              Date
+            </Label>
             <Input
               id="ann-date"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full bg-navy-light/40 text-ivory sm:w-56 [&::-webkit-calendar-picker-indicator]:invert"
+              className={`${GLASS_FIELD} w-full sm:w-56 [&::-webkit-calendar-picker-indicator]:invert`}
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-navy-light/40 px-4 py-3">
+          <div className="glass-chip flex items-center justify-between rounded-xl px-4 py-3">
             <div>
               <Label htmlFor="ann-published" className="text-sm text-ivory">
                 Published
               </Label>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-ivory/60">
                 Visible on the live announcements feed.
               </p>
             </div>
@@ -240,16 +268,20 @@ function AnnouncementFormDialog({
             </p>
           ) : null}
 
-          <DialogFooter className="gap-2 border-t border-white/10 pt-4">
+          <DialogFooter className="gap-2 border-t border-white/8 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
+              className={GLASS_GHOST_BUTTON}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button
+              type="submit"
+              disabled={pending}
+              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+            >
               {pending
                 ? "Saving..."
                 : announcement
@@ -296,7 +328,7 @@ export function AnnouncementsTab() {
               variant="outline"
               size="sm"
               onClick={() => void reload()}
-              className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
+              className={GLASS_GHOST_BUTTON}
             >
               <RefreshCw aria-hidden />
               Refresh
@@ -307,6 +339,7 @@ export function AnnouncementsTab() {
                 setEditing(null);
                 setFormOpen(true);
               }}
+              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
             >
               <Plus aria-hidden />
               New announcement
@@ -318,14 +351,14 @@ export function AnnouncementsTab() {
       {error ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
         >
           {error}
           <Button
             variant="outline"
             size="sm"
             onClick={() => void reload()}
-            className="w-fit border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200"
+            className="w-fit rounded-full border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200 dark:border-red-400/40 dark:bg-transparent dark:hover:bg-red-400/10"
           >
             Try again
           </Button>
@@ -335,20 +368,20 @@ export function AnnouncementsTab() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-xl bg-navy-light" />
+            <Skeleton key={i} className="h-28 w-full rounded-2xl bg-white/[0.06]" />
           ))}
         </div>
       ) : list.length === 0 ? (
-        <Card className="border-white/10 bg-navy">
-          <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full border border-white/10 bg-navy-light">
-              <Megaphone className="size-6 text-muted-foreground" aria-hidden />
+        <div className="glass rounded-2xl">
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="glass-chip flex size-12 items-center justify-center rounded-full">
+              <Megaphone className="size-6 text-ivory/50" aria-hidden />
             </span>
             <div>
               <p className="font-display text-lg font-semibold text-ivory">
                 No announcements yet
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-ivory/60">
                 Create the first announcement to inform participants.
               </p>
             </div>
@@ -358,51 +391,46 @@ export function AnnouncementsTab() {
                 setEditing(null);
                 setFormOpen(true);
               }}
+              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
             >
               <Plus aria-hidden />
               New announcement
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : (
         <div className="scrollbar-cinematic flex max-h-[70vh] flex-col gap-3 overflow-y-auto pr-1">
           {list.map((a) => (
-            <Card key={a.id} className="gap-0 border-white/10 bg-navy p-4">
+            <div key={a.id} className="glass rounded-2xl p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      className={`font-hud text-[10px] tracking-[0.15em] uppercase ${CATEGORY_META[a.category].badgeClass}`}
-                    >
+                    <span className={CATEGORY_META[a.category].badgeClass}>
                       {CATEGORY_META[a.category].label}
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className={`font-hud text-[10px] tracking-[0.15em] uppercase ${PRIORITY_META[a.priority].badgeClass}`}
-                    >
+                    </span>
+                    <span className={PRIORITY_META[a.priority].badgeClass}>
                       {PRIORITY_META[a.priority].label}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">
+                    </span>
+                    <span className="text-xs text-ivory/55">
                       {formatAnnouncementDate(a.date)}
                     </span>
                   </div>
                   <h2 className="mt-2 font-display text-base font-semibold text-ivory">
                     {a.title}
                   </h2>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                  <p className="mt-1 line-clamp-2 text-sm text-ivory/60">
                     {a.description}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 sm:flex-col sm:items-end">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-navy-light/40 px-3 py-1.5">
+                  <label className="glass-chip flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5">
                     <Switch
                       checked={a.published}
                       onCheckedChange={(checked) => void togglePublished(a.id, checked)}
                       aria-label={`${a.published ? "Unpublish" : "Publish"} "${a.title}"`}
                     />
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-ivory/60">
                       {a.published ? "Published" : "Draft"}
                     </span>
                   </label>
@@ -414,7 +442,7 @@ export function AnnouncementsTab() {
                         setEditing(a);
                         setFormOpen(true);
                       }}
-                      className="text-muted-foreground hover:bg-white/5 hover:text-ivory"
+                      className="text-ivory/60 hover:bg-white/[0.06] hover:text-ivory dark:hover:bg-white/[0.06]"
                       aria-label={`Edit announcement "${a.title}"`}
                     >
                       <Pencil aria-hidden />
@@ -424,27 +452,27 @@ export function AnnouncementsTab() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="text-muted-foreground hover:bg-red-400/10 hover:text-red-300"
+                          className="text-ivory/60 hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/10"
                           aria-label={`Delete announcement "${a.title}"`}
                         >
                           <Trash2 aria-hidden />
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className="border-white/10 bg-navy text-ivory">
+                      <AlertDialogContent className="glass-deep rounded-2xl text-ivory">
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete this announcement?</AlertDialogTitle>
-                          <AlertDialogDescription className="text-muted-foreground">
+                          <AlertDialogDescription className="text-ivory/60">
                             "{a.title}" will be permanently removed from the feed. This action
                             cannot be undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory">
+                          <AlertDialogCancel className="rounded-full border-white/12 bg-transparent text-ivory hover:bg-white/[0.06] hover:text-ivory dark:border-white/12 dark:bg-transparent dark:hover:bg-white/[0.06]">
                             Cancel
                           </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => void remove(a.id)}
-                            className="bg-destructive text-white hover:bg-destructive/90"
+                            className="rounded-full border border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:bg-transparent dark:hover:bg-destructive/10"
                           >
                             Yes, delete
                           </AlertDialogAction>
@@ -454,32 +482,28 @@ export function AnnouncementsTab() {
                   </div>
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}
 
-      <Card className="border-white/10 bg-navy py-4">
-        <CardHeader className="border-0 px-4 py-0 [.border-b]:pb-0">
-          <CardTitle className="font-hud text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Summary
-          </CardTitle>
-          <CardAction>
-            <Badge
-              variant="outline"
-              className="border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
-            >
-              {list.filter((a) => a.published).length} published
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="px-4">
-          <CardDescription className="text-xs">
-            {list.length} total announcement{list.length === 1 ? "" : "s"} in the database.
-            Toggle the switch to publish or unpublish instantly.
-          </CardDescription>
-        </CardContent>
-      </Card>
+      <div className="glass rounded-2xl p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-hud text-[11px] font-semibold tracking-[0.2em] text-ivory/55 uppercase">
+              Summary
+            </h2>
+            <p className="mt-1 text-xs text-ivory/60">
+              {list.length} total announcement{list.length === 1 ? "" : "s"} in the database.
+              Toggle the switch to publish or unpublish instantly.
+            </p>
+          </div>
+          <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
+            <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden />
+            {list.filter((a) => a.published).length} published
+          </span>
+        </div>
+      </div>
 
       <AnnouncementFormDialog
         open={formOpen}

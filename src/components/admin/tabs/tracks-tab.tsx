@@ -3,9 +3,7 @@
 import { useState } from "react";
 import type { EventTrack } from "@/lib/content/event-data";
 import { tracks } from "@/lib/content/event-data";
-import { CircleDot, Info } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Info } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -28,11 +26,11 @@ function TrackRow({
   onToggle: (value: boolean) => void;
 }) {
   return (
-    <TableRow className="border-white/10 hover:bg-navy-light/40">
+    <TableRow className="border-white/5 transition-colors hover:bg-white/[0.03]">
       <TableCell className="pl-4">
         <div className="flex items-center gap-3">
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 font-hud text-[10px] font-semibold tracking-wider uppercase"
+            className="glass-chip flex size-8 shrink-0 items-center justify-center rounded-lg font-hud text-[10px] font-semibold tracking-wider uppercase"
             style={{ color: track.accent }}
             aria-hidden
           >
@@ -40,35 +38,30 @@ function TrackRow({
           </span>
           <div className="min-w-0">
             <p className="font-medium text-ivory">{track.title}</p>
-            <p className="max-w-md truncate text-xs text-muted-foreground">
+            <p className="max-w-md truncate text-xs text-ivory/60">
               {track.description}
             </p>
           </div>
         </div>
       </TableCell>
-      <TableCell className="hidden text-muted-foreground sm:table-cell">
+      <TableCell className="hidden text-ivory/60 sm:table-cell">
         {track.problemStatements.length} problem
         {track.problemStatements.length === 1 ? "" : "s"}
       </TableCell>
-      <TableCell className="hidden text-muted-foreground lg:table-cell">
+      <TableCell className="hidden text-ivory/60 lg:table-cell">
         {track.eligibility}
       </TableCell>
       <TableCell>
         {active ? (
-          <Badge
-            variant="outline"
-            className="border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
-          >
-            <CircleDot className="size-3" aria-hidden />
+          <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
+            <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden />
             Active
-          </Badge>
+          </span>
         ) : (
-          <Badge
-            variant="outline"
-            className="border-slate-400/40 bg-slate-400/10 text-slate-300"
-          >
+          <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-slate-300 uppercase">
+            <span className="size-1.5 rounded-full bg-slate-400" aria-hidden />
             Inactive
-          </Badge>
+          </span>
         )}
       </TableCell>
       <TableCell className="pr-4 text-right">
@@ -95,45 +88,43 @@ export function TracksTab() {
         description="The six competition tracks of INNOVATEX 6.0. Toggle availability below — changes are local to this session."
       />
 
-      <Card className="border-white/10 bg-navy py-0">
-        <CardContent className="px-0 py-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-white/10 hover:bg-transparent">
-                <TableHead className="pl-4 font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                  Track
-                </TableHead>
-                <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase sm:table-cell">
-                  Problem statements
-                </TableHead>
-                <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase lg:table-cell">
-                  Eligibility
-                </TableHead>
-                <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                  Status
-                </TableHead>
-                <TableHead className="pr-4 text-right font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                  Active
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {tracks.map((track) => (
-                <TrackRow
-                  key={track.id}
-                  track={track}
-                  active={activeMap[track.id] ?? track.active}
-                  onToggle={(value) =>
-                    setActiveMap((prev) => ({ ...prev, [track.id]: value }))
-                  }
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <div className="glass overflow-hidden rounded-2xl">
+        <Table>
+          <TableHeader className="bg-white/[0.03]">
+            <TableRow className="border-white/5 hover:bg-transparent">
+              <TableHead className="pl-4 font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                Track
+              </TableHead>
+              <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase sm:table-cell">
+                Problem statements
+              </TableHead>
+              <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase lg:table-cell">
+                Eligibility
+              </TableHead>
+              <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                Status
+              </TableHead>
+              <TableHead className="pr-4 text-right font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                Active
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {tracks.map((track) => (
+              <TrackRow
+                key={track.id}
+                track={track}
+                active={activeMap[track.id] ?? track.active}
+                onToggle={(value) =>
+                  setActiveMap((prev) => ({ ...prev, [track.id]: value }))
+                }
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
-      <div className="flex items-start gap-2 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-4 py-3 text-sm text-muted-foreground">
+      <div className="glass-chip flex items-start gap-2 rounded-xl px-4 py-3 text-sm text-ivory/60">
         <Info className="mt-0.5 size-4 shrink-0 text-cyan-brand" aria-hidden />
         <p>
           Track availability toggles are stored in local UI state for this preview. Full track

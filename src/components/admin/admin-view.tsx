@@ -19,7 +19,6 @@ import {
 import { toast } from "sonner";
 import { useRoute, navigate } from "@/lib/router";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -101,20 +100,26 @@ function AdminNav({
             onClick={() => onNavigate(item.id)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+              "relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               active
-                ? "border-white/10 bg-navy-light text-ivory"
-                : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-ivory"
+                ? "bg-white/[0.08] text-ivory"
+                : "text-ivory/60 hover:bg-white/[0.04] hover:text-ivory"
             )}
           >
+            {active ? (
+              <span
+                className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-electric-purple"
+                aria-hidden
+              />
+            ) : null}
             <Icon
-              className={cn("size-4 shrink-0", active ? "text-cyan-brand" : "text-muted-foreground")}
+              className={cn(
+                "size-4 shrink-0",
+                active ? "text-cyan-brand" : "text-ivory/50"
+              )}
               aria-hidden
             />
             <span className="flex-1">{item.label}</span>
-            {active ? (
-              <span className="size-1.5 rounded-full bg-cyan-brand" aria-hidden />
-            ) : null}
           </button>
         );
       })}
@@ -182,8 +187,8 @@ export function AdminView() {
   return (
     <div className="min-h-screen bg-midnight text-ivory">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/10 bg-navy lg:flex">
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+      <aside className="glass-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/8 lg:flex">
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/8 px-5">
           <ButterflyMark size={30} />
           <div className="min-w-0">
             <p className="truncate font-display text-sm font-bold tracking-wide text-ivory">
@@ -199,46 +204,45 @@ export function AdminView() {
           <AdminNav activeTab={tab} onNavigate={goTab} />
         </div>
 
-        <div className="shrink-0 space-y-1 border-t border-white/10 p-3">
-          <Button
-            variant="ghost"
-            className="w-full justify-start gap-3 px-3 text-muted-foreground hover:bg-white/5 hover:text-ivory"
+        <div className="shrink-0 space-y-2 border-t border-white/8 p-3">
+          <button
+            type="button"
             onClick={() => navigate("home")}
+            className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-white/[0.08] hover:text-ivory focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Back to site
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full justify-start gap-3 px-3 text-muted-foreground hover:bg-red-400/10 hover:text-red-300"
+          </button>
+          <button
+            type="button"
             onClick={handleLogout}
+            className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <LogOut className="size-4" aria-hidden />
             Logout
-          </Button>
+          </button>
         </div>
       </aside>
 
       {/* Content column */}
       <div className="flex min-h-screen flex-col lg:pl-60">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b border-white/10 bg-navy/95 px-4 backdrop-blur lg:hidden">
+        <header className="glass-deep sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 px-4 lg:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-ivory hover:bg-white/5 hover:text-ivory"
+              <button
+                type="button"
+                className="glass-chip flex size-10 items-center justify-center rounded-xl text-ivory transition-colors hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                 aria-label="Open admin menu"
               >
-                <Menu aria-hidden />
-              </Button>
+                <Menu className="size-4" aria-hidden />
+              </button>
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="flex w-64 flex-col gap-0 border-r border-white/10 bg-navy p-0 text-ivory"
+              className="glass-deep flex w-64 flex-col gap-0 border-r border-white/8 p-0 text-ivory"
             >
-              <SheetHeader className="border-b border-white/10 px-5 py-4 text-left">
+              <SheetHeader className="border-b border-white/8 px-5 py-4 text-left">
                 <SheetTitle className="flex items-center gap-3 font-display text-sm font-bold text-ivory">
                   <ButterflyMark size={28} />
                   INNOVATEX ADMIN
@@ -250,26 +254,26 @@ export function AdminView() {
               <div className="flex-1 overflow-y-auto p-3">
                 <AdminNav activeTab={tab} onNavigate={goTab} />
               </div>
-              <SheetFooter className="border-t border-white/10">
-                <Button
-                  variant="outline"
-                  className="w-full border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
+              <SheetFooter className="border-t border-white/8">
+                <button
+                  type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     navigate("home");
                   }}
+                  className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-white/[0.08] hover:text-ivory focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  <ArrowLeft aria-hidden />
+                  <ArrowLeft className="size-4" aria-hidden />
                   Back to site
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200"
+                </button>
+                <button
+                  type="button"
                   onClick={handleLogout}
+                  className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  <LogOut aria-hidden />
+                  <LogOut className="size-4" aria-hidden />
                   Logout
-                </Button>
+                </button>
               </SheetFooter>
             </SheetContent>
           </Sheet>
@@ -287,8 +291,8 @@ export function AdminView() {
           <TabContent />
         </main>
 
-        <footer className="mt-auto border-t border-white/10 px-4 py-4 sm:px-6 lg:px-8">
-          <p className="text-xs text-muted-foreground">
+        <footer className="mt-auto border-t border-white/8 px-4 py-4 sm:px-6 lg:px-8">
+          <p className="text-xs text-ivory/50">
             INNOVATEX 6.0 admin console — demo preview build. Registration and announcement
             data is live from the database.
           </p>

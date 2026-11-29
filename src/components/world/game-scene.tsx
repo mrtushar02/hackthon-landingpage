@@ -375,8 +375,9 @@ function GameSystems({
         if (m.introLight) m.introLight.intensity = (1 - k) * 80;
         // hide butterfly as we pass through it
         if (k > 0.3) fly.group.visible = false;
-      } else if (t < 16) {
-        // SCENE 06 — world reveal: descend to behind the protagonist
+      } else {
+        // SCENE 06 — world reveal: descend to behind the protagonist (t 14-16,
+        // and the branch stays active past 16 so the phase flip can never stall)
         const k = easeInOut((t - 14) / 2);
         atmosphere.dusk = k;
         atmosphere.fogDensity = (1 - k) * 0.03;

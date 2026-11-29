@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { useSyncExternalStore } from "react";
 
 export type AppView =
+  | "opening"
   | "home"
   | "world"
   | "register"
@@ -23,7 +24,8 @@ function parseHash(hash: string): RouteState {
   const raw = hash.replace(/^#/, "") || "/";
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
-  const view = (segments[0] ?? "home") as AppView;
+  // the root of the site is the cinematic opening → playable world
+  const view = (segments[0] ?? "opening") as AppView;
   const sub = segments.slice(1).join("/");
   const params: Record<string, string> = {};
   if (queryPart) {
@@ -69,7 +71,7 @@ export function navigate(
   sub?: string,
   params?: Record<string, string>
 ) {
-  let hash = `#/${view === "home" ? "" : view}`;
+  let hash = `#/${view === "opening" ? "" : view}`;
   if (sub) hash += `/${sub}`;
   if (params && Object.keys(params).length > 0) {
     const q = new URLSearchParams(params).toString();

@@ -13,9 +13,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,6 +77,12 @@ function matchesSearch(r: RegistrationRecord, query: string): boolean {
   return haystack.includes(query.toLowerCase());
 }
 
+const GLASS_GHOST_BUTTON =
+  "rounded-full border-white/12 bg-white/[0.04] text-ivory hover:bg-white/[0.08] hover:text-ivory dark:border-white/12 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:hover:text-ivory";
+
+const GLASS_FIELD =
+  "rounded-xl border-white/12 bg-white/[0.04] text-ivory dark:border-white/12 dark:bg-white/[0.04]";
+
 export function RegistrationsTab() {
   const { registrations, loading, error, reload, setStatus, remove } =
     useRegistrationsData();
@@ -133,17 +137,22 @@ export function RegistrationsTab() {
                   variant="outline"
                   size="sm"
                   onClick={() => void reload()}
-                  className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
+                  className={GLASS_GHOST_BUTTON}
                 >
                   <RefreshCw aria-hidden />
                   Refresh
                 </Button>
               </UTooltipTrigger>
-              <UTooltipContent className="border border-white/10 bg-navy-light text-ivory">
+              <UTooltipContent className="rounded-lg border border-white/12 bg-[#0c1020ee] text-ivory">
                 Reload from database
               </UTooltipContent>
             </UTooltip>
-            <Button size="sm" onClick={handleExport} disabled={filtered.length === 0}>
+            <Button
+              size="sm"
+              onClick={handleExport}
+              disabled={filtered.length === 0}
+              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+            >
               <Download aria-hidden />
               Export CSV
             </Button>
@@ -155,14 +164,14 @@ export function RegistrationsTab() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ivory/40"
             aria-hidden
           />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, team, college, reference..."
-            className="bg-navy-light/40 pl-9 text-ivory"
+            className={`${GLASS_FIELD} pl-9 placeholder:text-ivory/35`}
             aria-label="Search registrations"
           />
         </div>
@@ -171,12 +180,12 @@ export function RegistrationsTab() {
           onValueChange={(value) => setStatusFilter(value as StatusFilter)}
         >
           <SelectTrigger
-            className="w-full border-white/10 bg-navy-light/40 text-ivory sm:w-48"
+            className={`${GLASS_FIELD} dark:hover:bg-white/[0.08] w-full sm:w-48`}
             aria-label="Filter by status"
           >
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
-          <SelectContent className="border-white/10 bg-navy text-ivory">
+          <SelectContent className="glass-deep rounded-xl text-ivory">
             <SelectItem value="ALL">All statuses</SelectItem>
             {STATUS_ORDER.map((status) => (
               <SelectItem key={status} value={status}>
@@ -185,7 +194,7 @@ export function RegistrationsTab() {
             ))}
           </SelectContent>
         </Select>
-        <p className="font-hud text-[11px] tracking-[0.18em] text-muted-foreground uppercase sm:ml-auto">
+        <p className="font-hud text-[11px] tracking-[0.18em] text-ivory/50 uppercase sm:ml-auto">
           Showing {filtered.length} of {list.length}
         </p>
       </div>
@@ -193,14 +202,14 @@ export function RegistrationsTab() {
       {error ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
         >
           {error}
           <Button
             variant="outline"
             size="sm"
             onClick={() => void reload()}
-            className="w-fit border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200"
+            className="w-fit rounded-full border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200 dark:border-red-400/40 dark:bg-transparent dark:hover:bg-red-400/10"
           >
             Try again
           </Button>
@@ -208,184 +217,192 @@ export function RegistrationsTab() {
       ) : null}
 
       {/* Table */}
-      <Card className="border-white/10 bg-navy py-0">
-        <CardContent className="px-0">
-          {loading ? (
-            <div className="space-y-2 p-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-12 w-full bg-navy-light" />
-              ))}
+      <div className="glass overflow-hidden rounded-2xl">
+        {loading ? (
+          <div className="space-y-2 p-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full rounded-lg bg-white/[0.06]" />
+            ))}
+          </div>
+        ) : list.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="glass-chip flex size-12 items-center justify-center rounded-full">
+              <Inbox className="size-6 text-ivory/50" aria-hidden />
+            </span>
+            <div>
+              <p className="font-display text-lg font-semibold text-ivory">
+                No registrations yet
+              </p>
+              <p className="mt-1 text-sm text-ivory/60">
+                No registrations yet — share the register link to get started.
+              </p>
             </div>
-          ) : list.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full border border-white/10 bg-navy-light">
-                <Inbox className="size-6 text-muted-foreground" aria-hidden />
-              </span>
-              <div>
-                <p className="font-display text-lg font-semibold text-ivory">
-                  No registrations yet
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  No registrations yet — share the register link to get started.
-                </p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => navigate("register")}>
-                Open registration form
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("register")}
+              className={GLASS_GHOST_BUTTON}
+            >
+              Open registration form
+            </Button>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="glass-chip flex size-12 items-center justify-center rounded-full">
+              <Search className="size-6 text-ivory/50" aria-hidden />
+            </span>
+            <div>
+              <p className="font-display text-lg font-semibold text-ivory">
+                No matching registrations
+              </p>
+              <p className="mt-1 text-sm text-ivory/60">
+                Try a different search term or status filter.
+              </p>
+            </div>
+            {filtersActive ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearch("");
+                  setStatusFilter("ALL");
+                }}
+                className={GLASS_GHOST_BUTTON}
+              >
+                Clear filters
               </Button>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full border border-white/10 bg-navy-light">
-                <Search className="size-6 text-muted-foreground" aria-hidden />
-              </span>
-              <div>
-                <p className="font-display text-lg font-semibold text-ivory">
-                  No matching registrations
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Try a different search term or status filter.
-                </p>
-              </div>
-              {filtersActive ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setStatusFilter("ALL");
-                  }}
+            ) : null}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader className="bg-white/[0.03]">
+              <TableRow className="border-white/5 hover:bg-transparent">
+                <TableHead className="pl-4 font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                  Reference
+                </TableHead>
+                <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                  Name
+                </TableHead>
+                <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                  Team
+                </TableHead>
+                <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase md:table-cell">
+                  Track
+                </TableHead>
+                <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase lg:table-cell">
+                  College
+                </TableHead>
+                <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                  Status
+                </TableHead>
+                <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase sm:table-cell">
+                  Date
+                </TableHead>
+                <TableHead className="pr-4 text-right font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((r) => (
+                <TableRow
+                  key={r.id}
+                  onClick={() => setSelectedId(r.id)}
+                  className="cursor-pointer border-white/5 transition-colors hover:bg-white/[0.03]"
                 >
-                  Clear filters
-                </Button>
-              ) : null}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="border-white/10 hover:bg-transparent">
-                  <TableHead className="pl-4 font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    Reference
-                  </TableHead>
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    Name
-                  </TableHead>
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    Team
-                  </TableHead>
-                  <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase md:table-cell">
-                    Track
-                  </TableHead>
-                  <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase lg:table-cell">
-                    College
-                  </TableHead>
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    Status
-                  </TableHead>
-                  <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase sm:table-cell">
-                    Date
-                  </TableHead>
-                  <TableHead className="pr-4 text-right font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((r) => (
-                  <TableRow
-                    key={r.id}
-                    onClick={() => setSelectedId(r.id)}
-                    className="cursor-pointer border-white/10 hover:bg-navy-light/50"
-                  >
-                    <TableCell className="pl-4 font-mono text-xs text-muted-foreground">
-                      {r.reference}
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium text-ivory">{r.name}</p>
-                      <p className="text-xs text-muted-foreground">{r.email}</p>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{r.teamName}</TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
-                      <span className="flex items-center gap-2">
-                        <span
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: trackAccent(r.trackId) }}
-                          aria-hidden
-                        />
-                        {trackTitle(r.trackId)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden max-w-48 truncate text-muted-foreground lg:table-cell">
-                      {r.college}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={STATUS_META[r.status].badgeClass}>
-                        {STATUS_META[r.status].label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {formatDate(r.createdAt)}
-                    </TableCell>
-                    <TableCell className="pr-4 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedId(r.id);
-                          }}
-                          className="text-cyan-brand hover:bg-cyan-400/10 hover:text-cyan-300"
-                          aria-label={`View registration ${r.reference}`}
-                        >
-                          <Eye aria-hidden />
-                          View
-                        </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-muted-foreground hover:bg-white/5 hover:text-ivory"
-                              aria-label={`More actions for ${r.reference}`}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <MoreHorizontal aria-hidden />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="border-white/10 bg-navy text-ivory"
+                  <TableCell className="pl-4 font-mono text-xs text-ivory/60">
+                    {r.reference}
+                  </TableCell>
+                  <TableCell>
+                    <p className="font-medium text-ivory">{r.name}</p>
+                    <p className="text-xs text-ivory/60">{r.email}</p>
+                  </TableCell>
+                  <TableCell className="text-ivory/60">{r.teamName}</TableCell>
+                  <TableCell className="hidden text-ivory/60 md:table-cell">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="size-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: trackAccent(r.trackId) }}
+                        aria-hidden
+                      />
+                      {trackTitle(r.trackId)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden max-w-48 truncate text-ivory/60 lg:table-cell">
+                    {r.college}
+                  </TableCell>
+                  <TableCell>
+                    <span className={STATUS_META[r.status].badgeClass}>
+                      <span
+                        className={`size-1.5 rounded-full ${STATUS_META[r.status].dotClass}`}
+                        aria-hidden
+                      />
+                      {STATUS_META[r.status].label}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden text-ivory/60 sm:table-cell">
+                    {formatDate(r.createdAt)}
+                  </TableCell>
+                  <TableCell className="pr-4 text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedId(r.id);
+                        }}
+                        className="text-cyan-brand hover:bg-cyan-400/10 hover:text-cyan-200 dark:hover:bg-cyan-400/10"
+                        aria-label={`View registration ${r.reference}`}
+                      >
+                        <Eye aria-hidden />
+                        View
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-ivory/60 hover:bg-white/[0.06] hover:text-ivory dark:hover:bg-white/[0.06]"
+                            aria-label={`More actions for ${r.reference}`}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <DropdownMenuLabel className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                              {r.teamName}
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator className="bg-white/10" />
-                            <DropdownMenuItem
-                              className="focus:bg-navy-light focus:text-ivory"
-                              onSelect={() => setSelectedId(r.id)}
-                            >
-                              <Eye aria-hidden />
-                              View details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="text-red-300 focus:bg-red-400/10 focus:text-red-200"
-                              onSelect={() => setPendingDelete(r)}
-                            >
-                              <Trash2 aria-hidden />
-                              Delete registration
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                            <MoreHorizontal aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="glass-deep rounded-xl text-ivory"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <DropdownMenuLabel className="font-hud text-[10px] tracking-[0.2em] text-ivory/55 uppercase">
+                            {r.teamName}
+                          </DropdownMenuLabel>
+                          <DropdownMenuSeparator className="bg-white/8" />
+                          <DropdownMenuItem
+                            className="focus:bg-white/[0.08] focus:text-ivory"
+                            onSelect={() => setSelectedId(r.id)}
+                          >
+                            <Eye aria-hidden />
+                            View details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-red-300 focus:bg-destructive/10 focus:text-red-200"
+                            onSelect={() => setPendingDelete(r)}
+                          >
+                            <Trash2 aria-hidden />
+                            Delete registration
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       {/* Detail dialog */}
       <RegistrationDetailDialog
@@ -405,17 +422,17 @@ export function RegistrationsTab() {
           if (!open && !deleting) setPendingDelete(null);
         }}
       >
-        <AlertDialogContent className="border-white/10 bg-navy text-ivory">
+        <AlertDialogContent className="glass-deep rounded-2xl text-ivory">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this registration?</AlertDialogTitle>
-            <AlertDialogDescription className="text-muted-foreground">
+            <AlertDialogDescription className="text-ivory/60">
               {pendingDelete
                 ? `${pendingDelete.name} — ${pendingDelete.teamName} (${pendingDelete.reference}) will be permanently removed. This cannot be undone.`
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory">
+            <AlertDialogCancel className="rounded-full border-white/12 bg-transparent text-ivory hover:bg-white/[0.06] hover:text-ivory dark:border-white/12 dark:bg-transparent dark:hover:bg-white/[0.06]">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
@@ -424,7 +441,7 @@ export function RegistrationsTab() {
                 e.preventDefault();
                 void confirmDelete();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="rounded-full border border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:bg-transparent dark:hover:bg-destructive/10"
             >
               {deleting ? "Deleting..." : "Yes, delete"}
             </AlertDialogAction>
@@ -434,7 +451,7 @@ export function RegistrationsTab() {
 
       {/* Mobile card list (table scrolls horizontally, this adds quick counts) */}
       {!loading && filtered.length > 0 ? (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
+        <p className="flex items-center gap-2 text-xs text-ivory/50 md:hidden">
           <Users className="size-3.5" aria-hidden />
           Swipe the table sideways to see every column.
         </p>

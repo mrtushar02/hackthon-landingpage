@@ -74,9 +74,9 @@ export function NovaConcierge() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open Nova AI concierge"
-        className="fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-full glass-chip pl-2.5 pr-4 py-2 hover:border-electric-purple/60 transition-colors shadow-lg shadow-black/40 group"
+        className="fixed bottom-5 right-5 z-[60] flex items-center gap-2.5 rounded-full glass pl-2.5 pr-4 py-2 hover:border-white/25 transition-colors group"
       >
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-neon-pink via-electric-purple to-electric-blue">
+        <span className="relative flex h-9 w-9 items-center justify-center rounded-full glass-chip">
           <ButterflyMark size={22} />
         </span>
         <span className="text-sm font-medium text-ivory hidden sm:block">
@@ -90,9 +90,9 @@ export function NovaConcierge() {
   return (
     <div className="fixed bottom-5 right-5 z-[60] w-[92vw] max-w-sm rounded-2xl hud-frame shadow-2xl shadow-black/60 overflow-hidden">
       {/* header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-navy/80">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.03]">
         <div className="flex items-center gap-2.5">
-          <ButterflyMark size={26} glow />
+          <ButterflyMark size={26} />
           <div>
             <div className="font-hud font-semibold tracking-wider text-ivory text-sm uppercase">
               Nova
@@ -122,8 +122,8 @@ export function NovaConcierge() {
             className={cn(
               "max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-relaxed",
               m.role === "user"
-                ? "ml-auto bg-electric-purple/25 border border-electric-purple/30 text-ivory"
-                : "bg-navy-light/70 border border-white/8 text-ivory/90"
+                ? "ml-auto bg-electric-purple/20 border border-white/15 text-ivory"
+                : "bg-white/[0.05] border border-white/10 text-ivory/90"
             )}
           >
             {m.content}
@@ -167,7 +167,7 @@ export function NovaConcierge() {
         />
         <Button
           size="icon"
-          className="h-8 w-8 rounded-lg bg-gradient-to-br from-neon-pink to-electric-purple hover:opacity-90"
+          className="h-8 w-8 rounded-lg bg-ivory text-midnight hover:bg-white"
           onClick={() => send()}
           disabled={loading}
           aria-label="Send message"

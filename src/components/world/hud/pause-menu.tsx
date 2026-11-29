@@ -60,7 +60,7 @@ export function PauseMenu({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
           <Button
             onClick={onResume}
-            className="bg-gradient-to-r from-neon-pink to-electric-purple hover:opacity-90 text-white"
+            className="bg-ivory text-midnight hover:bg-white font-semibold"
           >
             <Play className="h-4 w-4 mr-2" /> Resume
           </Button>

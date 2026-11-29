@@ -76,7 +76,7 @@ export function GameHud({
       {/* ============ TOP LEFT — brand + region ============ */}
       <div className="absolute top-4 left-4 md:top-5 md:left-5 flex items-center gap-3">
         <div className="glass-chip rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-full bg-gradient-to-br from-neon-pink/30 via-electric-purple/30 to-electric-blue/30 flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full glass-chip flex items-center justify-center">
             <ButterflyMark size={22} />
           </span>
           <div>
@@ -122,7 +122,7 @@ export function GameHud({
       <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 w-full px-4 pointer-events-none">
         {prompt && (phase === "ON_FOOT" || phase === "DRIVING") && (
           <div className="hud-frame rounded-full px-5 py-2.5 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <span className="w-7 h-7 rounded-md bg-gradient-to-br from-neon-pink to-electric-purple text-white text-sm font-bold flex items-center justify-center">
+            <span className="w-7 h-7 rounded-md bg-ivory text-midnight text-sm font-bold flex items-center justify-center">
               E
             </span>
             <span className="tracking-[0.2em] text-ivory text-sm">{prompt.replace("E — ", "")}</span>

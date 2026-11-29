@@ -20,7 +20,7 @@ export function DiscoveryCard() {
       key={landmark}
       className="absolute top-24 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-md animate-in fade-in slide-in-from-top-6 duration-500 pointer-events-none"
     >
-      <div className="hud-frame rounded-2xl p-5 glow-purple">
+      <div className="glass-deep rounded-2xl p-5">
         <div className="flex items-center gap-2 mb-1.5">
           <MapPin className="h-4 w-4 text-neon-pink" />
           <span className="font-hud tracking-[0.3em] text-cyan-brand text-[10px] uppercase">

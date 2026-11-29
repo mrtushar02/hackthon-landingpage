@@ -1,0 +1,1101 @@
+     1→"use client";
+     2→
+     3→import { useEffect, useState } from "react";
+     4→import { z } from "zod";
+     5→import {
+     6→  AlertTriangle,
+     7→  ArrowLeft,
+     8→  ArrowRight,
+     9→  CheckCircle2,
+    10→  Info,
+    11→  Loader2,
+    12→  Pencil,
+    13→  ShieldCheck,
+    14→  Trash2,
+    15→  UserPlus,
+    16→} from "lucide-react";
+    17→import { toast } from "sonner";
+    18→
+    19→import { ButterflyMark } from "@/components/shell/butterfly-mark";
+    20→import { Badge } from "@/components/ui/badge";
+    21→import { Button } from "@/components/ui/button";
+    22→import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+    23→import { Checkbox } from "@/components/ui/checkbox";
+    24→import { Input } from "@/components/ui/input";
+    25→import { Label } from "@/components/ui/label";
+    26→import {
+    27→  Select,
+    28→  SelectContent,
+    29→  SelectItem,
+    30→  SelectTrigger,
+    31→  SelectValue,
+    32→} from "@/components/ui/select";
+    33→import { Separator } from "@/components/ui/separator";
+    34→import { Textarea } from "@/components/ui/textarea";
+    35→import { tracks } from "@/lib/content/event-data";
+    36→import type {
+    37→  CreateRegistrationPayload,
+    38→  RegistrationRecord,
+    39→} from "@/lib/contracts";
+    40→import { navigate } from "@/lib/router";
+    41→import { cn } from "@/lib/utils";
+    42→import {
+    43→  RegistrationSidebar,
+    44→  WizardMobileBanner,
+    45→} from "@/components/registration/registration-sidebar";
+    46→
+    47→/* ------------------------------------------------------------------ */
+    48→/* Types + zod schemas                                                 */
+    49→/* ------------------------------------------------------------------ */
+    50→
+    51→interface MemberRow {
+    52→  name: string;
+    53→  email: string;
+    54→  phone: string;
+    55→}
+    56→
+    57→interface RegistrationFormData {
+    58→  name: string;
+    59→  email: string;
+    60→  phone: string;
+    61→  password: string;
+    62→  confirmPassword: string;
+    63→  college: string;
+    64→  department: string;
+    65→  course: string;
+    66→  year: string;
+    67→  teamName: string;
+    68→  members: MemberRow[];
+    69→  trackId: string;
+    70→  problemStatement: string;
+    71→  customIdea: string;
+    72→  consent: boolean;
+    73→}
+    74→
+    75→const EMPTY_MEMBER: MemberRow = { name: "", email: "", phone: "" };
+    76→
+    77→const initialFormData: RegistrationFormData = {
+    78→  name: "",
+    79→  email: "",
+    80→  phone: "",
+    81→  password: "",
+    82→  confirmPassword: "",
+    83→  college: "",
+    84→  department: "",
+    85→  course: "",
+    86→  year: "",
+    87→  teamName: "",
+    88→  members: [{ ...EMPTY_MEMBER }],
+    89→  trackId: "",
+    90→  problemStatement: "",
+    91→  customIdea: "",
+    92→  consent: false,
+    93→};
+    94→
+    95→const PHONE_SCHEMA = z
+    96→  .string()
+    97→  .trim()
+    98→  .min(8, "Phone must be 8-16 digits")
+    99→  .max(16, "Phone must be 8-16 digits")
+   100→  .regex(/^[+]?[\d\s-]+$/, "Enter a valid phone number")
+   101→  .refine((value) => {
+   102→    const digits = value.replace(/\D/g, "");
+   103→    return digits.length >= 8 && digits.length <= 16;
+   104→  }, "Phone must contain 8-16 digits");
+   105→
+   106→const OPEN_PROBLEM = "__open__";
+   107→
+   108→const step1Schema = z
+   109→  .object({
+   110→    name: z.string().trim().min(2, "Enter your full name"),
+   111→    email: z.email("Enter a valid email address"),
+   112→    phone: PHONE_SCHEMA,
+   113→    password: z.string().min(6, "Password must be at least 6 characters"),
+   114→    confirmPassword: z.string(),
+   115→  })
+   116→  .refine((data) => data.password === data.confirmPassword, {
+   117→    message: "Passwords do not match",
+   118→    path: ["confirmPassword"],
+   119→  });
+   120→
+   121→const step2Schema = z.object({
+   122→  college: z.string().trim().min(2, "Enter your college name"),
+   123→  department: z.string().trim().min(2, "Enter your department"),
+   124→  course: z.string().trim().min(2, "Enter your course"),
+   125→  year: z.string().min(1, "Select your year / semester"),
+   126→});
+   127→
+   128→const memberSchema = z.object({
+   129→  name: z.string().trim().min(2, "Enter the member's full name"),
+   130→  email: z.email("Enter a valid email"),
+   131→  phone: PHONE_SCHEMA,
+   132→});
+   133→
+   134→const step3Schema = z.object({
+   135→  teamName: z.string().trim().min(2, "Enter your team name"),
+   136→  members: z.array(memberSchema).min(1, "At least 1 member is required"),
+   137→});
+   138→
+   139→const step4Schema = z
+   140→  .object({
+   141→    trackId: z
+   142→      .string()
+   143→      .min(1, "Select a track")
+   144→      .refine((id) => tracks.some((track) => track.id === id), "Select a track"),
+   145→    problemStatement: z.string().min(1, "Select a problem statement"),
+   146→    customIdea: z.string(),
+   147→  })
+   148→  .refine((data) => data.problemStatement !== OPEN_PROBLEM || data.customIdea.trim().length >= 10, {
+   149→    message: "Describe your idea (at least 10 characters)",
+   150→    path: ["customIdea"],
+   151→  });
+   152→
+   153→const step5Schema = z.object({
+   154→  consent: z.boolean().refine((value) => value === true, {
+   155→    message: "Please confirm the information above is accurate",
+   156→  }),
+   157→});
+   158→
+   159→const stepSchemas = [step1Schema, step2Schema, step3Schema, step4Schema, step5Schema];
+   160→
+   161→const YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year"];
+   162→
+   163→/* ------------------------------------------------------------------ */
+   164→/* Helpers                                                             */
+   165→/* ------------------------------------------------------------------ */
+   166→
+   167→function flattenErrorIssues(error: z.ZodError): Record<string, string> {
+   168→  const out: Record<string, string> = {};
+   169→  for (const issue of error.issues) {
+   170→    const key = issue.path.map(String).join(".");
+   171→    if (!(key in out)) out[key] = issue.message;
+   172→  }
+   173→  return out;
+   174→}
+   175→
+   176→type ParseOutcome = { success: true } | { success: false; error: z.ZodError };
+   177→
+   178→function validationErrors(result: ParseOutcome): Record<string, string> {
+   179→  return result.success ? {} : flattenErrorIssues(result.error);
+   180→}
+   181→
+   182→function FieldError({ id, message }: { id: string; message?: string }) {
+   183→  if (!message) return null;
+   184→  return (
+   185→    <p id={`${id}-error`} aria-live="polite" className="text-xs text-destructive">
+   186→      {message}
+   187→    </p>
+   188→  );
+   189→}
+   190→
+   191→function StepHeader({ n, title, description }: { n: number; title: string; description: string }) {
+   192→  return (
+   193→    <div className="mb-6">
+   194→      <p className="font-hud text-[11px] tracking-[0.35em] text-neon-pink uppercase">
+   195→        Step {String(n).padStart(2, "0")} / 06
+   196→      </p>
+   197→      <h1 className="mt-1 font-display text-2xl font-bold text-ivory md:text-3xl">{title}</h1>
+   198→      <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+   199→    </div>
+   200→  );
+   201→}
+   202→
+   203→function ReviewRow({ label, value }: { label: string; value: string }) {
+   204→  return (
+   205→    <div className="flex items-start justify-between gap-4 py-1.5 text-sm">
+   206→      <span className="shrink-0 text-muted-foreground">{label}</span>
+   207→      <span className="break-words text-right text-ivory">{value || "—"}</span>
+   208→    </div>
+   209→  );
+   210→}
+   211→
+   212→function ReviewSection({
+   213→  title,
+   214→  step,
+   215→  onEdit,
+   216→  children,
+   217→}: {
+   218→  title: string;
+   219→  step: number;
+   220→  onEdit: (step: number) => void;
+   221→  children: React.ReactNode;
+   222→}) {
+   223→  return (
+   224→    <section className="rounded-xl border border-border/60 bg-navy/40 p-4">
+   225→      <div className="mb-2 flex items-center justify-between gap-3">
+   226→        <h3 className="font-hud text-xs tracking-[0.25em] text-cyan-brand uppercase">{title}</h3>
+   227→        <Button variant="ghost" size="sm" onClick={() => onEdit(step)}>
+   228→          <Pencil className="size-3.5" aria-hidden="true" />
+   229→          Edit
+   230→        </Button>
+   231→      </div>
+   232→      <div className="divide-y divide-border/40">{children}</div>
+   233→    </section>
+   234→  );
+   235→}
+   236→
+   237→/* ------------------------------------------------------------------ */
+   238→/* Registration wizard                                                 */
+   239→/* ------------------------------------------------------------------ */
+   240→
+   241→export function RegistrationPage() {
+   242→  const [currentStep, setCurrentStep] = useState(1);
+   243→  const [formData, setFormData] = useState<RegistrationFormData>(initialFormData);
+   244→  const [touched, setTouched] = useState<Record<string, boolean>>({});
+   245→  const [attempted, setAttempted] = useState(false);
+   246→  const [submitting, setSubmitting] = useState(false);
+   247→  const [submitError, setSubmitError] = useState<string | null>(null);
+   248→  const [duplicateEmail, setDuplicateEmail] = useState(false);
+   249→  const [registration, setRegistration] = useState<RegistrationRecord | null>(null);
+   250→
+   251→  useEffect(() => {
+   252→    window.scrollTo({ top: 0, behavior: "smooth" });
+   253→  }, [currentStep, registration]);
+   254→
+   255→  const patch = (values: Partial<RegistrationFormData>) =>
+   256→    setFormData((prev) => ({ ...prev, ...values }));
+   257→
+   258→  const markTouched = (key: string) =>
+   259→    setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+   260→
+   261→  const updateMember = (index: number, field: keyof MemberRow, value: string) => {
+   262→    setFormData((prev) => ({
+   263→      ...prev,
+   264→      members: prev.members.map((member, i) =>
+   265→        i === index ? { ...member, [field]: value } : member
+   266→      ),
+   267→    }));
+   268→  };
+   269→
+   270→  const addMember = () =>
+   271→    setFormData((prev) => ({ ...prev, members: [...prev.members, { ...EMPTY_MEMBER }] }));
+   272→
+   273→  const removeMember = (index: number) =>
+   274→    setFormData((prev) => ({
+   275→      ...prev,
+   276→      members: prev.members.filter((_, i) => i !== index),
+   277→    }));
+   278→
+   279→  const stepChecks = stepSchemas.map((schema) => {
+   280→    const result = schema.safeParse(formData);
+   281→    return { valid: result.success, errors: validationErrors(result) };
+   282→  });
+   283→
+   284→  const priorStepsValid = stepChecks.slice(0, 4).every((check) => check.valid);
+   285→  const stepValid =
+   286→    currentStep === 5
+   287→      ? stepChecks[4].valid && priorStepsValid
+   288→      : currentStep === 6
+   289→        ? true
+   290→        : stepChecks[currentStep - 1].valid;
+   291→
+   292→  const currentErrors = currentStep >= 1 && currentStep <= 5 ? stepChecks[currentStep - 1].errors : {};
+   293→
+   294→  const showError = (key: string): string | undefined => {
+   295→    const message = currentErrors[key];
+   296→    if (!message) return undefined;
+   297→    return touched[key] || attempted ? message : undefined;
+   298→  };
+   299→
+   300→  const goBack = () => {
+   301→    if (currentStep === 1) {
+   302→      navigate("home");
+   303→      return;
+   304→    }
+   305→    setAttempted(false);
+   306→    setCurrentStep((step) => step - 1);
+   307→  };
+   308→
+   309→  const goNext = () => {
+   310→    if (!stepValid) {
+   311→      setAttempted(true);
+   312→      return;
+   313→    }
+   314→    setAttempted(false);
+   315→    if (currentStep === 2) {
+   316→      // The first member is always the leader — prefill with the account holder.
+   317→      setFormData((prev) => {
+   318→        const members = prev.members.length > 0 ? [...prev.members] : [{ ...EMPTY_MEMBER }];
+   319→        members[0] = { name: prev.name.trim(), email: prev.email.trim(), phone: prev.phone.trim() };
+   320→        return { ...prev, members };
+   321→      });
+   322→    }
+   323→    setCurrentStep((step) => Math.min(6, step + 1));
+   324→  };
+   325→
+   326→  const jumpToStep = (step: number) => {
+   327→    setAttempted(false);
+   328→    setCurrentStep(step);
+   329→  };
+   330→
+   331→  const handleSubmit = async () => {
+   332→    setSubmitting(true);
+   333→    setSubmitError(null);
+   334→    setDuplicateEmail(false);
+   335→    try {
+   336→      const payload: CreateRegistrationPayload = {
+   337→        name: formData.name.trim(),
+   338→        email: formData.email.trim().toLowerCase(),
+   339→        phone: formData.phone.trim(),
+   340→        college: formData.college.trim(),
+   341→        department: formData.department.trim(),
+   342→        course: formData.course.trim(),
+   343→        year: formData.year,
+   344→        teamName: formData.teamName.trim(),
+   345→        trackId: formData.trackId,
+   346→        problemStatement:
+   347→          formData.problemStatement === OPEN_PROBLEM
+   348→            ? formData.customIdea.trim()
+   349→            : formData.problemStatement,
+   350→        members: formData.members.map((member, index) => ({
+   351→          name: member.name.trim(),
+   352→          email: member.email.trim().toLowerCase(),
+   353→          phone: member.phone.trim(),
+   354→          isLeader: index === 0,
+   355→        })),
+   356→      };
+   357→      const response = await fetch("/api/registrations", {
+   358→        method: "POST",
+   359→        headers: { "Content-Type": "application/json" },
+   360→        body: JSON.stringify(payload),
+   361→      });
+   362→      const json = await response.json().catch(() => null);
+   363→      if (response.status === 409) {
+   364→        setDuplicateEmail(true);
+   365→        return;
+   366→      }
+   367→      if (!response.ok || !json?.ok) {
+   368→        throw new Error(json?.error || "Registration failed. Please try again.");
+   369→      }
+   370→      const record = json.registration as RegistrationRecord;
+   371→      localStorage.setItem("ix6_email", record.email);
+   372→      localStorage.setItem("ix6_reference", record.reference);
+   373→      setRegistration(record);
+   374→      toast.success("Registration submitted");
+   375→    } catch (err) {
+   376→      setSubmitError(err instanceof Error ? err.message : "Registration failed. Please try again.");
+   377→      toast.error("Registration failed");
+   378→    } finally {
+   379→      setSubmitting(false);
+   380→    }
+   381→  };
+   382→
+   383→  const selectedTrack = tracks.find((track) => track.id === formData.trackId);
+   384→  const activeTracks = tracks.filter((track) => track.active);
+   385→
+   386→  /* ---------------------------- Success --------------------------- */
+   387→
+   388→  if (registration) {
+   389→    return (
+   390→      <div className="relative flex min-h-screen flex-col bg-midnight">
+   391→        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+   392→          <div className="absolute -top-24 left-1/2 size-[460px] -translate-x-1/2 rounded-full bg-electric-purple/20 blur-[150px]" />
+   393→          <div className="absolute bottom-0 right-1/4 size-[380px] rounded-full bg-neon-pink/10 blur-[160px]" />
+   394→        </div>
+   395→        <main className="relative flex flex-1 items-center justify-center p-4 py-10 md:p-8">
+   396→          <Card className="glass-panel w-full max-w-xl rounded-2xl border-border/60 text-center">
+   397→            <CardHeader className="items-center">
+   398→              <ButterflyMark size={72} glow className="mx-auto" />
+   399→              <CardTitle className="mt-2 font-display text-3xl font-bold">
+   400→                <span className="text-gradient-brand">REGISTRATION SUBMITTED</span>
+   401→              </CardTitle>
+   402→              <p className="text-sm text-muted-foreground">
+   403→                Welcome to INNOVATEX 6.0 — THE NEXT FRONTIER. Keep your reference code handy.
+   404→              </p>
+   405→            </CardHeader>
+   406→            <CardContent className="flex flex-col items-center gap-5">
+   407→              <div className="space-y-2">
+   408→                <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+   409→                  Reference Code
+   410→                </p>
+   411→                <p className="glass-chip rounded-xl px-6 py-3 font-hud text-2xl font-semibold tracking-[0.3em] text-ivory">
+   412→                  {registration.reference}
+   413→                </p>
+   414→              </div>
+   415→              <Badge
+   416→                variant="outline"
+   417→                className="border-sunset-orange/40 bg-sunset-orange/10 font-hud tracking-[0.2em] text-sunset-orange"
+   418→              >
+   419→                {registration.status}
+   420→              </Badge>
+   421→              <p className="max-w-md text-xs text-muted-foreground">
+   422→                Demo notice — registration data is stored in the event database for this preview;
+   423→                official confirmation comes from the organizers.
+   424→              </p>
+   425→              <Separator className="bg-border/60" />
+   426→              <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+   427→                <Button size="lg" onClick={() => navigate("participant")} className="glow-purple">
+   428→                  Open Participant Dashboard
+   429→                  <ArrowRight className="size-4" aria-hidden="true" />
+   430→                </Button>
+   431→                <Button size="lg" variant="outline" onClick={() => navigate("home")}>
+   432→                  Back to Home
+   433→                </Button>
+   434→              </div>
+   435→            </CardContent>
+   436→          </Card>
+   437→        </main>
+   438→      </div>
+   439→    );
+   440→  }
+   441→
+   442→  const footer = (
+   443→    <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+   444→      <Button variant="outline" onClick={goBack}>
+   445→        <ArrowLeft className="size-4" aria-hidden="true" />
+   446→        Back
+   447→      </Button>
+   448→      <Button
+   449→        onClick={goNext}
+   450→        aria-disabled={!stepValid}
+   451→        className={cn("min-w-32", !stepValid && "opacity-50")}
+   452→      >
+   453→        {currentStep === 5 ? "Continue to Confirmation" : "Continue"}
+   454→        <ArrowRight className="size-4" aria-hidden="true" />
+   455→      </Button>
+   456→    </div>
+   457→  );
+   458→
+   459→  return (
+   460→    <div className="relative flex min-h-screen flex-col bg-midnight">
+   461→      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+   462→        <div className="absolute top-1/4 right-0 size-[420px] rounded-full bg-electric-purple/10 blur-[160px]" />
+   463→        <div className="absolute bottom-0 left-1/4 size-[360px] rounded-full bg-neon-pink/10 blur-[170px]" />
+   464→      </div>
+   465→
+   466→      <WizardMobileBanner current={currentStep} />
+   467→
+   468→      <div className="relative flex flex-1">
+   469→        <RegistrationSidebar current={currentStep} />
+   470→
+   471→        <main className="flex flex-1 justify-center px-4 py-6 md:px-8 md:py-10">
+   472→          <div className="w-full max-w-2xl">
+   473→            <section className="glass-panel rounded-2xl p-6 md:p-8" aria-label="Registration form">
+   474→              {currentStep === 1 && (
+   475→                <>
+   476→                  <StepHeader
+   477→                    n={1}
+   478→                    title="Create Your Account"
+   479→                    description="Every legend starts with an identity. Set up your rally driver profile."
+   480→                  />
+   481→                  <p className="mb-5 flex items-start gap-2 rounded-lg border border-border/60 bg-navy/50 px-3 py-2 text-xs text-muted-foreground">
+   482→                    <Info className="mt-0.5 size-3.5 shrink-0 text-cyan-brand" aria-hidden="true" />
+   483→                    Demo only — accounts are mock in this preview. No real authentication is
+   484→                    performed.
+   485→                  </p>
+   486→                  <div className="grid gap-4 sm:grid-cols-2">
+   487→                    <div className="grid gap-1.5 sm:col-span-2">
+   488→                      <Label htmlFor="reg-name">Full Name</Label>
+   489→                      <Input
+   490→                        id="reg-name"
+   491→                        autoComplete="name"
+   492→                        placeholder="e.g. Akash Mohanty"
+   493→                        value={formData.name}
+   494→                        onChange={(e) => patch({ name: e.target.value })}
+   495→                        onBlur={() => markTouched("name")}
+   496→                        aria-invalid={!!showError("name")}
+   497→                        aria-describedby={showError("name") ? "reg-name-error" : undefined}
+   498→                      />
+   499→                      <FieldError id="reg-name" message={showError("name")} />
+   500→                    </div>
+   501→                    <div className="grid gap-1.5">
+   502→                      <Label htmlFor="reg-email">Email</Label>
+   503→                      <Input
+   504→                        id="reg-email"
+   505→                        type="email"
+   506→                        autoComplete="email"
+   507→                        placeholder="you@college.edu"
+   508→                        value={formData.email}
+   509→                        onChange={(e) => patch({ email: e.target.value })}
+   510→                        onBlur={() => markTouched("email")}
+   511→                        aria-invalid={!!showError("email")}
+   512→                        aria-describedby={showError("email") ? "reg-email-error" : undefined}
+   513→                      />
+   514→                      <FieldError id="reg-email" message={showError("email")} />
+   515→                    </div>
+   516→                    <div className="grid gap-1.5">
+   517→                      <Label htmlFor="reg-phone">Phone</Label>
+   518→                      <Input
+   519→                        id="reg-phone"
+   520→                        type="tel"
+   521→                        autoComplete="tel"
+   522→                        inputMode="tel"
+   523→                        placeholder="98765 43210"
+   524→                        value={formData.phone}
+   525→                        onChange={(e) => patch({ phone: e.target.value })}
+   526→                        onBlur={() => markTouched("phone")}
+   527→                        aria-invalid={!!showError("phone")}
+   528→                        aria-describedby={showError("phone") ? "reg-phone-error" : undefined}
+   529→                      />
+   530→                      <FieldError id="reg-phone" message={showError("phone")} />
+   531→                    </div>
+   532→                    <div className="grid gap-1.5">
+   533→                      <Label htmlFor="reg-password">Password</Label>
+   534→                      <Input
+   535→                        id="reg-password"
+   536→                        type="password"
+   537→                        autoComplete="new-password"
+   538→                        placeholder="Min. 6 characters"
+   539→                        value={formData.password}
+   540→                        onChange={(e) => patch({ password: e.target.value })}
+   541→                        onBlur={() => markTouched("password")}
+   542→                        aria-invalid={!!showError("password")}
+   543→                        aria-describedby={showError("password") ? "reg-password-error" : undefined}
+   544→                      />
+   545→                      <FieldError id="reg-password" message={showError("password")} />
+   546→                    </div>
+   547→                    <div className="grid gap-1.5">
+   548→                      <Label htmlFor="reg-confirm">Confirm Password</Label>
+   549→                      <Input
+   550→                        id="reg-confirm"
+   551→                        type="password"
+   552→                        autoComplete="new-password"
+   553→                        placeholder="Repeat password"
+   554→                        value={formData.confirmPassword}
+   555→                        onChange={(e) => patch({ confirmPassword: e.target.value })}
+   556→                        onBlur={() => markTouched("confirmPassword")}
+   557→                        aria-invalid={!!showError("confirmPassword")}
+   558→                        aria-describedby={
+   559→                          showError("confirmPassword") ? "reg-confirm-error" : undefined
+   560→                        }
+   561→                      />
+   562→                      <FieldError id="reg-confirm" message={showError("confirmPassword")} />
+   563→                    </div>
+   564→                  </div>
+   565→                  {footer}
+   566→                </>
+   567→              )}
+   568→
+   569→              {currentStep === 2 && (
+   570→                <>
+   571→                  <StepHeader
+   572→                    n={2}
+   573→                    title="College Details"
+   574→                    description="Tell us where you train — your campus, branch and year."
+   575→                  />
+   576→                  <div className="grid gap-4 sm:grid-cols-2">
+   577→                    <div className="grid gap-1.5 sm:col-span-2">
+   578→                      <Label htmlFor="reg-college">College Name</Label>
+   579→                      <Input
+   580→                        id="reg-college"
+   581→                        autoComplete="organization"
+   582→                        placeholder="e.g. GIET"
+   583→                        value={formData.college}
+   584→                        onChange={(e) => patch({ college: e.target.value })}
+   585→                        onBlur={() => markTouched("college")}
+   586→                        aria-invalid={!!showError("college")}
+   587→                        aria-describedby={showError("college") ? "reg-college-error" : undefined}
+   588→                      />
+   589→                      <FieldError id="reg-college" message={showError("college")} />
+   590→                    </div>
+   591→                    <div className="grid gap-1.5">
+   592→                      <Label htmlFor="reg-department">Department</Label>
+   593→                      <Input
+   594→                        id="reg-department"
+   595→                        placeholder="e.g. Computer Science"
+   596→                        value={formData.department}
+   597→                        onChange={(e) => patch({ department: e.target.value })}
+   598→                        onBlur={() => markTouched("department")}
+   599→                        aria-invalid={!!showError("department")}
+   600→                        aria-describedby={
+   601→                          showError("department") ? "reg-department-error" : undefined
+   602→                        }
+   603→                      />
+   604→                      <FieldError id="reg-department" message={showError("department")} />
+   605→                    </div>
+   606→                    <div className="grid gap-1.5">
+   607→                      <Label htmlFor="reg-course">Course</Label>
+   608→                      <Input
+   609→                        id="reg-course"
+   610→                        placeholder="e.g. B.Tech"
+   611→                        value={formData.course}
+   612→                        onChange={(e) => patch({ course: e.target.value })}
+   613→                        onBlur={() => markTouched("course")}
+   614→                        aria-invalid={!!showError("course")}
+   615→                        aria-describedby={showError("course") ? "reg-course-error" : undefined}
+   616→                      />
+   617→                      <FieldError id="reg-course" message={showError("course")} />
+   618→                    </div>
+   619→                    <div className="grid gap-1.5 sm:col-span-2">
+   620→                      <Label htmlFor="reg-year">Year / Semester</Label>
+   621→                      <Select
+   622→                        value={formData.year}
+   623→                        onValueChange={(value) => patch({ year: value })}
+   624→                      >
+   625→                        <SelectTrigger
+   626→                          id="reg-year"
+   627→                          className="w-full"
+   628→                          onBlur={() => markTouched("year")}
+   629→                          aria-invalid={!!showError("year")}
+   630→                          aria-describedby={showError("year") ? "reg-year-error" : undefined}
+   631→                        >
+   632→                          <SelectValue placeholder="Select your year" />
+   633→                        </SelectTrigger>
+   634→                        <SelectContent>
+   635→                          {YEAR_OPTIONS.map((year) => (
+   636→                            <SelectItem key={year} value={year}>
+   637→                              {year}
+   638→                            </SelectItem>
+   639→                          ))}
+   640→                        </SelectContent>
+   641→                      </Select>
+   642→                      <FieldError id="reg-year" message={showError("year")} />
+   643→                    </div>
+   644→                  </div>
+   645→                  {footer}
+   646→                </>
+   647→              )}
+   648→
+   649→              {currentStep === 3 && (
+   650→                <>
+   651→                  <StepHeader
+   652→                    n={3}
+   653→                    title="Team Details"
+   654→                    description="Assemble your crew. The account holder is always the team leader."
+   655→                  />
+   656→                  <div className="grid gap-1.5">
+   657→                    <Label htmlFor="reg-team-name">Team Name</Label>
+   658→                    <Input
+   659→                      id="reg-team-name"
+   660→                      placeholder="e.g. Coastal Chargers"
+   661→                      value={formData.teamName}
+   662→                      onChange={(e) => patch({ teamName: e.target.value })}
+   663→                      onBlur={() => markTouched("teamName")}
+   664→                      aria-invalid={!!showError("teamName")}
+   665→                      aria-describedby={showError("teamName") ? "reg-team-name-error" : undefined}
+   666→                    />
+   667→                    <FieldError id="reg-team-name" message={showError("teamName")} />
+   668→                  </div>
+   669→
+   670→                  <div className="mt-6 space-y-4">
+   671→                    <div className="flex items-center justify-between gap-3">
+   672→                      <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+   673→                        Members ({formData.members.length})
+   674→                      </p>
+   675→                      <Button variant="outline" size="sm" onClick={addMember}>
+   676→                        <UserPlus className="size-3.5" aria-hidden="true" />
+   677→                        Add Member
+   678→                      </Button>
+   679→                    </div>
+   680→
+   681→                    {formData.members.map((member, index) => {
+   682→                      const isLeader = index === 0;
+   683→                      const keyBase = `members.${index}`;
+   684→                      return (
+   685→                        <div
+   686→                          key={index}
+   687→                          className="rounded-xl border border-border/60 bg-navy/40 p-4"
+   688→                        >
+   689→                          <div className="mb-3 flex items-center justify-between gap-3">
+   690→                            <div className="flex items-center gap-2">
+   691→                              <span className="font-hud text-xs tracking-[0.2em] text-muted-foreground uppercase">
+   692→                                Member {String(index + 1).padStart(2, "0")}
+   693→                              </span>
+   694→                              {isLeader && (
+   695→                                <Badge
+   696→                                  variant="outline"
+   697→                                  className="border-neon-pink/40 bg-neon-pink/10 font-hud tracking-[0.2em] text-neon-pink"
+   698→                                >
+   699→                                  <ShieldCheck className="size-3" aria-hidden="true" />
+   700→                                  Team Leader
+   701→                                </Badge>
+   702→                              )}
+   703→                            </div>
+   704→                            {!isLeader && (
+   705→                              <Button
+   706→                                variant="ghost"
+   707→                                size="icon"
+   708→                                onClick={() => removeMember(index)}
+   709→                                aria-label={`Remove member ${index + 1}`}
+   710→                                className="text-muted-foreground hover:text-destructive"
+   711→                              >
+   712→                                <Trash2 className="size-4" aria-hidden="true" />
+   713→                              </Button>
+   714→                            )}
+   715→                          </div>
+   716→                          <div className="grid gap-3 sm:grid-cols-3">
+   717→                            <div className="grid gap-1.5">
+   718→                              <Label htmlFor={`reg-member-${index}-name`} className="text-xs">
+   719→                                Name
+   720→                              </Label>
+   721→                              <Input
+   722→                                id={`reg-member-${index}-name`}
+   723→                                placeholder="Full name"
+   724→                                value={member.name}
+   725→                                onChange={(e) => updateMember(index, "name", e.target.value)}
+   726→                                onBlur={() => markTouched(`${keyBase}.name`)}
+   727→                                aria-invalid={!!showError(`${keyBase}.name`)}
+   728→                                aria-describedby={
+   729→                                  showError(`${keyBase}.name`)
+   730→                                    ? `reg-member-${index}-name-error`
+   731→                                    : undefined
+   732→                                }
+   733→                              />
+   734→                              <FieldError
+   735→                                id={`reg-member-${index}-name`}
+   736→                                message={showError(`${keyBase}.name`)}
+   737→                              />
+   738→                            </div>
+   739→                            <div className="grid gap-1.5">
+   740→                              <Label htmlFor={`reg-member-${index}-email`} className="text-xs">
+   741→                                Email
+   742→                              </Label>
+   743→                              <Input
+   744→                                id={`reg-member-${index}-email`}
+   745→                                type="email"
+   746→                                placeholder="member@email.com"
+   747→                                value={member.email}
+   748→                                onChange={(e) => updateMember(index, "email", e.target.value)}
+   749→                                onBlur={() => markTouched(`${keyBase}.email`)}
+   750→                                aria-invalid={!!showError(`${keyBase}.email`)}
+   751→                                aria-describedby={
+   752→                                  showError(`${keyBase}.email`)
+   753→                                    ? `reg-member-${index}-email-error`
+   754→                                    : undefined
+   755→                                }
+   756→                              />
+   757→                              <FieldError
+   758→                                id={`reg-member-${index}-email`}
+   759→                                message={showError(`${keyBase}.email`)}
+   760→                              />
+   761→                            </div>
+   762→                            <div className="grid gap-1.5">
+   763→                              <Label htmlFor={`reg-member-${index}-phone`} className="text-xs">
+   764→                                Phone
+   765→                              </Label>
+   766→                              <Input
+   767→                                id={`reg-member-${index}-phone`}
+   768→                                type="tel"
+   769→                                inputMode="tel"
+   770→                                placeholder="98765 43210"
+   771→                                value={member.phone}
+   772→                                onChange={(e) => updateMember(index, "phone", e.target.value)}
+   773→                                onBlur={() => markTouched(`${keyBase}.phone`)}
+   774→                                aria-invalid={!!showError(`${keyBase}.phone`)}
+   775→                                aria-describedby={
+   776→                                  showError(`${keyBase}.phone`)
+   777→                                    ? `reg-member-${index}-phone-error`
+   778→                                    : undefined
+   779→                                }
+   780→                              />
+   781→                              <FieldError
+   782→                                id={`reg-member-${index}-phone`}
+   783→                                message={showError(`${keyBase}.phone`)}
+   784→                              />
+   785→                            </div>
+   786→                          </div>
+   787→                        </div>
+   788→                      );
+   789→                    })}
+   790→                    {attempted && showError("members") && (
+   791→                      <FieldError id="reg-members" message={showError("members")} />
+   792→                    )}
+   793→                  </div>
+   794→                  {footer}
+   795→                </>
+   796→              )}
+   797→
+   798→              {currentStep === 4 && (
+   799→                <>
+   800→                  <StepHeader
+   801→                    n={4}
+   802→                    title="Hackathon Details"
+   803→                    description="Pick your battleground — a track and the problem you want to solve."
+   804→                  />
+   805→                  <p className="mb-3 font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+   806→                    Choose a Track
+   807→                  </p>
+   808→                  <div
+   809→                    role="radiogroup"
+   810→                    aria-label="Hackathon tracks"
+   811→                    className="grid gap-3 sm:grid-cols-2"
+   812→                  >
+   813→                    {activeTracks.map((track) => {
+   814→                      const selected = formData.trackId === track.id;
+   815→                      return (
+   816→                        <button
+   817→                          key={track.id}
+   818→                          type="button"
+   819→                          role="radio"
+   820→                          aria-checked={selected}
+   821→                          onClick={() => {
+   822→                            patch({ trackId: track.id, problemStatement: "", customIdea: "" });
+   823→                            markTouched("trackId");
+   824→                          }}
+   825→                          className={cn(
+   826→                            "rounded-xl border p-4 text-left transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+   827→                            selected
+   828→                              ? "bg-navy-light/60"
+   829→                              : "border-border/60 bg-navy/30 hover:border-border"
+   830→                          )}
+   831→                          style={
+   832→                            selected
+   833→                              ? {
+   834→                                  borderColor: track.accent,
+   835→                                  boxShadow: `0 0 22px ${track.accent}40`,
+   836→                                }
+   837→                              : undefined
+   838→                          }
+   839→                        >
+   840→                          <span className="mb-2 flex items-center gap-2">
+   841→                            <span
+   842→                              aria-hidden="true"
+   843→                              className="inline-block size-2 rounded-full"
+   844→                              style={{ background: track.accent }}
+   845→                            />
+   846→                            <span className="font-display text-sm font-semibold text-ivory">
+   847→                              {track.title}
+   848→                            </span>
+   849→                          </span>
+   850→                          <span className="block text-xs leading-relaxed text-muted-foreground">
+   851→                            {track.description}
+   852→                          </span>
+   853→                        </button>
+   854→                      );
+   855→                    })}
+   856→                  </div>
+   857→                  <FieldError id="reg-track" message={showError("trackId")} />
+   858→
+   859→                  <div className="mt-6 grid gap-1.5">
+   860→                    <Label htmlFor="reg-problem">Problem Statement</Label>
+   861→                    <Select
+   862→                      value={formData.problemStatement}
+   863→                      onValueChange={(value) => patch({ problemStatement: value })}
+   864→                      disabled={!selectedTrack}
+   865→                    >
+   866→                      <SelectTrigger
+   867→                        id="reg-problem"
+   868→                        className="w-full"
+   869→                        onBlur={() => markTouched("problemStatement")}
+   870→                        aria-invalid={!!showError("problemStatement")}
+   871→                        aria-describedby={
+   872→                          showError("problemStatement") ? "reg-problem-error" : undefined
+   873→                        }
+   874→                      >
+   875→                        <SelectValue
+   876→                          placeholder={selectedTrack ? "Select a problem statement" : "Choose a track first"}
+   877→                        />
+   878→                      </SelectTrigger>
+   879→                      <SelectContent>
+   880→                        {selectedTrack?.problemStatements.map((statement) => (
+   881→                          <SelectItem key={statement} value={statement}>
+   882→                            {statement}
+   883→                          </SelectItem>
+   884→                        ))}
+   885→                        <SelectItem value={OPEN_PROBLEM}>
+   886→                          {"Open — I'll bring my own idea"}
+   887→                        </SelectItem>
+   888→                      </SelectContent>
+   889→                    </Select>
+   890→                    <FieldError id="reg-problem" message={showError("problemStatement")} />
+   891→                  </div>
+   892→
+   893→                  {formData.problemStatement === OPEN_PROBLEM && (
+   894→                    <div className="mt-4 grid gap-1.5">
+   895→                      <Label htmlFor="reg-custom-idea">Your Idea</Label>
+   896→                      <Textarea
+   897→                        id="reg-custom-idea"
+   898→                        rows={3}
+   899→                        placeholder="Sketch the problem you want to tackle and why it matters..."
+   900→                        value={formData.customIdea}
+   901→                        onChange={(e) => patch({ customIdea: e.target.value })}
+   902→                        onBlur={() => markTouched("customIdea")}
+   903→                        aria-invalid={!!showError("customIdea")}
+   904→                        aria-describedby={showError("customIdea") ? "reg-custom-idea-error" : undefined}
+   905→                      />
+   906→                      <FieldError id="reg-custom-idea" message={showError("customIdea")} />
+   907→                    </div>
+   908→                  )}
+   909→                  {footer}
+   910→                </>
+   911→              )}
+   912→
+   913→              {currentStep === 5 && (
+   914→                <>
+   915→                  <StepHeader
+   916→                    n={5}
+   917→                    title="Review Your Entry"
+   918→                    description="One last look at your dossier before you hit the road."
+   919→                  />
+   920→                  <div className="space-y-4">
+   921→                    <ReviewSection title="Account" step={1} onEdit={jumpToStep}>
+   922→                      <ReviewRow label="Full name" value={formData.name} />
+   923→                      <ReviewRow label="Email" value={formData.email} />
+   924→                      <ReviewRow label="Phone" value={formData.phone} />
+   925→                    </ReviewSection>
+   926→
+   927→                    <ReviewSection title="College Details" step={2} onEdit={jumpToStep}>
+   928→                      <ReviewRow label="College" value={formData.college} />
+   929→                      <ReviewRow label="Department" value={formData.department} />
+   930→                      <ReviewRow label="Course" value={formData.course} />
+   931→                      <ReviewRow label="Year / Semester" value={formData.year} />
+   932→                    </ReviewSection>
+   933→
+   934→                    <ReviewSection title="Team" step={3} onEdit={jumpToStep}>
+   935→                      <ReviewRow label="Team name" value={formData.teamName} />
+   936→                      <ul className="mt-1 space-y-1.5">
+   937→                        {formData.members.map((member, index) => (
+   938→                          <li
+   939→                            key={index}
+   940→                            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
+   941→                          >
+   942→                            <span className="text-ivory">{member.name || "—"}</span>
+   943→                            <span className="text-xs text-muted-foreground">({member.email || "no email"})</span>
+   944→                            {index === 0 && (
+   945→                              <Badge
+   946→                                variant="outline"
+   947→                                className="border-neon-pink/40 bg-neon-pink/10 font-hud text-[10px] tracking-[0.2em] text-neon-pink"
+   948→                              >
+   949→                                Team Leader
+   950→                              </Badge>
+   951→                            )}
+   952→                          </li>
+   953→                        ))}
+   954→                      </ul>
+   955→                    </ReviewSection>
+   956→
+   957→                    <ReviewSection title="Hackathon" step={4} onEdit={jumpToStep}>
+   958→                      <ReviewRow label="Track" value={selectedTrack?.title ?? "—"} />
+   959→                      <ReviewRow
+   960→                        label="Problem statement"
+   961→                        value={
+   962→                          formData.problemStatement === OPEN_PROBLEM
+   963→                            ? `Open idea: ${formData.customIdea}`
+   964→                            : formData.problemStatement
+   965→                        }
+   966→                      />
+   967→                    </ReviewSection>
+   968→                  </div>
+   969→
+   970→                  <div
+   971→                    className={cn(
+   972→                      "mt-5 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs",
+   973→                      priorStepsValid
+   974→                        ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-400"
+   975→                        : "border-destructive/40 bg-destructive/5 text-destructive"
+   976→                    )}
+   977→                  >
+   978→                    {priorStepsValid ? (
+   979→                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+   980→                    ) : (
+   981→                      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+   982→                    )}
+   983→                    {priorStepsValid
+   984→                      ? "All sections validated — you are clear to proceed."
+   985→                      : "Some sections still need attention. Use the Edit buttons above to fix them."}
+   986→                  </div>
+   987→
+   988→                  <div className="mt-4 flex items-start gap-3">
+   989→                    <Checkbox
+   990→                      id="reg-consent"
+   991→                      checked={formData.consent}
+   992→                      onCheckedChange={(checked) => patch({ consent: checked === true })}
+   993→                      aria-invalid={!!showError("consent")}
+   994→                      aria-describedby={showError("consent") ? "reg-consent-error" : undefined}
+   995→                      className="mt-0.5"
+   996→                    />
+   997→                    <div className="grid gap-1.5">
+   998→                      <Label htmlFor="reg-consent" className="text-sm font-normal">
+   999→                        I confirm the above information is accurate.
+  1000→                      </Label>
+  1001→                      <FieldError id="reg-consent" message={showError("consent")} />
+  1002→                    </div>
+  1003→                  </div>
+  1004→                  {footer}
+  1005→                </>
+  1006→              )}
+  1007→
+  1008→              {currentStep === 6 && (
+  1009→                <>
+  1010→                  <StepHeader
+  1011→                    n={6}
+  1012→                    title="Confirm Registration"
+  1013→                    description="Final checkpoint — submit your crew to INNOVATEX 6.0."
+  1014→                  />
+  1015→                  <div className="rounded-xl border border-border/60 bg-navy/40 p-5">
+  1016→                    <div className="flex items-center gap-4">
+  1017→                      <ButterflyMark size={52} glow />
+  1018→                      <div>
+  1019→                        <p className="font-display text-lg font-semibold text-ivory">
+  1020→                          {formData.teamName}
+  1021→                        </p>
+  1022→                        <p className="text-sm text-muted-foreground">
+  1023→                          {formData.members.length} member
+  1024→                          {formData.members.length === 1 ? "" : "s"} ·{" "}
+  1025→                          <span style={{ color: selectedTrack?.accent }}>
+  1026→                            {selectedTrack?.title}
+  1027→                          </span>
+  1028→                        </p>
+  1029→                      </div>
+  1030→                    </div>
+  1031→                    <p className="mt-4 text-xs text-muted-foreground">
+  1032→                      Demo notice — registration data is stored in the event database for this
+  1033→                      preview; official confirmation comes from the organizers.
+  1034→                    </p>
+  1035→                  </div>
+  1036→
+  1037→                  {duplicateEmail && (
+  1038→                    <div
+  1039→                      role="alert"
+  1040→                      className="mt-4 flex flex-col gap-2 rounded-lg border border-sunset-orange/40 bg-sunset-orange/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+  1041→                    >
+  1042→                      <p className="text-sunset-orange">
+  1043→                        This email is already registered — go to Participant Login.
+  1044→                      </p>
+  1045→                      <Button
+  1046→                        variant="outline"
+  1047→                        size="sm"
+  1048→                        className="border-sunset-orange/40 text-sunset-orange hover:text-sunset-orange"
+  1049→                        onClick={() => navigate("login")}
+  1050→                      >
+  1051→                        Participant Login
+  1052→                        <ArrowRight className="size-3.5" aria-hidden="true" />
+  1053→                      </Button>
+  1054→                    </div>
+  1055→                  )}
+  1056→
+  1057→                  {submitError && (
+  1058→                    <div role="alert" className="mt-4">
+  1059→                      <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+  1060→                        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+  1061→                        {submitError}
+  1062→                      </div>
+  1063→                    </div>
+  1064→                  )}
+  1065→
+  1066→                  <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+  1067→                    <Button variant="outline" onClick={goBack}>
+  1068→                      <ArrowLeft className="size-4" aria-hidden="true" />
+  1069→                      Back
+  1070→                    </Button>
+  1071→                    <Button
+  1072→                      size="lg"
+  1073→                      onClick={handleSubmit}
+  1074→                      disabled={submitting}
+  1075→                      className="min-w-40 bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue text-white hover:opacity-90"
+  1076→                    >
+  1077→                      {submitting ? (
+  1078→                        <>
+  1079→                          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+  1080→                          Submitting…
+  1081→                        </>
+  1082→                      ) : (
+  1083→                        "Submit Registration"
+  1084→                      )}
+  1085→                    </Button>
+  1086→                  </div>
+  1087→                </>
+  1088→              )}
+  1089→            </section>
+  1090→
+  1091→            <p className="mt-4 text-center text-xs text-muted-foreground">
+  1092→              Demo notice — registration data is stored in the event database for this preview;
+  1093→              official confirmation comes from the organizers.
+  1094→            </p>
+  1095→          </div>
+  1096→        </main>
+  1097→      </div>
+  1098→    </div>
+  1099→  );
+  1100→}
+  1101→

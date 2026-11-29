@@ -17,7 +17,6 @@ import {
 import { toast } from "sonner";
 
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -160,6 +159,12 @@ const stepSchemas = [step1Schema, step2Schema, step3Schema, step4Schema, step5Sc
 
 const YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year"];
 
+/* Shared Pure Liquid Glass field styling */
+const inputClass = "rounded-xl border-white/12! bg-white/[0.04]!";
+const labelClass = "font-hud text-xs uppercase tracking-wider text-ivory/70";
+const chipBadge =
+  "glass-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-hud text-[10px] font-medium tracking-[0.2em] uppercase";
+
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
@@ -191,10 +196,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function StepHeader({ n, title, description }: { n: number; title: string; description: string }) {
   return (
     <div className="mb-6">
-      <p className="font-hud text-[11px] tracking-[0.35em] text-neon-pink uppercase">
-        Step {String(n).padStart(2, "0")} / 06
-      </p>
-      <h1 className="mt-1 font-display text-2xl font-bold text-ivory md:text-3xl">{title}</h1>
+      <span className="section-pill">Step {String(n).padStart(2, "0")} / 06</span>
+      <h1 className="mt-3 font-display text-2xl font-bold text-ivory md:text-3xl">{title}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
     </div>
   );
@@ -221,10 +224,15 @@ function ReviewSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-border/60 bg-navy/40 p-4">
+    <section className="glass-chip rounded-xl p-4">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h3 className="font-hud text-xs tracking-[0.25em] text-cyan-brand uppercase">{title}</h3>
-        <Button variant="ghost" size="sm" onClick={() => onEdit(step)}>
+        <h3 className="font-hud text-xs tracking-[0.25em] text-ivory/70 uppercase">{title}</h3>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onEdit(step)}
+          className="glass-chip rounded-full px-3 text-ivory/80 hover:bg-white/10 hover:text-ivory"
+        >
           <Pencil className="size-3.5" aria-hidden="true" />
           Edit
         </Button>
@@ -389,13 +397,13 @@ export function RegistrationPage() {
     return (
       <div className="relative flex min-h-screen flex-col bg-midnight">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 left-1/2 size-[460px] -translate-x-1/2 rounded-full bg-electric-purple/20 blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 size-[380px] rounded-full bg-neon-pink/10 blur-[160px]" />
+          <div className="ambient-orb -top-24 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/35" />
+          <div className="ambient-orb bottom-0 right-1/4 size-[380px] bg-neon-pink/25" />
         </div>
         <main className="relative flex flex-1 items-center justify-center p-4 py-10 md:p-8">
-          <Card className="glass-panel w-full max-w-xl rounded-2xl border-border/60 text-center">
+          <Card className="glass glass-sheen w-full max-w-xl rounded-3xl text-center">
             <CardHeader className="items-center">
-              <ButterflyMark size={72} glow className="mx-auto" />
+              <ButterflyMark size={72} glow={false} className="mx-auto" />
               <CardTitle className="mt-2 font-display text-3xl font-bold">
                 <span className="text-gradient-brand">REGISTRATION SUBMITTED</span>
               </CardTitle>
@@ -408,27 +416,33 @@ export function RegistrationPage() {
                 <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
                   Reference Code
                 </p>
-                <p className="glass-chip rounded-xl px-6 py-3 font-hud text-2xl font-semibold tracking-[0.3em] text-ivory">
+                <p className="glass-chip rounded-xl px-6 py-3 font-hud text-2xl font-semibold tracking-[0.35em] text-ivory">
                   {registration.reference}
                 </p>
               </div>
-              <Badge
-                variant="outline"
-                className="border-sunset-orange/40 bg-sunset-orange/10 font-hud tracking-[0.2em] text-sunset-orange"
-              >
+              <span className="glass-chip rounded-full border-sunset-orange/30! px-3 py-1 font-hud text-xs tracking-[0.25em] text-sunset-orange uppercase">
                 {registration.status}
-              </Badge>
+              </span>
               <p className="max-w-md text-xs text-muted-foreground">
                 Demo notice — registration data is stored in the event database for this preview;
                 official confirmation comes from the organizers.
               </p>
-              <Separator className="bg-border/60" />
+              <Separator className="bg-white/10" />
               <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-                <Button size="lg" onClick={() => navigate("participant")} className="glow-purple">
+                <Button
+                  size="lg"
+                  onClick={() => navigate("participant")}
+                  className="rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white"
+                >
                   Open Participant Dashboard
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => navigate("home")}>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  onClick={() => navigate("home")}
+                  className="glass-chip rounded-full px-6 text-ivory/85 hover:bg-white/10 hover:text-ivory"
+                >
                   Back to Home
                 </Button>
               </div>
@@ -440,15 +454,22 @@ export function RegistrationPage() {
   }
 
   const footer = (
-    <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
-      <Button variant="outline" onClick={goBack}>
+    <div className="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+      <Button
+        variant="ghost"
+        onClick={goBack}
+        className="glass-chip rounded-full px-5 text-ivory/85 hover:bg-white/10 hover:text-ivory"
+      >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back
       </Button>
       <Button
         onClick={goNext}
         aria-disabled={!stepValid}
-        className={cn("min-w-32", !stepValid && "opacity-50")}
+        className={cn(
+          "min-w-32 rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white",
+          !stepValid && "opacity-50"
+        )}
       >
         {currentStep === 5 ? "Continue to Confirmation" : "Continue"}
         <ArrowRight className="size-4" aria-hidden="true" />
@@ -459,8 +480,8 @@ export function RegistrationPage() {
   return (
     <div className="relative flex min-h-screen flex-col bg-midnight">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 right-0 size-[420px] rounded-full bg-electric-purple/10 blur-[160px]" />
-        <div className="absolute bottom-0 left-1/4 size-[360px] rounded-full bg-neon-pink/10 blur-[170px]" />
+        <div className="ambient-orb top-1/4 right-0 size-[420px] bg-electric-purple/35" />
+        <div className="ambient-orb bottom-0 left-1/4 size-[360px] bg-neon-pink/25" />
       </div>
 
       <WizardMobileBanner current={currentStep} />
@@ -470,7 +491,10 @@ export function RegistrationPage() {
 
         <main className="flex flex-1 justify-center px-4 py-6 md:px-8 md:py-10">
           <div className="w-full max-w-2xl">
-            <section className="glass-panel rounded-2xl p-6 md:p-8" aria-label="Registration form">
+            <section
+              className="glass glass-sheen rounded-3xl p-7 md:p-8"
+              aria-label="Registration form"
+            >
               {currentStep === 1 && (
                 <>
                   <StepHeader
@@ -478,16 +502,19 @@ export function RegistrationPage() {
                     title="Create Your Account"
                     description="Every legend starts with an identity. Set up your rally driver profile."
                   />
-                  <p className="mb-5 flex items-start gap-2 rounded-lg border border-border/60 bg-navy/50 px-3 py-2 text-xs text-muted-foreground">
+                  <p className="glass-chip mb-5 flex items-start gap-2 rounded-xl px-3 py-2 text-xs text-muted-foreground">
                     <Info className="mt-0.5 size-3.5 shrink-0 text-cyan-brand" aria-hidden="true" />
                     Demo only — accounts are mock in this preview. No real authentication is
                     performed.
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <Label htmlFor="reg-name">Full Name</Label>
+                      <Label htmlFor="reg-name" className={labelClass}>
+                        Full Name
+                      </Label>
                       <Input
                         id="reg-name"
+                        className={inputClass}
                         autoComplete="name"
                         placeholder="e.g. Akash Mohanty"
                         value={formData.name}
@@ -499,9 +526,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-name" message={showError("name")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-email">Email</Label>
+                      <Label htmlFor="reg-email" className={labelClass}>
+                        Email
+                      </Label>
                       <Input
                         id="reg-email"
+                        className={inputClass}
                         type="email"
                         autoComplete="email"
                         placeholder="you@college.edu"
@@ -514,9 +544,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-email" message={showError("email")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-phone">Phone</Label>
+                      <Label htmlFor="reg-phone" className={labelClass}>
+                        Phone
+                      </Label>
                       <Input
                         id="reg-phone"
+                        className={inputClass}
                         type="tel"
                         autoComplete="tel"
                         inputMode="tel"
@@ -530,9 +563,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-phone" message={showError("phone")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-password">Password</Label>
+                      <Label htmlFor="reg-password" className={labelClass}>
+                        Password
+                      </Label>
                       <Input
                         id="reg-password"
+                        className={inputClass}
                         type="password"
                         autoComplete="new-password"
                         placeholder="Min. 6 characters"
@@ -545,9 +581,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-password" message={showError("password")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-confirm">Confirm Password</Label>
+                      <Label htmlFor="reg-confirm" className={labelClass}>
+                        Confirm Password
+                      </Label>
                       <Input
                         id="reg-confirm"
+                        className={inputClass}
                         type="password"
                         autoComplete="new-password"
                         placeholder="Repeat password"
@@ -575,9 +614,12 @@ export function RegistrationPage() {
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <Label htmlFor="reg-college">College Name</Label>
+                      <Label htmlFor="reg-college" className={labelClass}>
+                        College Name
+                      </Label>
                       <Input
                         id="reg-college"
+                        className={inputClass}
                         autoComplete="organization"
                         placeholder="e.g. GIET"
                         value={formData.college}
@@ -589,9 +631,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-college" message={showError("college")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-department">Department</Label>
+                      <Label htmlFor="reg-department" className={labelClass}>
+                        Department
+                      </Label>
                       <Input
                         id="reg-department"
+                        className={inputClass}
                         placeholder="e.g. Computer Science"
                         value={formData.department}
                         onChange={(e) => patch({ department: e.target.value })}
@@ -604,9 +649,12 @@ export function RegistrationPage() {
                       <FieldError id="reg-department" message={showError("department")} />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-course">Course</Label>
+                      <Label htmlFor="reg-course" className={labelClass}>
+                        Course
+                      </Label>
                       <Input
                         id="reg-course"
+                        className={inputClass}
                         placeholder="e.g. B.Tech"
                         value={formData.course}
                         onChange={(e) => patch({ course: e.target.value })}
@@ -617,14 +665,16 @@ export function RegistrationPage() {
                       <FieldError id="reg-course" message={showError("course")} />
                     </div>
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <Label htmlFor="reg-year">Year / Semester</Label>
+                      <Label htmlFor="reg-year" className={labelClass}>
+                        Year / Semester
+                      </Label>
                       <Select
                         value={formData.year}
                         onValueChange={(value) => patch({ year: value })}
                       >
                         <SelectTrigger
                           id="reg-year"
-                          className="w-full"
+                          className="w-full rounded-xl border-white/12! bg-white/[0.04]! hover:bg-white/[0.07]!"
                           onBlur={() => markTouched("year")}
                           aria-invalid={!!showError("year")}
                           aria-describedby={showError("year") ? "reg-year-error" : undefined}
@@ -654,9 +704,12 @@ export function RegistrationPage() {
                     description="Assemble your crew. The account holder is always the team leader."
                   />
                   <div className="grid gap-1.5">
-                    <Label htmlFor="reg-team-name">Team Name</Label>
+                    <Label htmlFor="reg-team-name" className={labelClass}>
+                      Team Name
+                    </Label>
                     <Input
                       id="reg-team-name"
+                      className={inputClass}
                       placeholder="e.g. Coastal Chargers"
                       value={formData.teamName}
                       onChange={(e) => patch({ teamName: e.target.value })}
@@ -672,7 +725,12 @@ export function RegistrationPage() {
                       <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
                         Members ({formData.members.length})
                       </p>
-                      <Button variant="outline" size="sm" onClick={addMember}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={addMember}
+                        className="glass-chip rounded-full text-ivory/85 hover:bg-white/10 hover:text-ivory"
+                      >
                         <UserPlus className="size-3.5" aria-hidden="true" />
                         Add Member
                       </Button>
@@ -684,7 +742,7 @@ export function RegistrationPage() {
                       return (
                         <div
                           key={index}
-                          className="rounded-xl border border-border/60 bg-navy/40 p-4"
+                          className="glass-chip rounded-xl p-4"
                         >
                           <div className="mb-3 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
@@ -692,13 +750,10 @@ export function RegistrationPage() {
                                 Member {String(index + 1).padStart(2, "0")}
                               </span>
                               {isLeader && (
-                                <Badge
-                                  variant="outline"
-                                  className="border-neon-pink/40 bg-neon-pink/10 font-hud tracking-[0.2em] text-neon-pink"
-                                >
+                                <span className={cn(chipBadge, "text-neon-pink")}>
                                   <ShieldCheck className="size-3" aria-hidden="true" />
                                   Team Leader
-                                </Badge>
+                                </span>
                               )}
                             </div>
                             {!isLeader && (
@@ -707,7 +762,7 @@ export function RegistrationPage() {
                                 size="icon"
                                 onClick={() => removeMember(index)}
                                 aria-label={`Remove member ${index + 1}`}
-                                className="text-muted-foreground hover:text-destructive"
+                                className="glass-chip rounded-full text-muted-foreground hover:bg-white/10 hover:text-destructive"
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
                               </Button>
@@ -715,11 +770,15 @@ export function RegistrationPage() {
                           </div>
                           <div className="grid gap-3 sm:grid-cols-3">
                             <div className="grid gap-1.5">
-                              <Label htmlFor={`reg-member-${index}-name`} className="text-xs">
+                              <Label
+                                htmlFor={`reg-member-${index}-name`}
+                                className={labelClass}
+                              >
                                 Name
                               </Label>
                               <Input
                                 id={`reg-member-${index}-name`}
+                                className={inputClass}
                                 placeholder="Full name"
                                 value={member.name}
                                 onChange={(e) => updateMember(index, "name", e.target.value)}
@@ -737,11 +796,15 @@ export function RegistrationPage() {
                               />
                             </div>
                             <div className="grid gap-1.5">
-                              <Label htmlFor={`reg-member-${index}-email`} className="text-xs">
+                              <Label
+                                htmlFor={`reg-member-${index}-email`}
+                                className={labelClass}
+                              >
                                 Email
                               </Label>
                               <Input
                                 id={`reg-member-${index}-email`}
+                                className={inputClass}
                                 type="email"
                                 placeholder="member@email.com"
                                 value={member.email}
@@ -760,11 +823,15 @@ export function RegistrationPage() {
                               />
                             </div>
                             <div className="grid gap-1.5">
-                              <Label htmlFor={`reg-member-${index}-phone`} className="text-xs">
+                              <Label
+                                htmlFor={`reg-member-${index}-phone`}
+                                className={labelClass}
+                              >
                                 Phone
                               </Label>
                               <Input
                                 id={`reg-member-${index}-phone`}
+                                className={inputClass}
                                 type="tel"
                                 inputMode="tel"
                                 placeholder="98765 43210"
@@ -823,17 +890,12 @@ export function RegistrationPage() {
                             markTouched("trackId");
                           }}
                           className={cn(
-                            "rounded-xl border p-4 text-left transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                            selected
-                              ? "bg-navy-light/60"
-                              : "border-border/60 bg-navy/30 hover:border-border"
+                            "glass-chip rounded-xl p-4 text-left transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                            selected ? "bg-white/[0.08]" : "hover:bg-white/[0.08]"
                           )}
                           style={
                             selected
-                              ? {
-                                  borderColor: track.accent,
-                                  boxShadow: `0 0 22px ${track.accent}40`,
-                                }
+                              ? { borderColor: `${track.accent}b3` }
                               : undefined
                           }
                         >
@@ -857,7 +919,9 @@ export function RegistrationPage() {
                   <FieldError id="reg-track" message={showError("trackId")} />
 
                   <div className="mt-6 grid gap-1.5">
-                    <Label htmlFor="reg-problem">Problem Statement</Label>
+                    <Label htmlFor="reg-problem" className={labelClass}>
+                      Problem Statement
+                    </Label>
                     <Select
                       value={formData.problemStatement}
                       onValueChange={(value) => patch({ problemStatement: value })}
@@ -865,7 +929,7 @@ export function RegistrationPage() {
                     >
                       <SelectTrigger
                         id="reg-problem"
-                        className="w-full"
+                        className="w-full rounded-xl border-white/12! bg-white/[0.04]! hover:bg-white/[0.07]!"
                         onBlur={() => markTouched("problemStatement")}
                         aria-invalid={!!showError("problemStatement")}
                         aria-describedby={
@@ -892,9 +956,12 @@ export function RegistrationPage() {
 
                   {formData.problemStatement === OPEN_PROBLEM && (
                     <div className="mt-4 grid gap-1.5">
-                      <Label htmlFor="reg-custom-idea">Your Idea</Label>
+                      <Label htmlFor="reg-custom-idea" className={labelClass}>
+                        Your Idea
+                      </Label>
                       <Textarea
                         id="reg-custom-idea"
+                        className={inputClass}
                         rows={3}
                         placeholder="Sketch the problem you want to tackle and why it matters..."
                         value={formData.customIdea}
@@ -942,12 +1009,9 @@ export function RegistrationPage() {
                             <span className="text-ivory">{member.name || "—"}</span>
                             <span className="text-xs text-muted-foreground">({member.email || "no email"})</span>
                             {index === 0 && (
-                              <Badge
-                                variant="outline"
-                                className="border-neon-pink/40 bg-neon-pink/10 font-hud text-[10px] tracking-[0.2em] text-neon-pink"
-                              >
+                              <span className={cn(chipBadge, "text-neon-pink")}>
                                 Team Leader
-                              </Badge>
+                              </span>
                             )}
                           </li>
                         ))}
@@ -969,10 +1033,10 @@ export function RegistrationPage() {
 
                   <div
                     className={cn(
-                      "mt-5 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs",
+                      "mt-5 flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs",
                       priorStepsValid
-                        ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-400"
-                        : "border-destructive/40 bg-destructive/5 text-destructive"
+                        ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
+                        : "border-destructive/40 bg-destructive/10 text-destructive"
                     )}
                   >
                     {priorStepsValid ? (
@@ -995,7 +1059,7 @@ export function RegistrationPage() {
                       className="mt-0.5"
                     />
                     <div className="grid gap-1.5">
-                      <Label htmlFor="reg-consent" className="text-sm font-normal">
+                      <Label htmlFor="reg-consent" className="text-sm font-normal text-ivory/85">
                         I confirm the above information is accurate.
                       </Label>
                       <FieldError id="reg-consent" message={showError("consent")} />
@@ -1012,9 +1076,9 @@ export function RegistrationPage() {
                     title="Confirm Registration"
                     description="Final checkpoint — submit your crew to INNOVATEX 6.0."
                   />
-                  <div className="rounded-xl border border-border/60 bg-navy/40 p-5">
+                  <div className="glass-chip rounded-xl p-5">
                     <div className="flex items-center gap-4">
-                      <ButterflyMark size={52} glow />
+                      <ButterflyMark size={52} glow={false} />
                       <div>
                         <p className="font-display text-lg font-semibold text-ivory">
                           {formData.teamName}
@@ -1037,15 +1101,15 @@ export function RegistrationPage() {
                   {duplicateEmail && (
                     <div
                       role="alert"
-                      className="mt-4 flex flex-col gap-2 rounded-lg border border-sunset-orange/40 bg-sunset-orange/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                      className="mt-4 flex flex-col gap-2 rounded-xl border border-sunset-orange/40 bg-sunset-orange/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                     >
                       <p className="text-sunset-orange">
                         This email is already registered — go to Participant Login.
                       </p>
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        className="border-sunset-orange/40 text-sunset-orange hover:text-sunset-orange"
+                        className="glass-chip rounded-full text-sunset-orange hover:bg-white/10 hover:text-sunset-orange"
                         onClick={() => navigate("login")}
                       >
                         Participant Login
@@ -1056,15 +1120,19 @@ export function RegistrationPage() {
 
                   {submitError && (
                     <div role="alert" className="mt-4">
-                      <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                      <div className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         {submitError}
                       </div>
                     </div>
                   )}
 
-                  <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
-                    <Button variant="outline" onClick={goBack}>
+                  <div className="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+                    <Button
+                      variant="ghost"
+                      onClick={goBack}
+                      className="glass-chip rounded-full px-5 text-ivory/85 hover:bg-white/10 hover:text-ivory"
+                    >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       Back
                     </Button>
@@ -1072,7 +1140,7 @@ export function RegistrationPage() {
                       size="lg"
                       onClick={handleSubmit}
                       disabled={submitting}
-                      className="min-w-40 bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue text-white hover:opacity-90"
+                      className="min-w-40 rounded-full bg-electric-purple/90 px-6 font-semibold text-white hover:bg-electric-purple"
                     >
                       {submitting ? (
                         <>

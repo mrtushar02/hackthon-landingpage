@@ -12,7 +12,6 @@ import {
   UserX,
 } from "lucide-react";
 import type { RegistrationRecord, RegistrationStatus } from "@/lib/contracts";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -33,7 +32,7 @@ import { formatDate, initials, STATUS_META, trackAccent, trackTitle } from "./ut
 function InfoField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-muted-foreground">
+      <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
         {label}
       </p>
       <p className="mt-1 break-words text-sm text-ivory">{value || "—"}</p>
@@ -43,7 +42,7 @@ function InfoField({ label, value }: { label: string; value: string }) {
 
 /**
  * Full registration detail dialog — profile info, team members with leader
- * badges, review status controls and demo delete.
+ * badges, review status controls and demo delete. PURE LIQUID GLASS surfaces.
  */
 export function RegistrationDetailDialog({
   registration,
@@ -89,31 +88,37 @@ export function RegistrationDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-navy p-0 text-ivory sm:max-w-2xl">
-        <DialogHeader className="border-b border-white/10 px-6 py-5">
+      <DialogContent className="glass-deep max-h-[90vh] overflow-y-auto rounded-2xl p-0 text-ivory sm:max-w-2xl">
+        <DialogHeader className="border-b border-white/8 px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
             <div className="min-w-0">
               <DialogTitle className="font-display text-xl font-bold text-ivory">
                 {registration.teamName}
               </DialogTitle>
-              <DialogDescription className="mt-1 text-muted-foreground">
+              <DialogDescription className="mt-1 text-ivory/60">
                 {registration.reference} · Registered {formatDate(registration.createdAt)}
               </DialogDescription>
             </div>
-            <Badge variant="outline" className={`gap-1.5 ${meta.badgeClass}`}>
+            <span className={meta.badgeClass}>
               <span className={`size-1.5 rounded-full ${meta.dotClass}`} aria-hidden />
               {meta.label}
-            </Badge>
+            </span>
           </div>
         </DialogHeader>
 
         <div className="px-6 py-5">
           <Tabs defaultValue="details">
-            <TabsList className="bg-navy-light/60 text-ivory">
-              <TabsTrigger value="details" className="data-[state=active]:bg-navy-light">
+            <TabsList className="glass-chip rounded-xl text-ivory/60">
+              <TabsTrigger
+                value="details"
+                className="rounded-lg data-[state=active]:bg-white/[0.08] data-[state=active]:text-ivory"
+              >
                 Details
               </TabsTrigger>
-              <TabsTrigger value="members" className="data-[state=active]:bg-navy-light">
+              <TabsTrigger
+                value="members"
+                className="rounded-lg data-[state=active]:bg-white/[0.08] data-[state=active]:text-ivory"
+              >
                 Members ({registration.members.length})
               </TabsTrigger>
             </TabsList>
@@ -123,16 +128,16 @@ export function RegistrationDetailDialog({
                 <InfoField label="Applicant" value={registration.name} />
                 <InfoField label="Track" value={trackTitle(registration.trackId)} />
                 <div className="min-w-0">
-                  <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-muted-foreground">
+                  <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
                     Contact
                   </p>
                   <p className="mt-1 space-y-0.5 text-sm text-ivory">
                     <span className="flex items-center gap-1.5 break-all">
-                      <Mail className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      <Mail className="size-3.5 shrink-0 text-ivory/50" aria-hidden />
                       {registration.email}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Phone className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      <Phone className="size-3.5 shrink-0 text-ivory/50" aria-hidden />
                       {registration.phone || "—"}
                     </span>
                   </p>
@@ -147,12 +152,12 @@ export function RegistrationDetailDialog({
                     style={{ backgroundColor: trackAccent(registration.trackId) }}
                     aria-hidden
                   />
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-ivory/60">
                     Team leader: {leader?.name ?? "Not assigned"}
                   </p>
                 </div>
               </div>
-              <Separator className="bg-white/10" />
+              <Separator className="bg-white/8" />
               <InfoField label="Problem statement" value={registration.problemStatement ?? ""} />
             </TabsContent>
 
@@ -161,25 +166,22 @@ export function RegistrationDetailDialog({
                 {registration.members.map((member) => (
                   <li
                     key={member.id}
-                    className="flex items-center gap-3 rounded-lg border border-white/10 bg-navy-light/40 p-3"
+                    className="glass-chip flex items-center gap-3 rounded-xl p-3"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-navy-light text-xs font-semibold text-ivory">
+                    <span className="glass-chip flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-ivory">
                       {initials(member.name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ivory">
                         {member.name}
                         {member.isLeader ? (
-                          <Badge
-                            variant="outline"
-                            className="gap-1 border-sunset-orange/50 bg-sunset-orange/10 text-sunset-orange"
-                          >
+                          <span className="glass-chip inline-flex items-center gap-1 rounded-full border-sunset-orange/40 px-2 py-0.5 font-hud text-[10px] font-semibold tracking-[0.15em] text-sunset-orange uppercase">
                             <Crown className="size-3" aria-hidden />
                             Leader
-                          </Badge>
+                          </span>
                         ) : null}
                       </p>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="truncate text-xs text-ivory/60">
                         {member.email}
                         {member.phone ? ` · ${member.phone}` : ""}
                       </p>
@@ -190,14 +192,14 @@ export function RegistrationDetailDialog({
             </TabsContent>
           </Tabs>
 
-          <Separator className="my-5 bg-white/10" />
+          <Separator className="my-5 bg-white/8" />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-hud text-[11px] font-semibold tracking-[0.2em] uppercase text-muted-foreground">
+              <p className="font-hud text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
                 Review status
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-ivory/60">
                 Changes apply immediately (optimistic update).
               </p>
             </div>
@@ -207,7 +209,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "UNDER_REVIEW"}
                 onClick={() => void handleStatus("UNDER_REVIEW")}
-                className="border-cyan-400/40 bg-cyan-400/10 text-cyan-300 hover:bg-cyan-400/20 hover:text-cyan-200"
+                className="rounded-full border-cyan-400/30 bg-transparent text-cyan-300 hover:bg-cyan-400/10 hover:text-cyan-200 dark:border-cyan-400/30 dark:bg-transparent dark:hover:bg-cyan-400/10"
               >
                 <Clock aria-hidden />
                 Under Review
@@ -217,7 +219,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "APPROVED"}
                 onClick={() => void handleStatus("APPROVED")}
-                className="border-emerald-400/40 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20 hover:text-emerald-200"
+                className="rounded-full border-emerald-400/30 bg-transparent text-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-200 dark:border-emerald-400/30 dark:bg-transparent dark:hover:bg-emerald-400/10"
               >
                 <Check aria-hidden />
                 Approve
@@ -227,7 +229,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "REJECTED"}
                 onClick={() => void handleStatus("REJECTED")}
-                className="border-red-400/40 bg-red-400/10 text-red-300 hover:bg-red-400/20 hover:text-red-200"
+                className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-transparent dark:hover:bg-destructive/10"
               >
                 <UserX aria-hidden />
                 Reject
@@ -235,30 +237,35 @@ export function RegistrationDetailDialog({
             </div>
           </div>
 
-          <Separator className="my-5 bg-white/10" />
+          <Separator className="my-5 bg-white/8" />
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <BadgeCheck className="size-4 text-muted-foreground" aria-hidden />
+            <div className="flex items-center gap-2 text-xs text-ivory/60">
+              <BadgeCheck className="size-4 text-ivory/50" aria-hidden />
               Demo cleanup — removes this registration permanently.
             </div>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="destructive" disabled={busy}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-transparent dark:hover:bg-destructive/10"
+                >
                   <Trash2 aria-hidden />
                   Delete registration
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="border-white/10 bg-navy text-ivory">
+              <AlertDialogContent className="glass-deep rounded-2xl text-ivory">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete this registration?</AlertDialogTitle>
-                  <AlertDialogDescription className="text-muted-foreground">
+                  <AlertDialogDescription className="text-ivory/60">
                     {registration.teamName} ({registration.reference}) will be permanently
                     removed. This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory">
+                  <AlertDialogCancel className="rounded-full border-white/12 bg-transparent text-ivory hover:bg-white/[0.06] hover:text-ivory dark:border-white/12 dark:bg-transparent dark:hover:bg-white/[0.06]">
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
@@ -266,7 +273,7 @@ export function RegistrationDetailDialog({
                       e.preventDefault();
                       void handleDelete();
                     }}
-                    className="bg-destructive text-white hover:bg-destructive/90"
+                    className="rounded-full border border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:bg-transparent dark:hover:bg-destructive/10"
                   >
                     Yes, delete
                   </AlertDialogAction>

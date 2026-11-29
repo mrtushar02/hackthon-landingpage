@@ -25,16 +25,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -69,15 +60,15 @@ export function LiveBadge({ label = "Live" }: { label?: string }) {
   return (
     <UTooltip>
       <UTooltipTrigger asChild>
-        <Badge
-          variant="outline"
-          className="gap-1.5 border-emerald-400/40 bg-emerald-400/10 font-hud text-[10px] font-semibold tracking-[0.2em] text-emerald-300 uppercase"
-        >
-          <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden />
+        <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[10px] font-semibold tracking-[0.2em] text-emerald-300 uppercase">
+          <span
+            className="size-1.5 animate-pulse-soft rounded-full bg-emerald-400"
+            aria-hidden
+          />
           {label}
-        </Badge>
+        </span>
       </UTooltipTrigger>
-      <UTooltipContent className="border border-white/10 bg-navy-light text-ivory">
+      <UTooltipContent className="rounded-lg border border-white/12 bg-[#0c1020ee] text-ivory">
         Live data from the database
       </UTooltipContent>
     </UTooltip>
@@ -146,24 +137,24 @@ function StatCard({
   iconClass: string;
 }) {
   return (
-    <Card className="gap-0 border-white/10 bg-navy p-4">
+    <div className="glass rounded-2xl p-5">
       <div className="flex items-start justify-between gap-2">
-        <span className="flex size-9 items-center justify-center rounded-md border border-white/10 bg-white/5">
+        <span className="glass-chip flex items-center justify-center rounded-xl p-2.5">
           <Icon className={`size-4 ${iconClass}`} aria-hidden />
         </span>
         <LiveBadge />
       </div>
-      <p className="mt-4 font-hud text-[11px] font-semibold tracking-[0.18em] uppercase text-muted-foreground">
+      <p className="mt-4 font-hud text-[11px] font-semibold tracking-widest uppercase text-ivory/55">
         {label}
       </p>
       {loading ? (
-        <Skeleton className="mt-1.5 h-9 w-20 bg-navy-light" />
+        <Skeleton className="mt-1.5 h-9 w-20 rounded-lg bg-white/[0.06]" />
       ) : (
         <p className="mt-1 font-display text-3xl font-bold text-ivory tabular-nums">
           {value ?? "—"}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -189,15 +180,22 @@ function TrackTooltip({
   if (!active || !payload?.length) return null;
   const datum = payload[0].payload;
   return (
-    <div className="rounded-md border border-white/10 bg-navy-light px-3 py-2 text-xs shadow-xl">
+    <div className="rounded-xl border border-white/12 bg-[#0c1020ee] px-3 py-2 text-xs shadow-xl">
       <p className="font-medium text-ivory">{datum.full}</p>
-      <p className="mt-0.5 text-muted-foreground">
+      <p className="mt-0.5 text-ivory/60">
         <span className="font-semibold text-ivory">{datum.count}</span>{" "}
         {datum.count === 1 ? "registration" : "registrations"}
       </p>
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Shared secondary button styling (soft glass)                        */
+/* ------------------------------------------------------------------ */
+
+const GLASS_GHOST_BUTTON =
+  "rounded-full border-white/12 bg-white/[0.04] text-ivory hover:bg-white/[0.08] hover:text-ivory dark:border-white/12 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:hover:text-ivory";
 
 /* ------------------------------------------------------------------ */
 /* Overview tab                                                        */
@@ -230,6 +228,7 @@ export function OverviewTab() {
   return (
     <div className="space-y-6">
       <PageHeader
+        framed
         eyebrow="Control panel"
         title="Overview"
         description="Live operational snapshot of INNOVATEX 6.0 — registrations, teams and communications, straight from the database."
@@ -238,7 +237,7 @@ export function OverviewTab() {
             variant="outline"
             size="sm"
             onClick={() => void reloadStats()}
-            className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
+            className={GLASS_GHOST_BUTTON}
           >
             <RefreshCw aria-hidden />
             Refresh
@@ -249,7 +248,7 @@ export function OverviewTab() {
       {error ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300"
+          className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300"
         >
           {error}
         </div>
@@ -271,23 +270,25 @@ export function OverviewTab() {
 
       {/* Chart + announcements */}
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="border-white/10 bg-navy lg:col-span-3">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Registrations per track
-            </CardTitle>
-            <CardDescription>Distribution across the six competition tracks</CardDescription>
-            <CardAction>
-              <LiveBadge />
-            </CardAction>
-          </CardHeader>
-          <CardContent className="pt-4">
+        <div className="glass rounded-2xl lg:col-span-3">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-semibold text-ivory">
+                Registrations per track
+              </h2>
+              <p className="mt-0.5 text-xs text-ivory/55">
+                Distribution across the six competition tracks
+              </p>
+            </div>
+            <LiveBadge />
+          </div>
+          <div className="p-5">
             {loading ? (
-              <Skeleton className="h-64 w-full bg-navy-light" />
+              <Skeleton className="h-64 w-full rounded-xl bg-white/[0.06]" />
             ) : regList.length === 0 ? (
-              <div className="flex h-64 flex-col items-center justify-center gap-2 text-center">
-                <Inbox className="size-8 text-muted-foreground/60" aria-hidden />
-                <p className="text-sm text-muted-foreground">
+              <div className="glass-chip flex h-64 flex-col items-center justify-center gap-2 rounded-xl text-center">
+                <Inbox className="size-8 text-ivory/35" aria-hidden />
+                <p className="text-sm text-ivory/60">
                   No registrations yet — share the register link.
                 </p>
               </div>
@@ -301,7 +302,7 @@ export function OverviewTab() {
                   <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(244,239,228,0.08)"
+                      stroke="rgba(255,255,255,0.08)"
                       vertical={false}
                     />
                     <XAxis
@@ -318,7 +319,7 @@ export function OverviewTab() {
                     />
                     <Tooltip
                       content={<TrackTooltip />}
-                      cursor={{ fill: "rgba(244,239,228,0.05)" }}
+                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
                     />
                     <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={44}>
                       {chartData.map((entry) => (
@@ -329,30 +330,32 @@ export function OverviewTab() {
                 </ResponsiveContainer>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card className="border-white/10 bg-navy lg:col-span-2">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Active announcements
-            </CardTitle>
-            <CardDescription>Currently published to participants</CardDescription>
-            <CardAction>
-              <LiveBadge />
-            </CardAction>
-          </CardHeader>
-          <CardContent className="pt-4">
+        <div className="glass rounded-2xl lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-semibold text-ivory">
+                Active announcements
+              </h2>
+              <p className="mt-0.5 text-xs text-ivory/55">
+                Currently published to participants
+              </p>
+            </div>
+            <LiveBadge />
+          </div>
+          <div className="p-5">
             {loading ? (
               <div className="space-y-3">
-                <Skeleton className="h-14 w-full bg-navy-light" />
-                <Skeleton className="h-14 w-full bg-navy-light" />
-                <Skeleton className="h-14 w-full bg-navy-light" />
+                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
+                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
+                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
               </div>
             ) : published.length === 0 ? (
-              <div className="flex h-40 flex-col items-center justify-center gap-2 text-center">
-                <Megaphone className="size-8 text-muted-foreground/60" aria-hidden />
-                <p className="text-sm text-muted-foreground">No published announcements.</p>
+              <div className="glass-chip flex h-40 flex-col items-center justify-center gap-2 rounded-xl text-center">
+                <Megaphone className="size-8 text-ivory/35" aria-hidden />
+                <p className="text-sm text-ivory/60">No published announcements.</p>
                 <Button
                   variant="link"
                   size="sm"
@@ -369,31 +372,26 @@ export function OverviewTab() {
                     <button
                       type="button"
                       onClick={() => navigate("admin", "announcements")}
-                      className="group flex w-full items-start gap-3 rounded-lg border border-white/10 bg-navy-light/40 p-3 text-left transition-colors hover:border-white/25 hover:bg-navy-light/70 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="glass-chip group flex w-full items-start gap-3 rounded-xl p-3 text-left transition-colors hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       <span className="mt-0.5 shrink-0">
-                        <Badge
-                          variant="outline"
-                          className={`font-hud text-[10px] tracking-[0.15em] uppercase ${CATEGORY_META[a.category].badgeClass}`}
-                        >
+                        <span className={CATEGORY_META[a.category].badgeClass}>
                           {CATEGORY_META[a.category].label}
-                        </Badge>
+                        </span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-ivory">
                           {a.title}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                          <span
-                            className={`rounded border px-1.5 py-0.5 font-hud text-[10px] tracking-wider uppercase ${PRIORITY_META[a.priority].badgeClass}`}
-                          >
+                        <span className="mt-1 flex items-center gap-2 text-xs text-ivory/60">
+                          <span className={PRIORITY_META[a.priority].badgeClass}>
                             {PRIORITY_META[a.priority].label}
                           </span>
                           {formatDate(a.createdAt)}
                         </span>
                       </span>
                       <ArrowRight
-                        className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                        className="mt-1 size-4 shrink-0 text-ivory/50 transition-transform group-hover:translate-x-0.5"
                         aria-hidden
                       />
                     </button>
@@ -401,40 +399,40 @@ export function OverviewTab() {
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Recent registrations */}
-      <Card className="border-white/10 bg-navy">
-        <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-          <CardTitle className="font-display text-base text-ivory">
-            Recent registrations
-          </CardTitle>
-          <CardDescription>Latest five sign-ups across all tracks</CardDescription>
-          <CardAction>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("admin", "registrations")}
-              className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory"
-            >
-              View all
-              <ArrowRight aria-hidden />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="pt-4">
+      <div className="glass overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-semibold text-ivory">
+              Recent registrations
+            </h2>
+            <p className="mt-0.5 text-xs text-ivory/55">Latest five sign-ups across all tracks</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("admin", "registrations")}
+            className={GLASS_GHOST_BUTTON}
+          >
+            View all
+            <ArrowRight aria-hidden />
+          </Button>
+        </div>
+        <div>
           {loading ? (
-            <div className="space-y-2">
+            <div className="space-y-2 p-5">
               {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full bg-navy-light" />
+                <Skeleton key={i} className="h-10 w-full rounded-lg bg-white/[0.06]" />
               ))}
             </div>
           ) : regList.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-              <Inbox className="size-10 text-muted-foreground/60" aria-hidden />
-              <p className="text-sm text-muted-foreground">
+              <Inbox className="size-10 text-ivory/35" aria-hidden />
+              <p className="text-sm text-ivory/60">
                 No registrations yet — share the register link.
               </p>
               <Button
@@ -448,21 +446,21 @@ export function OverviewTab() {
             </div>
           ) : (
             <Table>
-              <TableHeader>
-                <TableRow className="border-white/10 hover:bg-transparent">
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+              <TableHeader className="bg-white/[0.03]">
+                <TableRow className="border-white/5 hover:bg-transparent">
+                  <TableHead className="pl-5 font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
                     Reference
                   </TableHead>
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                  <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase sm:table-cell">
+                  <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase sm:table-cell">
                     Team
                   </TableHead>
-                  <TableHead className="hidden font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase md:table-cell">
+                  <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase md:table-cell">
                     Track
                   </TableHead>
-                  <TableHead className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                  <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
                     Status
                   </TableHead>
                 </TableRow>
@@ -472,16 +470,16 @@ export function OverviewTab() {
                   <TableRow
                     key={r.id}
                     onClick={() => navigate("admin", "registrations")}
-                    className="cursor-pointer border-white/10 hover:bg-navy-light/50"
+                    className="cursor-pointer border-white/5 transition-colors hover:bg-white/[0.03]"
                   >
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="pl-5 font-mono text-xs text-ivory/60">
                       {r.reference}
                     </TableCell>
                     <TableCell className="font-medium text-ivory">{r.name}</TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    <TableCell className="hidden text-ivory/60 sm:table-cell">
                       {r.teamName}
                     </TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                    <TableCell className="hidden text-ivory/60 md:table-cell">
                       <span className="flex items-center gap-2">
                         <span
                           className="size-2 rounded-full"
@@ -492,17 +490,21 @@ export function OverviewTab() {
                       </span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className={STATUS_META[r.status].badgeClass}>
+                      <span className={STATUS_META[r.status].badgeClass}>
+                        <span
+                          className={`size-1.5 rounded-full ${STATUS_META[r.status].dotClass}`}
+                          aria-hidden
+                        />
                         {STATUS_META[r.status].label}
-                      </Badge>
+                      </span>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

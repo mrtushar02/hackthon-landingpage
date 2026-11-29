@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { tracks } from "@/lib/content/event-data";
 import { Crown, Inbox, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "../page-header";
 import { RegistrationDetailDialog } from "../registration-detail-dialog";
@@ -15,6 +13,7 @@ import { STATUS_META, trackAccent, trackTitle } from "../utils";
 /**
  * Read-only teams view — derived from registrations, grouped by track.
  * Clicking a team opens the shared registration detail dialog.
+ * PURE LIQUID GLASS surfaces.
  */
 export function TeamsTab() {
   const { registrations, loading, error, reload, setStatus, remove } =
@@ -42,14 +41,14 @@ export function TeamsTab() {
       {error ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between"
         >
           {error}
           <Button
             variant="outline"
             size="sm"
             onClick={() => void reload()}
-            className="w-fit border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200"
+            className="w-fit rounded-full border-red-400/40 bg-transparent text-red-300 hover:bg-red-400/10 hover:text-red-200 dark:border-red-400/40 dark:bg-transparent dark:hover:bg-red-400/10"
           >
             Try again
           </Button>
@@ -59,23 +58,23 @@ export function TeamsTab() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-44 w-full rounded-xl bg-navy-light" />
+            <Skeleton key={i} className="h-44 w-full rounded-2xl bg-white/[0.06]" />
           ))}
         </div>
       ) : list.length === 0 ? (
-        <Card className="border-white/10 bg-navy">
-          <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full border border-white/10 bg-navy-light">
-              <Inbox className="size-6 text-muted-foreground" aria-hidden />
+        <div className="glass rounded-2xl">
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="glass-chip flex size-12 items-center justify-center rounded-full">
+              <Inbox className="size-6 text-ivory/50" aria-hidden />
             </span>
             <div>
               <p className="font-display text-lg font-semibold text-ivory">No teams yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-ivory/60">
                 No registrations yet — share the register link and teams will appear here.
               </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : (
         <div className="space-y-8">
           {groups.map(({ track, teams }) => (
@@ -89,12 +88,9 @@ export function TeamsTab() {
                 <h2 className="font-display text-lg font-semibold text-ivory">
                   {track.title}
                 </h2>
-                <Badge
-                  variant="outline"
-                  className="border-white/15 bg-white/5 font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase"
-                >
+                <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold tracking-[0.2em] text-ivory/55 uppercase">
                   {teams.length} {teams.length === 1 ? "team" : "teams"}
-                </Badge>
+                </span>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -102,9 +98,9 @@ export function TeamsTab() {
                   const leader = team.members.find((m) => m.isLeader);
                   const others = team.members.filter((m) => !m.isLeader);
                   return (
-                    <Card
+                    <div
                       key={team.id}
-                      className="group cursor-pointer border-white/10 bg-navy p-4 transition-colors hover:border-white/25 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="glass group cursor-pointer rounded-2xl p-4 transition-colors hover:bg-white/[0.09] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                       onClick={() => setSelectedId(team.id)}
                       role="button"
                       tabIndex={0}
@@ -121,13 +117,17 @@ export function TeamsTab() {
                           <p className="truncate font-display text-base font-semibold text-ivory">
                             {team.teamName}
                           </p>
-                          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                          <p className="mt-0.5 font-mono text-xs text-ivory/60">
                             {team.reference}
                           </p>
                         </div>
-                        <Badge variant="outline" className={STATUS_META[team.status].badgeClass}>
+                        <span className={STATUS_META[team.status].badgeClass}>
+                          <span
+                            className={`size-1.5 rounded-full ${STATUS_META[team.status].dotClass}`}
+                            aria-hidden
+                          />
                           {STATUS_META[team.status].label}
-                        </Badge>
+                        </span>
                       </div>
 
                       <div className="mt-4 space-y-2">
@@ -135,13 +135,13 @@ export function TeamsTab() {
                           <p className="flex items-center gap-2 text-sm text-ivory">
                             <Crown className="size-3.5 shrink-0 text-sunset-orange" aria-hidden />
                             {leader.name}
-                            <span className="font-hud text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                            <span className="font-hud text-[10px] tracking-[0.2em] text-ivory/55 uppercase">
                               Leader
                             </span>
                           </p>
                         ) : null}
                         {others.length > 0 ? (
-                          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <p className="flex items-center gap-2 text-sm text-ivory/60">
                             <Users className="size-3.5 shrink-0" aria-hidden />
                             <span className="truncate">
                               {others.map((m) => m.name).join(", ")}
@@ -150,8 +150,8 @@ export function TeamsTab() {
                         ) : null}
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="mt-4 flex items-center justify-between border-t border-white/8 pt-3">
+                        <span className="flex items-center gap-2 text-xs text-ivory/60">
                           <span
                             className="size-2 rounded-full"
                             style={{ backgroundColor: trackAccent(team.trackId) }}
@@ -163,12 +163,12 @@ export function TeamsTab() {
                           variant="ghost"
                           size="sm"
                           tabIndex={-1}
-                          className="text-cyan-brand hover:bg-cyan-400/10 hover:text-cyan-300"
+                          className="text-cyan-brand hover:bg-cyan-400/10 hover:text-cyan-200 dark:hover:bg-cyan-400/10"
                         >
                           View team
                         </Button>
                       </div>
-                    </Card>
+                    </div>
                   );
                 })}
               </div>

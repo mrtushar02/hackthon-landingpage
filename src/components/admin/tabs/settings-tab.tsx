@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { eventConfig } from "@/lib/content/event-data";
 import {
   AlertTriangle,
@@ -14,15 +15,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,10 +35,30 @@ import { apiFetch, errorMessage } from "../utils";
 function ConfigRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-      <dt className="font-hud text-[10px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+      <dt className="font-hud text-[10px] font-semibold tracking-[0.2em] text-ivory/55 uppercase">
         {label}
       </dt>
       <dd className="text-right text-sm text-ivory">{value}</dd>
+    </div>
+  );
+}
+
+function GlassCard({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="glass rounded-2xl">
+      <div className="border-b border-white/8 px-5 py-4">
+        <h2 className="font-display text-base font-semibold text-ivory">{title}</h2>
+        <p className="mt-0.5 text-xs text-ivory/55">{description}</p>
+      </div>
+      <div className="p-5">{children}</div>
     </div>
   );
 }
@@ -97,52 +110,44 @@ export function SettingsTab() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Event configuration */}
-        <Card className="border-white/10 bg-navy">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Event configuration
-            </CardTitle>
-            <CardDescription>Core identity of the current edition</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <dl className="divide-y divide-white/5">
-              <ConfigRow
-                label="Event"
-                value={`${eventConfig.name} ${eventConfig.edition}`}
-              />
-              <ConfigRow label="Tagline" value={eventConfig.tagline} />
-              <ConfigRow label="Venue" value={eventConfig.venue} />
-              <ConfigRow label="Mode" value={eventConfig.mode} />
-              <ConfigRow
-                label="Dates"
-                value={eventConfig.dates ?? "To be announced"}
-              />
-              <ConfigRow
-                label="Registration deadline"
-                value={eventConfig.deadline ?? "To be announced"}
-              />
-              <ConfigRow label="Organizer" value={eventConfig.organizerLine} />
-            </dl>
-          </CardContent>
-        </Card>
+        <GlassCard
+          title="Event configuration"
+          description="Core identity of the current edition"
+        >
+          <dl className="divide-y divide-white/5">
+            <ConfigRow
+              label="Event"
+              value={`${eventConfig.name} ${eventConfig.edition}`}
+            />
+            <ConfigRow label="Tagline" value={eventConfig.tagline} />
+            <ConfigRow label="Venue" value={eventConfig.venue} />
+            <ConfigRow label="Mode" value={eventConfig.mode} />
+            <ConfigRow
+              label="Dates"
+              value={eventConfig.dates ?? "To be announced"}
+            />
+            <ConfigRow
+              label="Registration deadline"
+              value={eventConfig.deadline ?? "To be announced"}
+            />
+            <ConfigRow label="Organizer" value={eventConfig.organizerLine} />
+          </dl>
+        </GlassCard>
 
         {/* Registration configuration */}
-        <Card className="border-white/10 bg-navy">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Registration configuration
-            </CardTitle>
-            <CardDescription>Current participant signup state</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
-            <div className="flex items-center justify-between rounded-lg border border-white/10 bg-navy-light/40 p-4">
+        <GlassCard
+          title="Registration configuration"
+          description="Current participant signup state"
+        >
+          <div className="space-y-4">
+            <div className="glass-chip flex items-center justify-between rounded-xl p-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-md border border-white/10 bg-white/5">
+                <span className="glass-chip flex size-10 items-center justify-center rounded-xl p-2.5">
                   <Users className="size-5 text-cyan-brand" aria-hidden />
                 </span>
                 <div>
                   <p className="text-sm font-medium text-ivory">Registration window</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-ivory/60">
                     {eventConfig.registrationOpen
                       ? "The registration form accepts new teams."
                       : "The registration form is closed to new teams."}
@@ -150,64 +155,57 @@ export function SettingsTab() {
                 </div>
               </div>
               {eventConfig.registrationOpen ? (
-                <Badge
-                  variant="outline"
-                  className="gap-1.5 border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
-                >
+                <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
                   <CheckCircle2 className="size-3.5" aria-hidden />
                   Open
-                </Badge>
+                </span>
               ) : (
-                <Badge
-                  variant="outline"
-                  className="gap-1.5 border-red-400/40 bg-red-400/10 text-red-300"
-                >
+                <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-red-300 uppercase">
                   <XCircle className="size-3.5" aria-hidden />
                   Closed
-                </Badge>
+                </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs text-ivory/60">
               <CalendarDays className="size-3.5" aria-hidden />
               Opening and closing the window is managed in the event configuration until backend
               integration lands.
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </GlassCard>
 
         {/* Demo data reset */}
-        <Card className="border-white/10 bg-navy">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Demo data reset
-            </CardTitle>
-            <CardDescription>Clear preview data from the database</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
-            <p className="text-sm text-muted-foreground">
+        <GlassCard title="Demo data reset" description="Clear preview data from the database">
+          <div className="space-y-4">
+            <p className="text-sm text-ivory/60">
               Deletes ALL registrations and announcements currently stored. Use this to reset
               the preview environment — it only clears demo data.
             </p>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" disabled={resetting}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={resetting}
+                  className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-transparent dark:hover:bg-destructive/10"
+                >
                   <Database className="size-4" aria-hidden />
                   {resetting ? "Clearing..." : "Delete all demo data"}
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="border-white/10 bg-navy text-ivory">
+              <AlertDialogContent className="glass-deep rounded-2xl text-ivory">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="flex items-center gap-2">
                     <AlertTriangle className="size-5 text-amber-300" aria-hidden />
                     Delete ALL registrations and announcements?
                   </AlertDialogTitle>
-                  <AlertDialogDescription className="text-muted-foreground">
+                  <AlertDialogDescription className="text-ivory/60">
                     Every registration and announcement in the database will be permanently
                     deleted. This only clears demo data and cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="border-white/10 bg-transparent text-ivory hover:bg-white/5 hover:text-ivory">
+                  <AlertDialogCancel className="rounded-full border-white/12 bg-transparent text-ivory hover:bg-white/[0.06] hover:text-ivory dark:border-white/12 dark:bg-transparent dark:hover:bg-white/[0.06]">
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
@@ -216,59 +214,51 @@ export function SettingsTab() {
                       e.preventDefault();
                       void handleDemoReset();
                     }}
-                    className="bg-destructive text-white hover:bg-destructive/90"
+                    className="rounded-full border border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:bg-transparent dark:hover:bg-destructive/10"
                   >
                     {resetting ? "Clearing..." : "Delete everything"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </CardContent>
-        </Card>
+          </div>
+        </GlassCard>
 
         {/* Application information */}
-        <Card className="border-white/10 bg-navy">
-          <CardHeader className="border-b border-white/10 [.border-b]:pb-4">
-            <CardTitle className="font-display text-base text-ivory">
-              Application information
-            </CardTitle>
-            <CardDescription>Build and stack summary</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <dl className="divide-y divide-white/5">
-              <ConfigRow label="Version" value="INNOVATEX 6.0 web experience" />
-              <ConfigRow label="Framework" value="Next.js 16 (App Router) + TypeScript" />
-              <ConfigRow label="UI" value="Tailwind CSS 4 + shadcn/ui" />
-              <ConfigRow label="Data" value="Prisma ORM + SQLite" />
-              <ConfigRow label="Charts" value="Recharts" />
-            </dl>
-            <Separator className="my-4 bg-white/10" />
-            <div className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2.5 text-xs leading-relaxed text-amber-200">
-              <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              <p>
-                Frontend-scope demo — real authorization requires backend. Admin access uses a
-                mock code (INNOVATEX6) for preview purposes only.
-              </p>
-            </div>
-            <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              <p>
-                Hosted at {eventConfig.venue}. Config values are read from the event data
-                module.
-              </p>
-            </div>
-            <div className="mt-4 flex items-center gap-2">
-              <MapPin className="size-3.5 text-muted-foreground" aria-hidden />
-              <span className="text-xs text-muted-foreground">{eventConfig.venue}</span>
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <RefreshCw className="size-3.5 text-muted-foreground" aria-hidden />
-              <span className="text-xs text-muted-foreground">
-                Data refreshes on every tab visit — no caching layer in this demo.
-              </span>
-            </div>
-          </CardContent>
-        </Card>
+        <GlassCard title="Application information" description="Build and stack summary">
+          <dl className="divide-y divide-white/5">
+            <ConfigRow label="Version" value="INNOVATEX 6.0 web experience" />
+            <ConfigRow label="Framework" value="Next.js 16 (App Router) + TypeScript" />
+            <ConfigRow label="UI" value="Tailwind CSS 4 + shadcn/ui" />
+            <ConfigRow label="Data" value="Prisma ORM + SQLite" />
+            <ConfigRow label="Charts" value="Recharts" />
+          </dl>
+          <Separator className="my-4 bg-white/8" />
+          <div className="glass-chip flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs leading-relaxed text-amber-200/90">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <p>
+              Frontend-scope demo — real authorization requires backend. Admin access uses a
+              mock code (INNOVATEX6) for preview purposes only.
+            </p>
+          </div>
+          <div className="mt-3 flex items-start gap-2 text-xs text-ivory/60">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <p>
+              Hosted at {eventConfig.venue}. Config values are read from the event data
+              module.
+            </p>
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <MapPin className="size-3.5 text-ivory/50" aria-hidden />
+            <span className="text-xs text-ivory/60">{eventConfig.venue}</span>
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <RefreshCw className="size-3.5 text-ivory/50" aria-hidden />
+            <span className="text-xs text-ivory/60">
+              Data refreshes on every tab visit — no caching layer in this demo.
+            </span>
+          </div>
+        </GlassCard>
       </div>
     </div>
   );

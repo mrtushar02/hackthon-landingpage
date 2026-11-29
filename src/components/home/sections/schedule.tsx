@@ -1,105 +1,106 @@
 "use client";
 
-import { Clock, MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { schedule, type ScheduleItem } from "@/lib/content/event-data";
-import { cn } from "@/lib/utils";
-import { Reveal, SectionHeader } from "../shared";
+import { MapPin } from "lucide-react";
+import { schedule } from "@/lib/content/event-data";
+import { Reveal, Section, SectionContainer, SectionHeader } from "../shared";
 
-function isTBA(value: string) {
-  return !value || value.toUpperCase() === "TBA" || value.toLowerCase().startsWith("to be announced");
+function TbaChip() {
+  return (
+    <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/55">
+      TBA
+    </span>
+  );
 }
 
-const STATUS_STYLES: Record<ScheduleItem["status"], string> = {
-  TBA: "border-sunset-orange/40 bg-sunset-orange/10 text-sunset-orange",
-  SCHEDULED: "border-cyan-brand/40 bg-cyan-brand/10 text-cyan-brand",
-  LIVE: "border-neon-pink/50 bg-neon-pink/15 text-neon-pink",
-  DONE: "border-ivory/20 bg-ivory/5 text-ivory/50",
-};
-
+/**
+ * TIMELINE — five phases on a subtle rail: horizontal on desktop,
+ * vertical on mobile. TBA chips until organizers publish timings.
+ */
 export function Schedule() {
   return (
-    <section
-      id="schedule"
-      aria-labelledby="schedule-title"
-      className="relative scroll-mt-24 py-20 sm:py-28"
-    >
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute right-[-10%] top-[20%] h-[40vh] w-[40vw] rounded-full bg-electric-blue/8 blur-[160px]" />
-      </div>
+    <Section id="schedule" labelledBy="schedule-title">
+      <div
+        aria-hidden
+        className="ambient-orb left-[-8%] bottom-[10%] h-[360px] w-[360px] bg-electric-purple/30"
+      />
 
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <SectionContainer>
         <SectionHeader
           id="schedule-title"
-          pill="RUN OF SHOW"
+          pill="Timeline"
           title={
             <>
-              The <span className="text-gradient-brand">Schedule</span>
+              The run of <span className="text-gradient-brand">show</span>
             </>
           }
-          description="The arc of the event — from check-in to the closing ceremony."
+          description="Five phases from check-in to the awards stage. Official timings will be announced by organizers."
         />
 
-        <ol className="relative mt-14 space-y-6 border-l border-ivory/15 pl-8 sm:space-y-8 sm:pl-10">
-          {schedule.map((item, i) => (
-            <li key={item.id} className="relative" aria-label={item.activity}>
-              <span
-                aria-hidden
-                className="absolute top-5 flex size-6 items-center justify-center rounded-full border border-electric-purple/60 bg-midnight -left-[45px] sm:-left-[53px]"
-              >
-                <span className="size-2 rounded-full bg-gradient-to-r from-neon-pink to-electric-purple shadow-[0_0_12px_rgba(240,68,168,0.8)]" />
-              </span>
-              <Reveal delay={i * 0.05}>
-                <article className="rounded-2xl border border-ivory/10 bg-navy/60 p-5 transition hover:border-ivory/20 hover:bg-navy-light/50 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        "rounded-md border px-2 py-0.5 font-hud text-[10px] font-semibold uppercase tracking-[0.2em]",
-                        isTBA(item.startTime) ? STATUS_STYLES.TBA : "border-ivory/20 bg-ivory/5 text-ivory/80"
-                      )}
-                    >
-                      {isTBA(item.startTime) ? (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="size-3" aria-hidden />
-                          TBA
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="size-3" aria-hidden />
-                          {item.startTime} – {item.endTime}
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-hud text-[11px] uppercase tracking-[0.25em] text-ivory/50">
-                      {item.day}
-                    </span>
-                    {item.status !== "TBA" && (
-                      <Badge variant="outline" className={cn("font-hud text-[10px] uppercase tracking-[0.2em]", STATUS_STYLES[item.status])}>
-                        {item.status}
-                      </Badge>
-                    )}
-                  </div>
+        <ol className="relative mt-16 grid gap-10 lg:grid-cols-5 lg:gap-4">
+          {/* Desktop connector line through the phase dots */}
+          <span
+            aria-hidden
+            className="absolute left-0 right-0 top-[5px] hidden h-px bg-ivory/12 lg:block"
+          />
 
-                  <h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ivory">
-                    {item.activity}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ivory/70">{item.description}</p>
-                  <p className="mt-3 flex items-center gap-1.5 text-xs text-ivory/55">
-                    <MapPin className="size-3.5 text-cyan-brand" aria-hidden />
-                    {item.location}
+          {schedule.map((phase, i) => (
+            <li
+              key={phase.id}
+              className="relative pl-9 lg:pl-0"
+            >
+              {/* Mobile connector */}
+              {i < schedule.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute left-[5px] top-6 -bottom-10 w-px bg-ivory/12 lg:hidden"
+                />
+              )}
+
+              <Reveal delay={i * 0.08}>
+                <div className="flex items-center gap-3.5 lg:mb-5">
+                  <span
+                    aria-hidden
+                    className="relative z-10 block size-[11px] shrink-0 rounded-full border border-ivory/40 bg-navy"
+                  />
+                  <span className="font-hud text-[10px] font-semibold uppercase tracking-[0.35em] text-cyan-brand">
+                    Phase {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="glass rounded-2xl p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-display text-base font-bold tracking-tight text-ivory">
+                      {phase.activity}
+                    </h3>
+                    {phase.status === "TBA" && <TbaChip />}
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-ivory/60">
+                    {phase.description}
                   </p>
-                </article>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-hud text-xs uppercase tracking-[0.16em] text-ivory/45">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="size-3.5" aria-hidden />
+                      {phase.location}
+                    </span>
+                    <span>
+                      {phase.day}
+                      {phase.startTime !== "TBA" && phase.endTime !== "TBA"
+                        ? ` · ${phase.startTime}–${phase.endTime}`
+                        : ""}
+                    </span>
+                  </div>
+                </div>
               </Reveal>
             </li>
           ))}
         </ol>
 
         <Reveal className="mt-10">
-          <p className="text-center font-hud text-[11px] uppercase tracking-[0.3em] text-ivory/45">
-            Official timings will be announced by organizers.
+          <p className="text-center font-hud text-xs uppercase tracking-[0.24em] text-ivory/40">
+            Official timings will be announced by organizers
           </p>
         </Reveal>
-      </div>
-    </section>
+      </SectionContainer>
+    </Section>
   );
 }

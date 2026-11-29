@@ -78,7 +78,7 @@ function Joystick() {
     >
       <div
         ref={knobRef}
-        className="absolute top-1/2 left-1/2 -mt-5 -ml-5 w-10 h-10 rounded-full bg-gradient-to-br from-neon-pink/80 to-electric-purple/80 transition-transform duration-75"
+        className="absolute top-1/2 left-1/2 -mt-5 -ml-5 w-10 h-10 rounded-full bg-ivory/85 transition-transform duration-75"
       />
     </div>
   );
@@ -153,7 +153,7 @@ export function TouchControls() {
               setSprint(false);
             }}
             className={`w-14 h-14 rounded-full glass-chip flex items-center justify-center ${
-              sprint ? "border-neon-pink bg-neon-pink/25" : ""
+              sprint ? "border-white/40 bg-white/20" : ""
             }`}
             aria-label="Sprint"
           >
@@ -172,7 +172,7 @@ export function TouchControls() {
         )}
         <button
           onTouchStart={() => (input.interactPressed = true)}
-          className="w-16 h-16 rounded-full bg-gradient-to-br from-neon-pink to-electric-purple flex items-center justify-center shadow-lg shadow-black/40"
+          className="w-16 h-16 rounded-full bg-ivory text-midnight flex items-center justify-center shadow-lg shadow-black/40"
           aria-label="Interact"
         >
           <Hand className="h-6 w-6 text-white" />

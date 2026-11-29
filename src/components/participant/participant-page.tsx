@@ -42,12 +42,12 @@ interface AnnouncementItem {
   priority?: string;
 }
 
-const CATEGORY_STYLES: Record<string, string> = {
-  GENERAL: "border-border bg-muted text-muted-foreground",
-  REGISTRATION: "border-cyan-brand/40 bg-cyan-brand/10 text-cyan-brand",
-  SCHEDULE: "border-sunset-orange/40 bg-sunset-orange/10 text-sunset-orange",
-  ALERT: "border-destructive/40 bg-destructive/10 text-destructive",
-  EVENT: "border-electric-purple/40 bg-electric-purple/10 text-electric-purple",
+const CATEGORY_DOTS: Record<string, string> = {
+  GENERAL: "#9aa2bd",
+  REGISTRATION: "#7fd4e0",
+  SCHEDULE: "#ff9b58",
+  ALERT: "#e5484d",
+  EVENT: "#8d47e8",
 };
 
 function formatDate(iso: string): string {
@@ -72,9 +72,9 @@ function DashboardCard({
   style?: React.CSSProperties;
 }) {
   return (
-    <Card className={cn("rounded-2xl border-border/60 bg-card/80", className)} style={style}>
+    <Card className={cn("glass rounded-2xl", className)} style={style}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 font-hud text-xs font-semibold tracking-[0.3em] text-ivory uppercase">
+        <CardTitle className="flex items-center gap-2 font-hud text-[11px] font-semibold tracking-[0.25em] text-ivory/60 uppercase">
           {accent && (
             <span
               aria-hidden="true"
@@ -173,10 +173,10 @@ export function ParticipantPage() {
   /* ------------------------------ Bar ------------------------------ */
 
   const topBar = (
-    <header className="sticky top-0 z-20 border-b border-border/60 bg-midnight/85 backdrop-blur-md">
+    <header className="glass-deep sticky top-0 z-20 rounded-none border-x-0! border-t-0!">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-3">
-          <ButterflyMark size={36} glow />
+          <ButterflyMark size={36} glow={false} />
           <div>
             <p className="font-hud text-sm font-semibold tracking-[0.3em] text-ivory uppercase">
               Participant Dashboard
@@ -187,11 +187,20 @@ export function ParticipantPage() {
           </div>
         </div>
         <nav className="flex items-center gap-2" aria-label="Dashboard navigation">
-          <Button variant="outline" size="sm" onClick={() => navigate("world")}>
+          <Button
+            size="sm"
+            onClick={() => navigate("world")}
+            className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+          >
             <Globe className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Open World</span>
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate("home")}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("home")}
+            className="glass-chip rounded-full text-ivory/85 hover:bg-white/10 hover:text-ivory"
+          >
             <Home className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Home</span>
           </Button>
@@ -200,7 +209,7 @@ export function ParticipantPage() {
             size="icon"
             onClick={handleLogout}
             aria-label="Log out of the participant dashboard"
-            className="text-muted-foreground hover:text-destructive"
+            className="glass-chip rounded-full text-muted-foreground hover:bg-white/10 hover:text-destructive"
           >
             <LogOut className="size-4" aria-hidden="true" />
           </Button>
@@ -217,11 +226,11 @@ export function ParticipantPage() {
         {topBar}
         <main className="relative flex flex-1 items-center justify-center overflow-hidden p-4 py-10">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute top-1/4 left-1/2 size-[460px] -translate-x-1/2 rounded-full bg-electric-purple/15 blur-[160px]" />
+            <div className="ambient-orb top-1/4 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/35" />
           </div>
-          <Card className="glass-panel relative w-full max-w-lg rounded-2xl border-border/60 text-center">
+          <Card className="glass glass-sheen relative w-full max-w-lg rounded-3xl text-center">
             <CardHeader className="items-center">
-              <ButterflyMark size={64} glow className="mx-auto" />
+              <ButterflyMark size={64} glow={false} className="mx-auto" />
               <CardTitle className="mt-1 font-display text-2xl font-bold text-ivory">
                 No Participant Session
               </CardTitle>
@@ -230,11 +239,18 @@ export function ParticipantPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Button onClick={() => navigate("register")} className="glow-purple">
+              <Button
+                onClick={() => navigate("register")}
+                className="rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white"
+              >
                 <UserPlus className="size-4" aria-hidden="true" />
                 Register Now
               </Button>
-              <Button variant="outline" onClick={() => navigate("login")}>
+              <Button
+                variant="ghost"
+                onClick={() => navigate("login")}
+                className="glass-chip rounded-full px-5 text-ivory/85 hover:bg-white/10 hover:text-ivory"
+              >
                 <LogIn className="size-4" aria-hidden="true" />
                 Participant Login
               </Button>
@@ -252,7 +268,7 @@ export function ParticipantPage() {
       <div className="flex min-h-screen flex-col bg-midnight">
         {topBar}
         <main className="flex flex-1 items-center justify-center p-4">
-          <Card className="glass-panel w-full max-w-md rounded-2xl border-border/60 text-center">
+          <Card className="glass w-full max-w-md rounded-3xl text-center">
             <CardHeader className="items-center">
               <AlertTriangle className="size-10 text-sunset-orange" aria-hidden="true" />
               <CardTitle className="font-display text-xl font-bold text-ivory">
@@ -263,7 +279,10 @@ export function ParticipantPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => setRetryTick((tick) => tick + 1)}>
+              <Button
+                onClick={() => setRetryTick((tick) => tick + 1)}
+                className="rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white"
+              >
                 <RefreshCw className="size-4" aria-hidden="true" />
                 Retry
               </Button>
@@ -282,8 +301,8 @@ export function ParticipantPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-24 right-1/4 size-[420px] rounded-full bg-electric-purple/10 blur-[160px]" />
-        <div className="absolute bottom-0 left-0 size-[380px] rounded-full bg-neon-pink/10 blur-[170px]" />
+        <div className="ambient-orb -top-24 right-1/4 size-[420px] bg-electric-purple/35" />
+        <div className="ambient-orb bottom-0 left-0 size-[380px] bg-neon-pink/25" />
       </div>
       {topBar}
 
@@ -294,11 +313,11 @@ export function ParticipantPage() {
             role="status"
             aria-label="Loading participant dashboard"
           >
-            <Skeleton className="h-72 rounded-2xl bg-navy-light/60 md:col-span-2 xl:col-span-1" />
-            <Skeleton className="h-72 rounded-2xl bg-navy-light/60 md:col-span-2 xl:col-span-2" />
-            <Skeleton className="h-56 rounded-2xl bg-navy-light/60" />
-            <Skeleton className="h-56 rounded-2xl bg-navy-light/60" />
-            <Skeleton className="h-56 rounded-2xl bg-navy-light/60" />
+            <Skeleton className="glass h-72 rounded-2xl md:col-span-2 xl:col-span-1" />
+            <Skeleton className="glass h-72 rounded-2xl md:col-span-2 xl:col-span-2" />
+            <Skeleton className="glass h-56 rounded-2xl" />
+            <Skeleton className="glass h-56 rounded-2xl" />
+            <Skeleton className="glass h-56 rounded-2xl" />
             <span className="sr-only">Loading participant dashboard…</span>
           </div>
         ) : registration ? (
@@ -307,7 +326,7 @@ export function ParticipantPage() {
             <DashboardCard title="Profile" accent="#f044a8" className="md:col-span-2 xl:col-span-1">
               <p className="font-display text-xl font-bold text-ivory">{registration.name}</p>
               <p className="text-sm text-muted-foreground">{registration.email}</p>
-              <Separator className="my-3 bg-border/60" />
+              <Separator className="my-3 bg-white/10" />
               <div className="divide-y divide-border/40">
                 <ProfileRow label="Phone" value={registration.phone} />
                 <ProfileRow label="College" value={registration.college} />
@@ -322,7 +341,7 @@ export function ParticipantPage() {
                 <p className="mb-1.5 font-hud text-[10px] tracking-[0.3em] text-muted-foreground uppercase">
                   Reference Code
                 </p>
-                <p className="glass-chip inline-block rounded-lg px-4 py-2 font-hud text-lg font-semibold tracking-[0.25em] text-ivory">
+                <p className="glass-chip inline-block rounded-xl px-4 py-2 font-hud text-lg font-semibold tracking-[0.3em] text-ivory">
                   {registration.reference}
                 </p>
               </div>
@@ -358,7 +377,7 @@ export function ParticipantPage() {
               <p className="font-display text-lg font-semibold text-ivory">
                 {registration.teamName}
               </p>
-              <Separator className="my-3 bg-border/60" />
+              <Separator className="my-3 bg-white/10" />
               <ul className="space-y-2.5">
                 {registration.members.map((member) => (
                   <li key={member.id} className="flex items-start gap-2.5">
@@ -366,13 +385,10 @@ export function ParticipantPage() {
                       <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ivory">
                         {member.name}
                         {member.isLeader && (
-                          <Badge
-                            variant="outline"
-                            className="border-neon-pink/40 bg-neon-pink/10 font-hud text-[10px] tracking-[0.2em] text-neon-pink"
-                          >
+                          <span className="glass-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-hud text-[10px] font-medium tracking-[0.2em] text-neon-pink uppercase">
                             <ShieldCheck className="size-3" aria-hidden="true" />
                             Team Leader
-                          </Badge>
+                          </span>
                         )}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -388,8 +404,7 @@ export function ParticipantPage() {
             <DashboardCard
               title="Track"
               accent={selectedTrack?.accent ?? "#42c9de"}
-              className={cn(selectedTrack && "border-2")}
-              style={selectedTrack ? { borderColor: selectedTrack.accent } : undefined}
+              style={selectedTrack ? { borderColor: `${selectedTrack.accent}80` } : undefined}
             >
               {selectedTrack ? (
                 <>
@@ -399,7 +414,7 @@ export function ParticipantPage() {
                   <p className="mt-1 text-sm text-muted-foreground">
                     {selectedTrack.description}
                   </p>
-                  <Separator className="my-3 bg-border/60" />
+                  <Separator className="my-3 bg-white/10" />
                   <p className="mb-1 font-hud text-[10px] tracking-[0.3em] text-muted-foreground uppercase">
                     Problem Statement
                   </p>
@@ -424,17 +439,18 @@ export function ParticipantPage() {
                   </p>
                 )}
                 {announcements.map((item) => (
-                  <article key={item.id} className="rounded-xl border border-border/60 bg-navy/40 p-3.5">
+                  <article key={item.id} className="glass-chip rounded-xl p-3.5">
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "font-hud text-[10px] tracking-[0.2em] uppercase",
-                          CATEGORY_STYLES[item.category] ?? CATEGORY_STYLES.GENERAL
-                        )}
-                      >
+                      <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-hud text-[10px] font-medium tracking-[0.2em] text-ivory/80 uppercase">
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 rounded-full"
+                          style={{
+                            background: CATEGORY_DOTS[item.category] ?? CATEGORY_DOTS.GENERAL,
+                          }}
+                        />
                         {item.category}
-                      </Badge>
+                      </span>
                       <span className="text-xs text-muted-foreground">{item.date}</span>
                     </div>
                     <h3 className="text-sm font-semibold text-ivory">{item.title}</h3>
@@ -448,22 +464,19 @@ export function ParticipantPage() {
 
             {/* Schedule */}
             <DashboardCard title="Schedule" accent="#7ef29d" className="md:col-span-2 xl:col-span-1">
-              <ol className="space-y-3.5">
+              <ol className="max-h-72 space-y-3.5 overflow-y-auto pr-1 scrollbar-cinematic">
                 {schedule.map((item) => (
                   <li key={item.id} className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-1.5 size-2 shrink-0 rounded-full bg-gradient-to-br from-neon-pink via-electric-purple to-electric-blue"
+                      className="mt-1.5 size-2 shrink-0 rounded-full bg-electric-purple/60"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium text-ivory">{item.activity}</p>
-                        <Badge
-                          variant="outline"
-                          className="border-border bg-muted font-hud text-[10px] tracking-[0.2em] text-muted-foreground"
-                        >
+                        <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
                           TBA
-                        </Badge>
+                        </span>
                       </div>
                       <p className="text-xs text-muted-foreground">{item.description}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
@@ -478,7 +491,7 @@ export function ParticipantPage() {
 
             {/* Submission info */}
             <DashboardCard title="Submission" accent="#2189ff" className="md:col-span-2 xl:col-span-2">
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/80 bg-navy/30 p-6 text-center">
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-center">
                 <Upload className="size-8 text-electric-blue" aria-hidden="true" />
                 <p className="text-sm text-ivory">
                   Submissions open during the event — check back here.

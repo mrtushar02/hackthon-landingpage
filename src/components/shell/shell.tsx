@@ -59,13 +59,17 @@ export function Shell() {
 
   return (
     <>
+      {/* the site root is the cinematic opening that lands in the world */}
+      {route.view === "opening" && <WorldView />}
       {route.view === "home" && <HomePage />}
       {route.view === "world" && <WorldView />}
       {route.view === "register" && <RegistrationPage />}
       {route.view === "login" && <LoginPage />}
       {route.view === "participant" && <ParticipantPage />}
       {route.view === "admin" && <AdminView />}
-      {route.view !== "world" && route.view !== "admin" && <NovaConcierge />}
+      {route.view !== "opening" && route.view !== "world" && route.view !== "admin" && (
+        <NovaConcierge />
+      )}
     </>
   );
 }

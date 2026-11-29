@@ -1,140 +1,143 @@
 "use client";
 
-import { CalendarDays, Mail, MapPin } from "lucide-react";
 import { toast } from "sonner";
-import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import { CalendarDays, Mail, MapPin } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
-import { Separator } from "@/components/ui/separator";
-import { SocialButtons, scrollToSection, toTitleCase } from "../shared";
+import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import { SocialButtons, scrollToSection } from "../shared";
 
-const EXPLORE_LINKS: { label: string; id: string }[] = [
-  { label: "Home", id: "hero" },
-  { label: "Event", id: "event" },
-  { label: "Tracks", id: "tracks" },
-  { label: "Schedule", id: "schedule" },
+const EXPLORE_LINKS = [
+  { id: "world", label: "World" },
+  { id: "event", label: "Event" },
+  { id: "tracks", label: "Tracks" },
+  { id: "prizes", label: "Prizes" },
 ];
 
-const JOIN_LINKS: { label: string; view: "register" | "login" | "admin" }[] = [
-  { label: "Register", view: "register" },
-  { label: "Participant Login", view: "login" },
-  { label: "Admin", view: "admin" },
+const PARTICIPATE_LINKS = [
+  { label: "Register", action: () => navigate("register") },
+  { label: "Participant login", action: () => navigate("login") },
+  { label: "Participant dashboard", action: () => navigate("participant") },
+  { label: "Admin", action: () => navigate("admin") },
 ];
 
-function notifyPlaceholder(label: string) {
-  toast(`${label} page coming soon.`, {
-    description: "Official documents will be published by the organizers.",
-  });
+function FooterLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-left text-sm text-ivory/60 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+    >
+      {label}
+    </button>
+  );
 }
 
+/**
+ * FOOTER — deep navy glass base pinned to the viewport bottom
+ * (mt-auto in the page shell), safe-area aware.
+ */
 export function SiteFooter() {
-  return (
-    <footer className="mt-auto border-t border-ivory/10 bg-[#060810] pb-[env(safe-area-inset-bottom)]">
-      <div aria-hidden className="h-px w-full bg-gradient-to-r from-transparent via-electric-purple/70 to-transparent" />
+  const comingSoon = () =>
+    toast("Coming soon", {
+      description: "Legal pages will be published with the official site launch.",
+    });
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+  return (
+    <footer className="mt-auto border-t border-ivory/10 bg-navy/60 backdrop-blur-xl">
+      <div className="mx-auto w-full max-w-6xl px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-16">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
-          <div className="lg:col-span-5">
-            <button
-              type="button"
-              onClick={() => scrollToSection("hero")}
-              className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/60"
-              aria-label={`${eventConfig.name} ${eventConfig.edition} — back to top`}
-            >
-              <ButterflyMark size={40} glow />
-              <span className="font-hud text-lg font-bold uppercase tracking-[0.2em] text-ivory">
-                {eventConfig.name}{" "}
-                <span className="text-gradient-brand">{eventConfig.edition}</span>
+          <div>
+            <div className="flex items-center gap-3">
+              <ButterflyMark size={34} />
+              <span className="font-display text-lg font-extrabold tracking-wide text-ivory">
+                INNOVATEX <span className="text-gradient-pink-blue font-black">6.0</span>
               </span>
-            </button>
-            <p className="font-script -rotate-1 origin-left mt-2 text-2xl text-neon-pink">
-              {toTitleCase(eventConfig.tagline)}
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/55">
+              {eventConfig.organizerLine}
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ivory/65">
-              {eventConfig.description}
-            </p>
-            <SocialButtons className="mt-6" size="sm" />
+            <SocialButtons className="mt-6" />
           </div>
 
           {/* Explore */}
-          <nav aria-label="Footer — explore" className="lg:col-span-2">
-            <h3 className="font-hud text-[11px] uppercase tracking-[0.3em] text-ivory/50">Explore</h3>
-            <ul className="mt-4 space-y-2.5">
+          <nav aria-label="Explore">
+            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
+              Explore
+            </h3>
+            <ul className="mt-5 space-y-3">
               {EXPLORE_LINKS.map((link) => (
                 <li key={link.id}>
-                  <button
-                    type="button"
+                  <FooterLink
+                    label={link.label}
                     onClick={() => scrollToSection(link.id)}
-                    className="py-1 text-sm text-ivory/75 transition hover:text-neon-pink focus-visible:outline-none focus-visible:text-neon-pink"
-                  >
-                    {link.label}
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
           </nav>
 
-          {/* Join */}
-          <nav aria-label="Footer — join" className="lg:col-span-2">
-            <h3 className="font-hud text-[11px] uppercase tracking-[0.3em] text-ivory/50">Join</h3>
-            <ul className="mt-4 space-y-2.5">
-              {JOIN_LINKS.map((link) => (
-                <li key={link.view}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(link.view)}
-                    className="py-1 text-sm text-ivory/75 transition hover:text-neon-pink focus-visible:outline-none focus-visible:text-neon-pink"
-                  >
-                    {link.label}
-                  </button>
+          {/* Participate */}
+          <nav aria-label="Participate">
+            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
+              Participate
+            </h3>
+            <ul className="mt-5 space-y-3">
+              {PARTICIPATE_LINKS.map((link) => (
+                <li key={link.label}>
+                  <FooterLink label={link.label} onClick={link.action} />
                 </li>
               ))}
             </ul>
           </nav>
 
           {/* Contact */}
-          <div className="lg:col-span-3">
-            <h3 className="font-hud text-[11px] uppercase tracking-[0.3em] text-ivory/50">Contact</h3>
-            <ul className="mt-4 space-y-3 text-sm text-ivory/75">
-              <li className="flex gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-cyan-brand" aria-hidden />
-                <span>{eventConfig.venue}</span>
+          <div>
+            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
+              Contact
+            </h3>
+            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-ivory/40" aria-hidden />
+                <span>
+                  GIET Campus, Baniatangi
+                  <br />
+                  Khordha, Odisha
+                </span>
               </li>
-              <li className="flex gap-2.5">
-                <Mail className="mt-0.5 size-4 shrink-0 text-cyan-brand" aria-hidden />
-                <span>Email — to be announced</span>
+              <li className="flex items-center gap-2.5">
+                <Mail className="size-4 shrink-0 text-ivory/40" aria-hidden />
+                <span>To be announced</span>
               </li>
-              <li className="flex gap-2.5">
-                <CalendarDays className="mt-0.5 size-4 shrink-0 text-cyan-brand" aria-hidden />
-                <span>Dates — to be announced</span>
+              <li className="flex items-center gap-2.5">
+                <CalendarDays className="size-4 shrink-0 text-ivory/40" aria-hidden />
+                <span>Event dates to be announced</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <Separator className="my-8 bg-ivory/10" />
-
-        <div className="flex flex-col items-center justify-between gap-3 text-xs text-ivory/50 sm:flex-row">
-          <p>© 2026 {eventConfig.name} {eventConfig.edition}. All rights reserved.</p>
-          <div className="flex items-center gap-5">
+        {/* Bottom bar */}
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-7 sm:flex-row">
+          <p className="text-xs text-ivory/45">
+            © 2026 INNOVATEX 6.0 · {eventConfig.venue}
+          </p>
+          <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={() => notifyPlaceholder("Terms")}
-              className="transition hover:text-ivory focus-visible:outline-none focus-visible:text-ivory"
+              onClick={comingSoon}
+              className="text-xs text-ivory/45 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
             >
               Terms
             </button>
             <button
               type="button"
-              onClick={() => notifyPlaceholder("Privacy")}
-              className="transition hover:text-ivory focus-visible:outline-none focus-visible:text-ivory"
+              onClick={comingSoon}
+              className="text-xs text-ivory/45 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
             >
               Privacy
             </button>
-            <span className="font-hud text-[10px] uppercase tracking-[0.25em]">
-              Odisha x Next-Gen Gaming
-            </span>
           </div>
         </div>
       </div>

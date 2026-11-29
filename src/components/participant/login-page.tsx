@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, Loader2, MailSearch } from "lucide-react";
 import { toast } from "sonner";
 
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +23,9 @@ import { navigate } from "@/lib/router";
 const loginSchema = z.object({
   email: z.email("Enter a valid email address"),
 });
+
+const loginInputClass = "rounded-xl border-white/12! bg-white/[0.04]!";
+const loginLabelClass = "font-hud text-xs uppercase tracking-wider text-ivory/70";
 
 /**
  * MOCK participant login — demo preview only.
@@ -73,37 +75,49 @@ export function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-midnight p-4 py-10">
-      {/* Subtle purple radial glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-electric-purple/20 blur-[160px]" />
-        <div className="absolute right-0 bottom-0 size-[420px] rounded-full bg-neon-pink/10 blur-[180px]" />
-        <div className="absolute bottom-1/3 left-0 size-[360px] rounded-full bg-electric-blue/10 blur-[180px]" />
+      {/* Faint hero backdrop, masked to fade at the edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-25"
+        style={{
+          backgroundImage: "url('/images/hero-bg.png')",
+          maskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 62%, transparent 92%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 62%, transparent 92%)",
+        }}
+      />
+
+      {/* Ambient light orbs */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <div className="ambient-orb -top-32 left-1/2 size-[520px] -translate-x-1/2 bg-electric-purple/35" />
+        <div className="ambient-orb -bottom-24 -right-16 size-[420px] bg-neon-pink/25" />
       </div>
 
-      <main className="relative w-full max-w-md">
-        <Card className="glass-panel rounded-2xl border-border/60">
-          <CardHeader className="items-center text-center">
-            <ButterflyMark size={56} glow className="mx-auto" />
-            <CardTitle className="mt-1 font-hud text-xl font-semibold tracking-[0.3em] text-ivory uppercase">
+      <main className="relative z-10 w-full max-w-md">
+        <Card className="glass glass-sheen w-full rounded-3xl p-8">
+          <CardHeader className="items-center px-0 text-center">
+            <ButterflyMark size={56} glow={false} className="mx-auto" />
+            <CardTitle className="mt-2 font-hud text-xl font-semibold tracking-[0.3em] text-ivory uppercase">
               Participant Login
             </CardTitle>
             <CardDescription className="text-sm text-muted-foreground">
               Access your INNOVATEX 6.0 dashboard
             </CardDescription>
-            <Badge
-              variant="outline"
-              className="mt-1 border-cyan-brand/40 bg-cyan-brand/10 font-hud text-[10px] tracking-[0.2em] text-cyan-brand uppercase"
-            >
-              Mock Login — demo preview; use the email you registered with
-            </Badge>
+            <p className="glass-chip mt-2 rounded-xl px-4 py-2 font-hud text-[10px] tracking-[0.18em] text-ivory/70 uppercase">
+              Mock login — demo preview; use the email you registered with
+            </p>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="px-0">
             <form onSubmit={handleLogin} className="grid gap-4" noValidate>
               <div className="grid gap-1.5">
-                <Label htmlFor="login-email">Registered Email</Label>
+                <Label htmlFor="login-email" className={loginLabelClass}>
+                  Registered Email
+                </Label>
                 <Input
                   id="login-email"
+                  className={loginInputClass}
                   type="email"
                   autoComplete="email"
                   inputMode="email"
@@ -130,7 +144,7 @@ export function LoginPage() {
                 <div
                   id="login-email-notfound"
                   role="alert"
-                  className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm"
+                  className="flex flex-col gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm"
                 >
                   <p className="flex items-start gap-2 text-destructive">
                     <MailSearch className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -138,9 +152,9 @@ export function LoginPage() {
                   </p>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="w-fit border-neon-pink/40 text-neon-pink hover:text-neon-pink"
+                    className="glass-chip w-fit rounded-full text-ivory/85 hover:bg-white/10 hover:text-ivory"
                     onClick={() => navigate("register")}
                   >
                     Register now
@@ -153,7 +167,7 @@ export function LoginPage() {
                 type="submit"
                 size="lg"
                 disabled={loading}
-                className="mt-1 w-full bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue text-white hover:opacity-90"
+                className="mt-1 w-full rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white"
               >
                 {loading ? (
                   <>
@@ -170,8 +184,8 @@ export function LoginPage() {
             </form>
           </CardContent>
 
-          <CardFooter className="flex-col gap-3">
-            <Separator className="bg-border/60" />
+          <CardFooter className="flex-col gap-3 px-0">
+            <Separator className="bg-white/10" />
             <div className="flex w-full items-center justify-between text-sm">
               <button
                 type="button"
@@ -184,7 +198,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => navigate("register")}
-                className="rounded-sm text-neon-pink transition-colors hover:text-ivory focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="rounded-sm text-electric-purple transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 New here? Register
               </button>
