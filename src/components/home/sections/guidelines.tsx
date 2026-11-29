@@ -40,7 +40,13 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
       tilt={fromLeft ? -1.2 : 1.2}
       className="h-full"
     >
-      <article className="glass glass-sheen group flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-ivory/[0.06]">
+      <article className="glass glass-sheen group relative flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-ivory/[0.06]">
+        <span
+          aria-hidden
+          className="num-outline absolute right-5 top-4 font-display text-3xl font-black opacity-60"
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
         <div className="flex items-center gap-3.5">
           <span
             className="glass-chip flex size-11 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-105"
@@ -90,6 +96,12 @@ export function Guidelines() {
       <SectionBackdrop src="/images/about-odisha.webp" opacity={0.18} />
 
       <SectionContainer className="relative z-10">
+        <span
+          aria-hidden
+          className="num-outline pointer-events-none absolute -top-4 right-0 hidden font-display text-8xl font-black opacity-40 lg:block"
+        >
+          04
+        </span>
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <SlideIn direction="left" className="lg:col-span-7">
             <Eyebrow index="04" label="Guidelines" />
@@ -106,6 +118,14 @@ export function Guidelines() {
             <p className="max-w-sm text-base leading-relaxed text-ivory/65 lg:ml-auto">
               Everything you need to know to make the most of InnovateX 6.0.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2.5 lg:justify-end">
+              <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/70">
+                Official ruleset
+              </span>
+              <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-sunset-orange">
+                Judging 40 / 30 / 20 / 10
+              </span>
+            </div>
           </SlideIn>
         </div>
 

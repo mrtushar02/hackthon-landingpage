@@ -8,7 +8,7 @@ import { scrollToSection } from "../shared";
 
 const EXPLORE_LINKS = [
   { id: "schedule", label: "Run of Show" },
-  { id: "tracks", label: "Tracks" },
+  { id: "tracks", label: "Problem Statement" },
   { id: "guidelines", label: "Guidelines" },
   { id: "prizes", label: "Rewards" },
   { id: "world", label: "Open World" },

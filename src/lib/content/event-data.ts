@@ -61,18 +61,88 @@ export interface Highlight {
   accent: string;
 }
 
-export interface Organizer {
-  id: string;
-  name: string;
-  role: string;
-  contact: string;
-}
-
 export interface Patron {
   id: string;
   name: string;
   title: string;
 }
+
+/**
+ * The InnovateX 6.0 core team — ten lead roles covering every facet of
+ * the weekend, exactly as published by the organizing desk.
+ */
+export const coreTeam: TeamGroup[] = [
+  {
+    id: "chief",
+    role: "Chief Organizer",
+    icon: "crown",
+    accent: "#ff9b58",
+    members: ["Subhankar Gaen", "Chandan Dash"],
+  },
+  {
+    id: "operations",
+    role: "Operations Lead",
+    icon: "clipboard-list",
+    accent: "#7fd4e0",
+    members: ["Bibhudutta Mohanty"],
+  },
+  {
+    id: "pr-outreach",
+    role: "PR & Outreach Lead",
+    icon: "megaphone",
+    accent: "#e15aa8",
+    members: ["Subham Pradhan"],
+  },
+  {
+    id: "event-management",
+    role: "Event Management Lead",
+    icon: "calendar-check",
+    accent: "#8d47e8",
+    members: ["Dibya Prasad Mohanty", "Durga Prasad Behera"],
+  },
+  {
+    id: "technical",
+    role: "Technical Lead",
+    icon: "cpu",
+    accent: "#7ef29d",
+    members: ["Tushar Ranjan Biswal"],
+  },
+  {
+    id: "creative-design",
+    role: "Creative Design Lead",
+    icon: "palette",
+    accent: "#ff4d9d",
+    members: ["Smruti Ranjan Behera"],
+  },
+  {
+    id: "security",
+    role: "Security & Discipline Lead",
+    icon: "shield",
+    accent: "#ffc76b",
+    members: ["Amit Kumar Sahoo"],
+  },
+  {
+    id: "hospitality",
+    role: "Hospitality & Accommodation Lead",
+    icon: "hand-platter",
+    accent: "#63e6be",
+    members: ["Asmit Kumar Pattnayak", "Harapriya Behera"],
+  },
+  {
+    id: "experience",
+    role: "Event Experience Lead",
+    icon: "sparkles",
+    accent: "#ff8fab",
+    members: ["Lipika Jena"],
+  },
+  {
+    id: "media",
+    role: "Media & Production Lead",
+    icon: "clapperboard",
+    accent: "#b197fc",
+    members: ["Bibhu Prasad Panda"],
+  },
+];
 
 export interface WelcomeCard {
   id: string;
@@ -97,7 +167,7 @@ export interface ZonePin {
   label: string;
 }
 
-/** One card of the "05 / Guidelines" playbook section. */
+/** One card of the "04 / Guidelines" playbook section. */
 export interface GuidelineCard {
   id: string;
   title: string;
@@ -369,19 +439,14 @@ export const sponsors: Sponsor[] = [
   },
 ];
 
-/** Student organizing committee — contacts from the InnovateX desk. */
-export const organizers: Organizer[] = [
-  { id: "o1", name: "Chiranjeeb Kumar Sahoo", role: "Chief Organizer", contact: "+91 6371850005" },
-  { id: "o2", name: "Sidhuprakash Jena", role: "Chief Organizer", contact: "+91 8018262335" },
-  { id: "o3", name: "Subhankar Gaen", role: "Lead Organizer", contact: "+91 7605918102" },
-  { id: "o4", name: "Uday Raj", role: "Event Organizer", contact: "+91 8809663721" },
-  { id: "o5", name: "Srijan Yadav", role: "Event Organizer", contact: "+91 8877032560" },
-  { id: "o6", name: "Smruti Ranjan Behera", role: "Creative & Design Lead", contact: "+91 9692460105" },
-  { id: "o7", name: "Subham Pradhan", role: "Outreach Lead", contact: "+91 7848049774" },
-  { id: "o8", name: "Bibhudutta Mohanty", role: "Institutional Outreach Lead", contact: "+91 7894401737" },
-  { id: "o9", name: "Sneha Patra", role: "Participant Experience Lead", contact: "+91 7750858379" },
-  { id: "o10", name: "Jayshree Jena", role: "Communication Lead", contact: "+91 7978958908" },
-];
+/** One role group of the InnovateX 6.0 core team. */
+export interface TeamGroup {
+  id: string;
+  role: string;
+  icon: string; // lucide icon name hint
+  accent: string; // css color
+  members: string[];
+}
 
 /** Faculty patrons of InnovateX 6.0. */
 export const patrons: Patron[] = [

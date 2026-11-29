@@ -16,13 +16,18 @@ import {
   MapPin,
   Phone,
   PhoneCall,
+  Rocket,
+  Users,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import {
   aboutStats,
   aboutStory,
   contactChannels,
+  coreTeam,
   journeyRegions,
+  patrons,
   worldCounters,
   zonePins,
   type ContactChannel,
@@ -194,6 +199,28 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
 function AboutPanel({ progress, active }: IntroPanelProps) {
   const opacity = usePanelOpacity(progress, journeyRegions.length + 1);
   const visibility = usePanelVisibility(opacity);
+  const builderCount = coreTeam.reduce((n, group) => n + group.members.length, 0);
+
+  const pillars = [
+    {
+      icon: Wrench,
+      title: "Build",
+      line: "Ship a working prototype in one 30-hour push.",
+      accent: "#ff9b58",
+    },
+    {
+      icon: Users,
+      title: "Mentor",
+      line: "Industry mentors at every table, all weekend.",
+      accent: "#7fd4e0",
+    },
+    {
+      icon: Rocket,
+      title: "Launch",
+      line: "Demo live before judges and the campus crowd.",
+      accent: "#e15aa8",
+    },
+  ];
 
   return (
     <motion.div
@@ -217,39 +244,83 @@ function AboutPanel({ progress, active }: IntroPanelProps) {
         className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/35 to-midnight/65"
       />
 
-      <div className="relative flex h-full items-center justify-center px-6">
-        <div className="glass glass-sheen w-full max-w-2xl rounded-[2rem] p-7 text-center sm:p-10">
-          <span className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/80">
-            <span aria-hidden className="size-1.5 rounded-full bg-gta-pink" />
-            {aboutStory.chip}
+      <div className="relative flex h-full items-center justify-center px-4 sm:px-6">
+        <div className="glass glass-sheen relative w-full max-w-3xl rounded-[2rem] p-6 pt-7 sm:p-10">
+          <span
+            aria-hidden
+            className="num-outline absolute right-6 top-5 font-display text-5xl font-black opacity-70 sm:right-8 sm:top-6"
+          >
+            07
           </span>
-          <h3 className="mt-5 font-display text-3xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl">
-            BUILT BY THE
-            <br />
-            <span className="text-gradient-brand">COMMUNITY.</span>
-          </h3>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ivory/70 sm:text-base">
-            {aboutStory.body}
-          </p>
-          <div className="mt-8 flex justify-center gap-8 sm:gap-14">
+
+          <div className="text-center">
+            <span className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/80">
+              <span aria-hidden className="size-1.5 rounded-full bg-gta-pink" />
+              {aboutStory.chip}
+            </span>
+            <h3 className="mt-4 font-display text-3xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl">
+              BUILT BY THE
+              <br />
+              <span className="text-gradient-brand">COMMUNITY.</span>
+            </h3>
+            <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-ivory/70 sm:mt-4 sm:text-base">
+              {aboutStory.body}
+            </p>
+          </div>
+
+          <div className="mt-6 flex justify-center gap-7 sm:mt-7 sm:gap-14">
             {aboutStats.map((stat) => (
               <div key={stat.id}>
                 <Counter
                   value={stat.value}
                   suffix={stat.suffix}
-                  fontSize="clamp(1.9rem, 4.5vw, 2.7rem)"
+                  fontSize="clamp(1.8rem, 4.5vw, 2.6rem)"
                   fontWeight={800}
                   textColor="#f4f1ea"
                   duration={1}
                   stagger={0.06}
                   bounce={0.22}
                 />
-                <p className="mt-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/50">
+                <p className="mt-1 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/50">
                   {stat.label}
                 </p>
               </div>
             ))}
           </div>
+
+          {/* What the community does — three pillars */}
+          <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="glass rounded-2xl p-3 text-left transition duration-300 hover:-translate-y-0.5 sm:p-4"
+                >
+                  <span
+                    className="glass-chip flex size-8 items-center justify-center rounded-lg"
+                    style={{ color: pillar.accent }}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <p className="mt-2.5 font-hud text-[11px] font-bold uppercase tracking-[0.2em] text-ivory">
+                    {pillar.title}
+                  </p>
+                  <p className="mt-1 hidden text-[11px] leading-relaxed text-ivory/55 sm:block">
+                    {pillar.line}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-ivory/10 pt-4 text-center font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/45 sm:mt-6">
+            <span>{builderCount} core organizers</span>
+            <span aria-hidden className="text-ivory/25">·</span>
+            <span>{patrons.length} faculty patrons</span>
+            <span aria-hidden className="text-ivory/25">·</span>
+            <span>GIET Baniatangi</span>
+          </p>
         </div>
       </div>
     </motion.div>

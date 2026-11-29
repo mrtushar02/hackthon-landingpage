@@ -10,7 +10,7 @@ import { EASE } from "../shared";
 
 const NAV_LINKS = [
   { id: "schedule", label: "Run of Show" },
-  { id: "tracks", label: "Tracks" },
+  { id: "tracks", label: "Problem Statement" },
   { id: "guidelines", label: "Guidelines" },
   { id: "prizes", label: "Rewards" },
   { id: "world", label: "World" },
@@ -98,7 +98,7 @@ export function NavBar() {
                   type="button"
                   data-active={active === link.id}
                   onClick={() => go(link.id)}
-                  className="pill-link px-3.5 py-1.5 font-hud text-[12.5px] font-semibold uppercase tracking-[0.16em] text-ivory/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                  className="pill-link px-3 py-1.5 font-hud text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                 >
                   {link.label}
                 </button>
