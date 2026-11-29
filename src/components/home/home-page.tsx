@@ -4,10 +4,11 @@ import { Announcements } from "./sections/announcements";
 import { EventWhy } from "./sections/event";
 import { FinalCta } from "./sections/final-cta";
 import { SiteFooter } from "./sections/footer";
-import { Guidelines } from "./sections/guidelines";
-import { Heritage } from "./sections/odisha";
+import { Giet } from "./sections/giet";
 import { Hero } from "./sections/hero";
 import { Journey } from "./sections/journey";
+import { MapSection } from "./sections/map";
+import { Marquee } from "./sections/marquee";
 import { NavBar } from "./sections/nav";
 import { Prizes } from "./sections/prizes";
 import { Schedule } from "./sections/schedule";
@@ -18,10 +19,9 @@ import { Tracks } from "./sections/tracks";
 
 /**
  * INNOVATEX 6.0 — public homepage.
- * A GTA-VI × Odisha cinematic identity rendered in pure liquid glass:
- * floating glass nav, parallax hero, sticky scroll-journey across four
- * chapters of Odisha, and data-driven event chapters ending in a
- * cinematic final CTA above a deep navy glass footer.
+ * GTA6 Vice-sunset identity in pure liquid glass: cinematic hero (untouched),
+ * sunset marquee, numbered story chapters (01–10) with scroll-driven motion,
+ * 3D tilt glass cards, and a minimal reference-style footer.
  */
 export function HomePage() {
   return (
@@ -30,16 +30,17 @@ export function HomePage() {
       <NavBar />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
-        <Journey />
+        <Marquee />
         <EventWhy />
-        <Announcements />
+        <Journey />
+        <MapSection />
         <Tracks />
-        <Schedule />
+        <Announcements />
         <Prizes />
-        <Guidelines />
-        <Heritage />
+        <Schedule />
         <Sponsors />
         <Team />
+        <Giet />
         <FinalCta />
       </main>
       <SiteFooter />

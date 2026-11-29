@@ -1,9 +1,9 @@
 /**
  * INNOVATEX 6.0 — configurable event content.
- * All event information is data-driven. Organizers can update these values
- * (or edit them later via the admin panel / future backend) without
- * touching UI components. No dates, fees, prize amounts or official rules
- * are fabricated — unavailable values are explicitly marked as TBA.
+ * Facts follow the InnovateX series at GIET Baniatangi:
+ * 30-hour format, 13–14 March 2026, teams of 2–5, ₹500 per team.
+ * Organizers can update any value here (or via the admin panel)
+ * without touching UI components.
  */
 
 export interface EventTrack {
@@ -38,6 +38,12 @@ export interface Prize {
   accent: string;
 }
 
+export interface JudgingCriterion {
+  id: string;
+  label: string;
+  weight: number; // percent
+}
+
 export interface Sponsor {
   id: string;
   name: string;
@@ -55,18 +61,23 @@ export interface Highlight {
   accent: string;
 }
 
-export interface TeamRole {
-  id: string;
-  role: string;
-  department: string;
-  description: string;
-  filled: boolean;
-}
-
-export interface OdishaSpot {
+export interface Organizer {
   id: string;
   name: string;
-  subtitle: string;
+  role: string;
+  contact: string;
+}
+
+export interface Patron {
+  id: string;
+  name: string;
+  title: string;
+}
+
+export interface WelcomeCard {
+  id: string;
+  title: string;
+  accent: string;
   description: string;
   image: string;
 }
@@ -80,12 +91,19 @@ export interface JourneyRegion {
   image: string;
 }
 
-/** Spirit-of-the-event guidelines (non-invented, generic code of conduct). */
-export interface Guideline {
+/** A pinned zone chip shown over the journey artwork. */
+export interface ZonePin {
+  chapter: string;
+  label: string;
+}
+
+/** One of the four stops on the "Four stops. One journey." map grid. */
+export interface Destination {
   id: string;
-  icon: string; // lucide icon name hint
-  title: string;
-  description: string;
+  name: string;
+  line: string;
+  image: string;
+  tall?: boolean;
 }
 
 export const eventConfig = {
@@ -96,234 +114,193 @@ export const eventConfig = {
   description:
     "An immersive celebration of innovation, technology, creativity and collaboration — set inside a playable open-world Odisha.",
   longDescription:
-    "INNOVATEX 6.0 is a next-generation hackathon experience hosted at GIET. Built around the world of Odisha — its coastlines, heritage and creative energy — it invites builders, designers and dreamers to explore, collaborate and ship ideas that matter.",
-  venue: "GIET Campus, Odisha",
+    "InnovateX 6.0 brings the energy of an open-world adventure to a real-world innovation challenge at GIET. Discover Odisha-inspired destinations, connect with builders and make your mark.",
+  venue: "GIET Campus, Baniatangi, Odisha",
   registrationOpen: true,
-  dates: null as string | null, // To be announced by organizers
-  deadline: null as string | null,
-  mode: "Hackathon + Open-World Experience",
+  dates: "13–14 March 2026",
+  deadline: "11 March 2026",
+  mode: "30-hour hackathon",
+  fee: "₹500 per team",
+  teamSize: "Teams of 2–5",
+  capacity: "400+ innovators",
+  prizePool: "₹2,00,000",
   organizerLine: "Organized by the GIET innovation community",
+  socials: {
+    instagram: "https://www.instagram.com/innovatex_5.0_giet",
+    linkedin: "https://www.linkedin.com/company/giet-hackathon-club-baniatangi/",
+    website: "https://giet.edu.in/",
+  },
 };
 
-export const welcomeCards = [
+export const welcomeCards: WelcomeCard[] = [
   {
     id: "innovation",
-    title: "INNOVATION",
+    title: "Innovation",
     accent: "#ff9b58",
-    description:
-      "A hackathon built around bold ideas. Solve meaningful challenges, pitch original concepts and push boundaries with like-minded builders.",
+    description: "Bold ideas turned into working prototypes in one weekend.",
     image: "/images/card-innovation.png",
   },
   {
     id: "technology",
-    title: "TECHNOLOGY",
-    accent: "#42c9de",
-    description:
-      "From AI to web platforms, work with the tools that shape tomorrow. Creative problem solving meets hands-on engineering.",
+    title: "Technology",
+    accent: "#7fd4e0",
+    description: "AI, platforms and the tools that shape tomorrow.",
     image: "/images/card-technology.png",
   },
   {
     id: "collaboration",
-    title: "COLLABORATION",
+    title: "Collaboration",
     accent: "#7ef29d",
-    description:
-      "Team up, network and grow. Great products are built together — find your crew, share skills and build lasting connections.",
+    description: "Find your crew, share skills and build together.",
     image: "/images/card-collaboration.png",
   },
   {
     id: "experience",
-    title: "EXPERIENCE",
-    accent: "#f044a8",
-    description:
-      "More than a competition — an event week of campus activities, exploration, mentorship and unforgettable moments.",
+    title: "Experience",
+    accent: "#e15aa8",
+    description: "A weekend of building, mentorship and exploration.",
     image: "/images/card-experience.png",
   },
 ];
 
-export const highlights: Highlight[] = [
-  {
-    id: "h1",
-    title: "Open-World First",
-    tag: "SIGNATURE",
-    accent: "#f044a8",
-    description:
-      "The first hackathon you can walk through. Explore a playable Odisha — from the Coastal Highway to the GIET campus — right in your browser.",
-  },
-  {
-    id: "h2",
-    title: "Build Weekend",
-    tag: "FORMAT",
-    accent: "#2189ff",
-    description:
-      "A focused hackathon format: team up, pick a track, build over the event window and demo your work to mentors and judges.",
-  },
-  {
-    id: "h3",
-    title: "Mentor Network",
-    tag: "SUPPORT",
-    accent: "#42c9de",
-    description:
-      "Industry mentors and faculty guides available through the build to help teams sharpen ideas, architecture and pitches.",
-  },
-  {
-    id: "h4",
-    title: "Live Demos",
-    tag: "SHOWCASE",
-    accent: "#ff9b58",
-    description:
-      "Every qualifying team gets stage time. Demo live, gather feedback and compete for recognition across the tracks.",
-  },
-];
-
+/** Tracks for the 6.0 season — official challenge statements release at the opening ceremony. */
 export const tracks: EventTrack[] = [
   {
-    id: "ai-ml",
-    title: "AI & Machine Learning",
+    id: "technology-ai",
+    title: "Technology & AI",
     description:
-      "Build intelligent systems that solve real problems — from assistants and vision to predictive tools.",
+      "Intelligent systems, applied machine learning and automation that solve real problems.",
     icon: "brain-circuit",
-    accent: "#923df2",
+    accent: "#ff9b58",
     problemStatements: [
-      "Build an AI study companion for first-generation college students.",
-      "Create a vision tool that helps preserve Odisha heritage artifacts digitally.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
     ],
-    eligibility: "Open to all participants",
+    eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
   },
   {
-    id: "web-platforms",
-    title: "Web & Platforms",
+    id: "sustainable-futures",
+    title: "Sustainable Futures",
     description:
-      "Craft fast, accessible platforms — dashboards, marketplaces and community tools.",
-    icon: "globe",
-    accent: "#2189ff",
-    problemStatements: [
-      "Design a campus utility platform that unifies events, notices and lost-and-found.",
-      "Build a hyperlocal marketplace for Odisha artisans.",
-    ],
-    eligibility: "Open to all participants",
-    active: true,
-  },
-  {
-    id: "health-tech",
-    title: "HealthTech",
-    description:
-      "Technology for wellbeing — access, awareness and preventive healthcare.",
-    icon: "heart-pulse",
-    accent: "#f044a8",
-    problemStatements: [
-      "Build a mental-wellness companion for exam season.",
-      "Create a rural health-access navigator in local languages.",
-    ],
-    eligibility: "Open to all participants",
-    active: true,
-  },
-  {
-    id: "sustainability",
-    title: "Sustainability",
-    description:
-      "Hack for the planet — climate, oceans, energy and sustainable communities.",
+      "Climate, clean energy, coastal resilience and sustainable communities.",
     icon: "leaf",
     accent: "#7ef29d",
     problemStatements: [
-      "Build a tool that tracks and rewards low-carbon campus commuting.",
-      "Prototype a coastal-risk awareness system for Odisha villages.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
     ],
-    eligibility: "Open to all participants",
+    eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
   },
   {
-    id: "fintech",
-    title: "FinTech & Commerce",
+    id: "digital-experiences",
+    title: "Digital Experiences",
     description:
-      "Payments, savings and inclusive finance for the next billion users.",
-    icon: "landmark",
-    accent: "#ff9b58",
+      "Web platforms, apps, games and immersive experiences people love to use.",
+    icon: "globe",
+    accent: "#e15aa8",
     problemStatements: [
-      "Design a group-savings tool for student clubs.",
-      "Build a transparent donation tracker for local NGOs.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
     ],
-    eligibility: "Open to all participants",
+    eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
   },
   {
     id: "open-innovation",
     title: "Open Innovation",
-    description:
-      "Wildcard track — bring any bold idea that doesn't fit elsewhere.",
+    description: "Wildcard track — any bold idea that doesn't fit elsewhere.",
     icon: "rocket",
-    accent: "#42c9de",
-    problemStatements: ["Surprise us. Any problem, any stack, any audience."],
-    eligibility: "Open to all participants",
+    accent: "#8d47e8",
+    problemStatements: [
+      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
+    ],
+    eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
   },
+];
+
+/** Judging weights used across every theme (InnovateX standard criteria). */
+export const judgingCriteria: JudgingCriterion[] = [
+  { id: "innovation", label: "Innovation", weight: 40 },
+  { id: "complexity", label: "Technical Complexity", weight: 30 },
+  { id: "design", label: "Design / UX", weight: 20 },
+  { id: "impact", label: "Practical Impact", weight: 10 },
 ];
 
 export const schedule: ScheduleItem[] = [
   {
     id: "s1",
-    day: "To be announced",
+    day: "Open now",
     startTime: "TBA",
     endTime: "TBA",
-    activity: "Registration & Check-in",
-    description: "Team check-in, kit distribution and venue onboarding.",
-    location: "GIET Campus — Main Gate",
-    status: "TBA",
+    activity: "Registration Open",
+    description: "Secure your team slot — teams of 2–5, ₹500 per team.",
+    location: "innovateX Registration Desk",
+    status: "LIVE",
   },
   {
     id: "s2",
-    day: "To be announced",
+    day: "11 March 2026",
     startTime: "TBA",
     endTime: "TBA",
-    activity: "Opening Ceremony",
-    description: "Keynote, track briefings and hackathon kickoff.",
-    location: "Innovation Arena",
-    status: "TBA",
+    activity: "Registration Closes",
+    description: "Last window to lock in your team and track.",
+    location: "innovateX Registration Desk",
+    status: "SCHEDULED",
   },
   {
     id: "s3",
-    day: "To be announced",
+    day: "13 March 2026",
     startTime: "TBA",
     endTime: "TBA",
-    activity: "Hacking Window",
-    description: "Heads-down build time with mentor office hours.",
-    location: "Build Halls",
-    status: "TBA",
+    activity: "Check-in & Opening",
+    description: "Team check-in, keynote and official kickoff.",
+    location: "GIET Baniatangi",
+    status: "SCHEDULED",
   },
   {
     id: "s4",
-    day: "To be announced",
+    day: "13 March 2026",
     startTime: "TBA",
     endTime: "TBA",
-    activity: "Demo & Judging",
-    description: "Live team demos and jury evaluation.",
-    location: "Innovation Arena",
-    status: "TBA",
+    activity: "Problem Statement Release",
+    description: "Official challenge statements revealed per track.",
+    location: "Main Stage",
+    status: "SCHEDULED",
   },
   {
     id: "s5",
-    day: "To be announced",
+    day: "13–14 March 2026",
     startTime: "TBA",
     endTime: "TBA",
-    activity: "Awards & Closing",
-    description: "Winner announcements and closing ceremony.",
-    location: "Innovation Arena",
-    status: "TBA",
+    activity: "30-Hour Build Window",
+    description: "Heads-down build time with regular mentor check-ins.",
+    location: "Build Halls",
+    status: "SCHEDULED",
+  },
+  {
+    id: "s6",
+    day: "14 March 2026",
+    startTime: "TBA",
+    endTime: "TBA",
+    activity: "Demos, Judging & Awards",
+    description: "Live demos, jury evaluation and the winners' stage.",
+    location: "Main Stage",
+    status: "SCHEDULED",
   },
 ];
 
 /**
- * Award categories for INNOVATEX 6.0 (6 official awards).
- * Amounts are intentionally null — prize money is announced at the event.
- * NOTE: ids changed from p1..p3 to semantic ids (winner, first-runners-up, ...).
+ * Award categories for INNOVATEX 6.0.
+ * Cash amounts for the top three teams are confirmed at the event;
+ * the headline pool follows the InnovateX series (₹2,00,000).
  */
 export const prizes: Prize[] = [
   {
     id: "winner",
     title: "Winner",
     amount: null,
-    category: "Champion Team",
-    benefits: ["Winner trophy", "Certificates", "Champion recognition"],
+    category: "Every Theme",
+    benefits: ["Top project from each theme crowned as Winner"],
     sponsor: null,
     accent: "#ff9b58",
   },
@@ -331,173 +308,117 @@ export const prizes: Prize[] = [
     id: "first-runners-up",
     title: "1st Runners Up",
     amount: null,
-    category: "Second Place",
-    benefits: ["Runners-up trophy", "Certificates"],
-    sponsor: null,
-    accent: "#8d47e8",
-  },
-  {
-    id: "best-design",
-    title: "Best Design",
-    amount: null,
-    category: "Jury Award",
-    benefits: ["Recognition plaque", "Certificates"],
+    category: "Every Theme",
+    benefits: ["Outstanding second-best project from every theme"],
     sponsor: null,
     accent: "#e15aa8",
   },
   {
-    id: "most-innovative",
-    title: "Most Innovative",
+    id: "second-runners-up",
+    title: "2nd Runners Up",
     amount: null,
-    category: "Jury Award",
-    benefits: ["Recognition plaque", "Certificates"],
+    category: "Overall",
+    benefits: ["Third-best team across the event"],
     sponsor: null,
-    accent: "#3d84e8",
-  },
-  {
-    id: "peoples-choice",
-    title: "People's Choice",
-    amount: null,
-    category: "Audience Award",
-    benefits: ["Audience trophy", "Certificates"],
-    sponsor: null,
-    accent: "#7fd4e0",
-  },
-  {
-    id: "dark-horse",
-    title: "Dark Horse Award",
-    amount: null,
-    category: "Wildcard Excellence",
-    benefits: ["Recognition plaque", "Certificates"],
-    sponsor: null,
-    accent: "#2e7d5b",
+    accent: "#8d47e8",
   },
 ];
 
 export const sponsors: Sponsor[] = [
   {
     id: "sp1",
-    name: "Title Partner",
-    category: "Title Sponsorship",
-    description: "Prime branding across the event and stage.",
-    placeholder: true,
+    name: "IIC",
+    category: "Institution's Innovation Council",
+    description: "Innovation and startup support at GIET.",
+    placeholder: false,
   },
   {
     id: "sp2",
-    name: "Tech Partner",
-    category: "Technology",
-    description: "APIs, cloud credits and tooling for builders.",
-    placeholder: true,
+    name: "BPUT",
+    category: "University",
+    description: "Biju Patnaik University of Technology.",
+    placeholder: false,
   },
   {
     id: "sp3",
-    name: "Community Partner",
-    category: "Community",
-    description: "Developer communities and student chapters.",
-    placeholder: true,
+    name: "AICTE",
+    category: "Approval Body",
+    description: "All India Council for Technical Education.",
+    placeholder: false,
   },
   {
     id: "sp4",
-    name: "Media Partner",
-    category: "Media",
-    description: "Coverage and storytelling for the event.",
-    placeholder: true,
+    name: "NBA",
+    category: "Accreditation",
+    description: "National Board of Accreditation.",
+    placeholder: false,
   },
   {
     id: "sp5",
-    name: "Food & Hospitality",
-    category: "Hospitality",
-    description: "Keeping our builders energized.",
-    placeholder: true,
+    name: "NIRF",
+    category: "Ranking Framework",
+    description: "National Institutional Ranking Framework.",
+    placeholder: false,
   },
   {
     id: "sp6",
-    name: "Your Brand Here",
-    category: "Open",
-    description: "Partner with INNOVATEX 6.0 — reach the next generation of builders.",
-    placeholder: true,
+    name: "GDG",
+    category: "Community",
+    description: "Google Developer Groups community partner.",
+    placeholder: false,
   },
 ];
 
-export const teamRoles: TeamRole[] = [
-  {
-    id: "t1",
-    role: "Event Lead",
-    department: "Organizing Committee",
-    description: "Owns the overall event vision and execution.",
-    filled: false,
-  },
-  {
-    id: "t2",
-    role: "Technical Lead",
-    department: "Engineering",
-    description: "Runs platform, infra and the open-world experience.",
-    filled: false,
-  },
-  {
-    id: "t3",
-    role: "Design Lead",
-    department: "Creative",
-    description: "Shapes the visual identity of INNOVATEX 6.0.",
-    filled: false,
-  },
-  {
-    id: "t4",
-    role: "Sponsorship Lead",
-    department: "Partnerships",
-    description: "Builds partner relationships and support.",
-    filled: false,
-  },
+/** Student organizing committee — contacts from the InnovateX desk. */
+export const organizers: Organizer[] = [
+  { id: "o1", name: "Chiranjeeb Kumar Sahoo", role: "Chief Organizer", contact: "+91 6371850005" },
+  { id: "o2", name: "Sidhuprakash Jena", role: "Chief Organizer", contact: "+91 8018262335" },
+  { id: "o3", name: "Subhankar Gaen", role: "Lead Organizer", contact: "+91 7605918102" },
+  { id: "o4", name: "Uday Raj", role: "Event Organizer", contact: "+91 8809663721" },
+  { id: "o5", name: "Srijan Yadav", role: "Event Organizer", contact: "+91 8877032560" },
+  { id: "o6", name: "Smruti Ranjan Behera", role: "Creative & Design Lead", contact: "+91 9692460105" },
+  { id: "o7", name: "Subham Pradhan", role: "Outreach Lead", contact: "+91 7848049774" },
+  { id: "o8", name: "Bibhudutta Mohanty", role: "Institutional Outreach Lead", contact: "+91 7894401737" },
+  { id: "o9", name: "Sneha Patra", role: "Participant Experience Lead", contact: "+91 7750858379" },
+  { id: "o10", name: "Jayshree Jena", role: "Communication Lead", contact: "+91 7978958908" },
 ];
 
-export const odishaSpots: OdishaSpot[] = [
+/** Faculty patrons of InnovateX 6.0. */
+export const patrons: Patron[] = [
+  { id: "p1", name: "Prof. Dr. Satya Prakash Panda", title: "Chairman" },
+  { id: "p2", name: "Prof. Snigdha Rani Panda", title: "Secretary" },
+  { id: "p3", name: "Prof. Dr. Jyoti Prakash Mishra", title: "Vice Chairman" },
+  { id: "p4", name: "Prof. Dr. Jibanananda Jena", title: "Principal" },
+  { id: "p5", name: "Prof. Dr. Bikash Chandra Pattanaik", title: "Dean Administration" },
+  { id: "p6", name: "Prof. Dr. Animesh Chhotray", title: "Dean Academics" },
+];
+
+/** The four stops of the homepage map grid. */
+export const destinations: Destination[] = [
   {
-    id: "jagannath",
-    name: "Jagannath Temple",
-    subtitle: "Puri",
-    description:
-      "One of India's most revered landmarks, the towering shikhara of Jagannath Temple defines the skyline of Puri and anchors the Rath Yatra tradition.",
-    image: "/images/odisha-jagannath.png",
-  },
-  {
-    id: "lingaraj",
-    name: "Lingaraj Temple",
-    subtitle: "Bhubaneswar",
-    description:
-      "A masterpiece of Kalinga architecture in the Old Town of Bhubaneswar — carved stone rising over a thousand years of living heritage.",
-    image: "/images/odisha-lingaraj.png",
-  },
-  {
-    id: "konark",
-    name: "Konark Sun Temple",
-    subtitle: "Konark",
-    description:
-      "The 13th-century Sun Temple shaped as a colossal stone chariot — a UNESCO World Heritage icon of Odisha's craft.",
-    image: "/images/odisha-konark.png",
-  },
-  {
-    id: "chilika",
-    name: "Chilika Lake",
-    subtitle: "Ganjam / Khordha / Puri",
-    description:
-      "Asia's largest brackish-water lagoon — dolphins, migratory birds and mirror-like sunsets along the Odisha coast.",
-    image: "/images/odisha-chilika.png",
-  },
-  {
-    id: "coast",
-    name: "Odisha Coastline",
-    subtitle: "Bay of Bengal",
-    description:
-      "Golden beaches and palm-lined coastal roads where the Bay of Bengal meets the land — the inspiration for our Coastal Highway.",
+    id: "puri",
+    name: "Puri Coastline",
+    line: "Sea breeze · Golden hour · Heritage",
     image: "/images/odisha-coast.png",
   },
   {
-    id: "textile",
-    name: "Sambalpuri Weaves",
-    subtitle: "Handloom Heritage",
-    description:
-      "World-famous ikat weaves in red, white and black — the same threads that inspire our protagonist's gamucha.",
+    id: "ekamra",
+    name: "Ekamra Heritage",
+    line: "Temple silhouettes · Old town",
+    image: "/images/odisha-lingaraj.png",
+  },
+  {
+    id: "culture",
+    name: "Odisha Culture",
+    line: "Craft · Food · Local stories",
     image: "/images/odisha-textile.png",
+  },
+  {
+    id: "giet",
+    name: "GIET Campus",
+    line: "The destination · InnovateX HQ",
+    image: "/images/region-campus.png",
+    tall: true,
   },
 ];
 
@@ -509,25 +430,23 @@ export const journeyRegions: JourneyRegion[] = [
   {
     id: "coast",
     chapter: "01",
-    name: "The Coastal Road",
+    name: "The Coastal Run",
     description:
-      "Palm-lined highway, the Bay of Bengal on your right and dusk settling over the water — where every journey begins.",
+      "Palm-lined highway, the Bay of Bengal on your right and golden hour over the water.",
     image: "/images/region-coast.png",
   },
   {
     id: "puri",
     chapter: "02",
     name: "The Sacred City",
-    description:
-      "Puri — ancient spires over golden sands, where a millennium of heritage watches over the modern world.",
+    description: "Puri — ancient spires over golden sands, a millennium of living heritage.",
     image: "/images/region-puri.png",
   },
   {
     id: "bhubaneswar",
     chapter: "03",
-    name: "The Temple Metropolis",
-    description:
-      "Bhubaneswar — the city of temples turned tech corridor, where Kalinga stone meets startup energy.",
+    name: "The Temple City",
+    description: "Bhubaneswar's old town at dusk — stone towers over city lights.",
     image: "/images/region-bhubaneswar.png",
   },
   {
@@ -535,65 +454,52 @@ export const journeyRegions: JourneyRegion[] = [
     chapter: "04",
     name: "The Innovation Campus",
     description:
-      "GIET, Baniatangi — the final destination. Where ideas meet mentors, stages and the judges' table.",
+      "GIET, Baniatangi — the final stop. Where ideas meet mentors, stages and the judges' table.",
     image: "/images/region-campus.png",
   },
 ];
 
-/** Spirit-of-the-event expectations shown as a compact strip on the homepage. */
-export const guidelines: Guideline[] = [
-  {
-    id: "g-team",
-    icon: "users",
-    title: "Form a team",
-    description: "Register as a team and build together — solo entries follow the same registration flow.",
-  },
-  {
-    id: "g-window",
-    icon: "clock",
-    title: "Build within the event window",
-    description: "All development happens inside the announced hackathon window.",
-  },
-  {
-    id: "g-original",
-    icon: "code",
-    title: "Original work only",
-    description: "Demo work your team actually built during the event — judges will check.",
-  },
-  {
-    id: "g-respect",
-    icon: "heart-pulse",
-    title: "Respect the campus",
-    description: "Look after the venue, the people and each other. It is a community event.",
-  },
+/** Zone chips pinned over each journey chapter, GTA map style. */
+export const zonePins: ZonePin[] = [
+  { chapter: "01", label: "PURI" },
+  { chapter: "02", label: "EKAMRA" },
+  { chapter: "03", label: "OLD TOWN" },
+  { chapter: "04", label: "GIET HQ" },
+];
+
+/** Headline numbers for the "Odisha is your world" panel. */
+export const worldStats = [
+  { id: "zones", value: "04", label: "Destination zones" },
+  { id: "ways", value: "02", label: "Ways to explore" },
+  { id: "mission", value: "01", label: "Shared mission" },
 ];
 
 /** Demo announcements — replaced by live data from the admin panel. */
 export const demoAnnouncements = [
   {
     id: "demo-1",
-    category: "REGISTRATION",
-    title: "Registrations are open",
+    category: "EVENT UPDATE",
+    title: "The next chapter of innovation begins here",
     description:
-      "Registration for INNOVATEX 6.0 is now open. Create your team, pick a track and secure your slot at GIET.",
+      "InnovateX 6.0 lands at GIET Baniatangi on 13–14 March 2026. Team registration is open — lock your slot early.",
     date: "Recently announced",
     priority: "HIGH" as const,
   },
   {
     id: "demo-2",
-    category: "EVENT",
-    title: "Explore the Open World",
+    category: "OPEN WORLD",
+    title: "Odisha is your playground",
     description:
-      "Take the Coastal GT for a spin — the interactive Odisha world is live in your browser. Discover Puri, Bhubaneswar and the GIET campus.",
+      "Travel from the coast to heritage streets and discover the InnovateX campus destination — the playable world is live in your browser.",
     date: "Recently announced",
     priority: "NORMAL" as const,
   },
   {
     id: "demo-3",
-    category: "SCHEDULE",
-    title: "Event schedule announcement soon",
+    category: "BUILD TOGETHER",
+    title: "Bring your boldest idea",
     description:
-      "Official dates and the full run-of-show will be published by the organizers shortly. Watch this space.",
+      "Gather your team, choose a track and get ready to turn a problem into a prototype. Challenge statements release at the opening ceremony.",
     date: "Recently announced",
     priority: "NORMAL" as const,
   },

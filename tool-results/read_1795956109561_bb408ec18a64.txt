@@ -1,0 +1,935 @@
+     1→/**
+     2→ * GameScene — the heart of the open world.
+     3→ * Contains environment + entities + the master useFrame loop implementing:
+     4→ *  - IntroController cinematic timeline (16s, skippable)
+     5→ *  - Character controller (walk/sprint, collisions)
+     6→ *  - Coastal GT arcade driving physics
+     7→ *  - Enter/exit vehicle sequences
+     8→ *  - Camera modes (intro / walk / drive / photo) with smooth transitions
+     9→ *  - Region detection + landmark discovery + interaction prompts
+    10→ */
+    11→import * as THREE from "three";
+    12→import { useEffect, useMemo, useRef } from "react";
+    13→import { useFrame, useThree } from "@react-three/fiber";
+    14→import { SkyAndLighting } from "./game/env/sky";
+    15→import { Ocean } from "./game/env/ocean";
+    16→import { Terrain } from "./game/env/terrain";
+    17→import { Palms, Trees } from "./game/env/vegetation";
+    18→import {
+    19→  BhubaneswarDistrict,
+    20→  CoastalLamps,
+    21→  CoastalShacks,
+    22→  GietCampus,
+    23→  KhordhaDistrict,
+    24→  PuriDistrict,
+    25→} from "./game/env/architecture";
+    26→import { Birds, Clouds, Fireflies } from "./game/env/life";
+    27→import { atmosphere } from "./game/env/atmosphere";
+    28→import { Protagonist, animateCharacter } from "./game/character/protagonist";
+    29→import type { CharacterRig } from "./game/character/protagonist";
+    30→import { CoastalGT, animateVehicle } from "./game/vehicle/coastal-gt";
+    31→import type { VehicleModel } from "./game/vehicle/coastal-gt";
+    32→import { IntroButterfly, animateButterflyWings, updateButterflyTrail } from "./game/butterfly";
+    33→import type { ButterflyRig } from "./game/butterfly";
+    34→import {
+    35→  colliders,
+    36→  districtAt,
+    37→  landmarks,
+    38→  playerSpawn,
+    39→  vehicleSpawn,
+    40→  introEndCamera,
+    41→  worldBounds,
+    42→  shorelineZ,
+    43→  oceanStartX,
+    44→} from "@/lib/game/world-config";
+    45→import { runtime, useGameStore, OBJECTIVES } from "@/lib/game/state";
+    46→import { input, consume, resetTransientInput } from "@/lib/game/input";
+    47→import { audio } from "@/lib/game/audio-engine";
+    48→import { navigate } from "@/lib/router";
+    49→
+    50→/* ------------------------------------------------------------------ */
+    51→/* helpers                                                             */
+    52→/* ------------------------------------------------------------------ */
+    53→
+    54→const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    55→const clamp = THREE.MathUtils.clamp;
+    56→const damp = THREE.MathUtils.damp;
+    57→
+    58→function lerpV3(out: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3, t: number) {
+    59→  out.lerpVectors(a, b, t);
+    60→  return out;
+    61→}
+    62→
+    63→/** circle vs AABB list resolution — pushes the circle out of colliders */
+    64→function resolveCircle(x: number, z: number, r: number): { x: number; z: number; hit: boolean } {
+    65→  let hit = false;
+    66→  for (const c of colliders) {
+    67→    const nx = clamp(x, c.minX, c.maxX);
+    68→    const nz = clamp(z, c.minZ, c.maxZ);
+    69→    const dx = x - nx;
+    70→    const dz = z - nz;
+    71→    const d2 = dx * dx + dz * dz;
+    72→    if (d2 < r * r) {
+    73→      const d = Math.sqrt(d2) || 0.0001;
+    74→      const push = r - d;
+    75→      x += (dx / d) * push;
+    76→      z += (dz / d) * push;
+    77→      hit = true;
+    78→    }
+    79→  }
+    80→  return { x, z, hit };
+    81→}
+    82→
+    83→/** keep camera out of buildings (sphere vs AABB, incl. height check) */
+    84→function resolveCamera(pos: THREE.Vector3): void {
+    85→  for (const c of colliders) {
+    86→    if (pos.y > 16) continue; // above most buildings
+    87→    const nx = clamp(pos.x, c.minX, c.maxX);
+    88→    const nz = clamp(pos.z, c.minZ, c.maxZ);
+    89→    const dx = pos.x - nx;
+    90→    const dz = pos.z - nz;
+    91→    const d2 = dx * dx + dz * dz;
+    92→    const r = 0.8;
+    93→    if (d2 < r * r) {
+    94→      const d = Math.sqrt(d2) || 0.0001;
+    95→      pos.x += (dx / d) * (r - d);
+    96→      pos.z += (dz / d) * (r - d);
+    97→    }
+    98→  }
+    99→}
+   100→
+   101→/* ------------------------------------------------------------------ */
+   102→/* scene                                                               */
+   103→/* ------------------------------------------------------------------ */
+   104→
+   105→export function GameScene() {
+   106→  const rigRef = useRef<CharacterRig | null>(null);
+   107→  const vehicleRef = useRef<VehicleModel | null>(null);
+   108→  const butterflyRef = useRef<ButterflyRig | null>(null);
+   109→
+   110→  return (
+   111→    <>
+   112→      <SkyAndLighting />
+   113→      <Clouds />
+   114→      <Birds />
+   115→      <Fireflies />
+   116→      <Ocean />
+   117→      <Terrain />
+   118→      <Palms />
+   119→      <Trees />
+   120→      <CoastalShacks />
+   121→      <CoastalLamps />
+   122→      <PuriDistrict />
+   123→      <BhubaneswarDistrict />
+   124→      <KhordhaDistrict />
+   125→      <GietCampus />
+   126→      <Protagonist rigRef={rigRef} />
+   127→      <CoastalGT modelRef={vehicleRef} />
+   128→      <IntroButterfly rigRef={butterflyRef} />
+   129→      <GameSystems rigRef={rigRef} vehicleRef={vehicleRef} butterflyRef={butterflyRef} />
+   130→    </>
+   131→  );
+   132→}
+   133→
+   134→/* ------------------------------------------------------------------ */
+   135→/* master systems loop                                                 */
+   136→/* ------------------------------------------------------------------ */
+   137→
+   138→function GameSystems({
+   139→  rigRef,
+   140→  vehicleRef,
+   141→  butterflyRef,
+   142→}: {
+   143→  rigRef: React.MutableRefObject<CharacterRig | null>;
+   144→  vehicleRef: React.MutableRefObject<VehicleModel | null>;
+   145→  butterflyRef: React.MutableRefObject<ButterflyRig | null>;
+   146→}) {
+   147→  const { camera, gl, scene } = useThree();
+   148→
+   149→  const phase = useGameStore((s) => s.phase);
+   150→  const phaseRef = useRef(phase);
+   151→  phaseRef.current = phase;
+   152→  const settings = useGameStore((s) => s.settings);
+   153→  const settingsRef = useRef(settings);
+   154→  settingsRef.current = settings;
+   155→
+   156→  const {
+   157→    setPhase,
+   158→    setRegion,
+   159→    setPrompt,
+   160→    setObjective,
+   161→    discover,
+   162→    setLandmarkName,
+   163→    setHudVisible,
+   164→  } = useGameStore.getState();
+   165→
+   166→  /* ---------------- per-system mutable state ---------------- */
+   167→  const mem = useRef({
+   168→    introStart: -1,
+   169→    playerPos: new THREE.Vector3(playerSpawn[0], playerSpawn[1], playerSpawn[2]),
+   170→    playerVel: new THREE.Vector3(),
+   171→    playerHeading: 0,
+   172→    playerSpeed: 0,
+   173→    camYaw: Math.PI,
+   174→    camPitch: 0.22,
+   175→    // vehicle
+   176→    vehPos: new THREE.Vector3(vehicleSpawn[0], vehicleSpawn[1], vehicleSpawn[2]),
+   177→    vehHeading: Math.PI * 0.5,
+   178→    vehSpeed: 0,
+   179→    vehVelDir: new THREE.Vector3(1, 0, 0),
+   180→    steerInput: 0,
+   181→    // transitions
+   182→    seqStart: -1,
+   183→    camMode: "intro" as "intro" | "walk" | "drive" | "photo",
+   184→    camTransition: 1, // 0..1 blend on mode change
+   185→    camPos: new THREE.Vector3(),
+   186→    camLook: new THREE.Vector3(),
+   187→    lastRegion: "",
+   188→    promptId: "",
+   189→    stepTimer: 0,
+   190→    landmarkTimer: 0,
+   191→    photoYaw: 0,
+   192→    photoPitch: 0.3,
+   193→    photoDist: 7,
+   194→    introLight: null as THREE.PointLight | null,
+   195→    initialized: false,
+   196→    time: 0,
+   197→  });
+   198→
+   199→  /* init entity transforms once */
+   200→  useEffect(() => {
+   201→    const m = mem.current;
+   202→    if (m.initialized) return;
+   203→    const rig = rigRef.current;
+   204→    const veh = vehicleRef.current;
+   205→    if (!rig || !veh) return;
+   206→    rig.root.position.copy(m.playerPos);
+   207→    rig.root.rotation.y = m.playerHeading;
+   208→    veh.root.position.copy(m.vehPos);
+   209→    veh.root.rotation.y = m.vehHeading;
+   210→    m.initialized = true;
+   211→  });
+   212→
+   213→  /* quality → shadows */
+   214→  useEffect(() => {
+   215→    scene.traverse((o) => {
+   216→      if (o instanceof THREE.DirectionalLight) {
+   217→        o.castShadow = settingsRef.current.quality !== "low";
+   218→        o.shadow.mapSize.width = settingsRef.current.quality === "high" ? 2048 : 1024;
+   219→        o.shadow.mapSize.height = settingsRef.current.quality === "high" ? 2048 : 1024;
+   220→        if (o.shadow.map) {
+   221→          o.shadow.map.dispose();
+   222→          o.shadow.map = null;
+   223→        }
+   224→      }
+   225→    });
+   226→  }, [settings.quality, scene]);
+   227→
+   228→  /* ---------------- fast-travel teleport ---------------- */
+   229→  useEffect(() => {
+   230→    const id = window.setInterval(() => {
+   231→      const t = runtime.pendingTeleport;
+   232→      if (t && mem.current.initialized) {
+   233→        const m = mem.current;
+   234→        if (phaseRef.current === "DRIVING") {
+   235→          // driving: bring the Coastal GT to the destination
+   236→          m.vehPos.set(t.x, 0, t.z);
+   237→          m.vehSpeed = 0;
+   238→          vehicleRef.current?.root.position.copy(m.vehPos);
+   239→          m.playerPos.set(t.x, 0, t.z);
+   240→        } else {
+   241→          // on foot: move the player and park the GT within interaction range
+   242→          m.playerPos.set(t.x, 0, t.z);
+   243→          m.playerVel.set(0, 0, 0);
+   244→          rigRef.current?.root.position.copy(m.playerPos);
+   245→          m.vehPos.set(t.x + 3, 0, t.z + 3);
+   246→          m.vehSpeed = 0;
+   247→          vehicleRef.current?.root.position.copy(m.vehPos);
+   248→        }
+   249→        runtime.pendingTeleport = null;
+   250→      }
+   251→    }, 100);
+   252→    return () => window.clearInterval(id);
+   253→  }, []);
+   254→
+   255→  /* ---------------- master frame loop ---------------- */
+   256→  useFrame((state, rawDt) => {
+   257→    const dt = Math.min(rawDt, 0.05);
+   258→    const m = mem.current;
+   259→    const rig = rigRef.current;
+   260→    const veh = vehicleRef.current;
+   261→    const fly = butterflyRef.current;
+   262→    if (!rig || !veh || !fly) return;
+   263→    const currentPhase = phaseRef.current;
+   264→    m.time += dt;
+   265→    runtime.time = m.time;
+   266→    const sens = settingsRef.current.sensitivity;
+   267→
+   268→    /* replay-intro request (from the pause menu) */
+   269→    if (runtime.requestReplayIntro) {
+   270→      runtime.requestReplayIntro = false;
+   271→      m.introStart = -1;
+   272→      m.camMode = "intro";
+   273→      m.playerPos.set(playerSpawn[0], playerSpawn[1], playerSpawn[2]);
+   274→      m.vehPos.set(vehicleSpawn[0], vehicleSpawn[1], vehicleSpawn[2]);
+   275→      m.vehSpeed = 0;
+   276→      m.playerVel.set(0, 0, 0);
+   277→      rig.root.position.copy(m.playerPos);
+   278→      veh.root.position.copy(m.vehPos);
+   279→      fly.group.visible = false;
+   280→      atmosphere.dusk = 0;
+   281→      atmosphere.fogDensity = 0;
+   282→      atmosphere.cloud = 0;
+   283→      useGameStore.getState().setHudVisible(false);
+   284→      useGameStore.getState().setPhase("INTRO");
+   285→      phaseRef.current = "INTRO";
+   286→      resetTransientInput();
+   287→      return;
+   288→    }
+   289→
+   290→    const paused = currentPhase === "PAUSED";
+   291→    const simActive = !paused && currentPhase !== "INTRO" && currentPhase !== "LOADING";
+   292→
+   293→    /* ==================================================
+   294→       INTRO CINEMATIC
+   295→       ================================================== */
+   296→    if (currentPhase === "INTRO") {
+   297→      // wall-clock timing so the 16s cinematic stays true 16s even at low fps
+   298→      if (m.introStart < 0) m.introStart = performance.now();
+   299→      const t = (performance.now() - m.introStart) / 1000;
+   300→      runtime.introProgress = Math.min(t / 16, 1);
+   301→
+   302→      const cam = camera as THREE.PerspectiveCamera;
+   303→
+   304→      // piecewise cinematic camera
+   305→      const pA = new THREE.Vector3(-660, 24, 500);
+   306→      const pB = new THREE.Vector3(-645, 18, 460);
+   307→      const butterflyCenter = new THREE.Vector3(-628, 16, 430);
+   308→
+   309→      if (t < 3) {
+   310→        // SCENE 01 — the signal: slow push over the dark coast
+   311→        const k = easeInOut(t / 3);
+   312→        lerpV3(m.camPos, pA, pB, k);
+   313→        m.camLook.set(-600, 6, 380);
+   314→        cam.position.copy(m.camPos);
+   315→        cam.lookAt(m.camLook);
+   316→        // butterfly waits off-screen
+   317→        fly.group.visible = false;
+   318→      } else if (t < 6) {
+   319→        // SCENE 02 — butterfly arrival
+   320→        fly.group.visible = true;
+   321→        const k = easeInOut((t - 3) / 3);
+   322→        const from = new THREE.Vector3(-760, 34, 560);
+   323→        const to = butterflyCenter.clone();
+   324→        fly.group.position.lerpVectors(from, to, k);
+   325→        fly.group.rotation.z = Math.sin(t * 4) * 0.12;
+   326→        fly.group.rotation.y = -0.6 + k * 0.6;
+   327→        animateButterflyWings(fly, t, 0.15, 14);
+   328→        updateButterflyTrail(fly, fly.group.position.x, fly.group.position.y, fly.group.position.z);
+   329→        // camera drifts to frame it
+   330→        lerpV3(m.camPos, pB, new THREE.Vector3(-640, 15, 448), k);
+   331→        cam.position.copy(m.camPos);
+   332→        m.camLook.lerp(butterflyCenter, 0.04);
+   333→        cam.lookAt(m.camLook);
+   334→      } else if (t < 9) {
+   335→        // SCENE 03 — wings open at centre
+   336→        const k = clamp((t - 6) / 3, 0, 1);
+   337→        fly.group.position.copy(butterflyCenter);
+   338→        fly.group.rotation.set(0, 0, Math.sin(t * 1.5) * 0.04);
+   339→        animateButterflyWings(fly, t, easeInOut(k), 4 - k * 3);
+   340→        // camera settles facing the butterfly
+   341→        lerpV3(m.camPos, new THREE.Vector3(-640, 15, 448), new THREE.Vector3(-636, 14, 424), k * 0.4);
+   342→        cam.position.copy(m.camPos);
+   343→        cam.lookAt(butterflyCenter);
+   344→        // butterfly becomes a light source
+   345→        if (!m.introLight) {
+   346→          const light = new THREE.PointLight("#c86bff", 0, 90);
+   347→          state.scene.add(light);
+   348→          m.introLight = light;
+   349→        }
+   350→        if (m.introLight) {
+   351→          m.introLight.position.copy(butterflyCenter);
+   352→          m.introLight.intensity = k * 60;
+   353→        }
+   354→      } else if (t < 11) {
+   355→        // SCENE 04 — brand reveal (DOM handles text; camera subtle push)
+   356→        animateButterflyWings(fly, t, 1, 1.4);
+   357→        const k = (t - 9) / 2;
+   358→        cam.position.lerpVectors(new THREE.Vector3(-636, 14, 424), new THREE.Vector3(-634, 13.5, 427), k * 0.5);
+   359→        cam.lookAt(butterflyCenter);
+   360→        if (m.introLight) m.introLight.intensity = 60 + Math.sin(t * 3) * 12;
+   361→      } else if (t < 14) {
+   362→        // SCENE 05 — cloud journey: fly through the butterfly into clouds
+   363→        const k = easeInOut((t - 11) / 3);
+   364→        atmosphere.fogDensity = k * 0.03;
+   365→        atmosphere.cloud = k;
+   366→        const start = new THREE.Vector3(-634, 13.5, 427);
+   367→        const mid = new THREE.Vector3(-628, 16, 430);
+   368→        const high = new THREE.Vector3(-610, 150, 320);
+   369→        if (k < 0.35) {
+   370→          cam.position.lerpVectors(start, mid, k / 0.35);
+   371→        } else {
+   372→          cam.position.lerpVectors(mid, high, (k - 0.35) / 0.65);
+   373→        }
+   374→        cam.lookAt(m.camLook.set(-600 + k * 40, 20 + k * 60, 380 - k * 60));
+   375→        if (m.introLight) m.introLight.intensity = (1 - k) * 80;
+   376→        // hide butterfly as we pass through it
+   377→        if (k > 0.3) fly.group.visible = false;
+   378→      } else {
+   379→        // SCENE 06 — world reveal: descend to behind the protagonist (t 14-16,
+   380→        // and the branch stays active past 16 so the phase flip can never stall)
+   381→        const k = easeInOut((t - 14) / 2);
+   382→        atmosphere.dusk = k;
+   383→        atmosphere.fogDensity = (1 - k) * 0.03;
+   384→        atmosphere.cloud = 1 - k;
+   385→        const high = new THREE.Vector3(-610, 150, 320);
+   386→        const end = new THREE.Vector3(introEndCamera.position[0], introEndCamera.position[1], introEndCamera.position[2]);
+   387→        cam.position.lerpVectors(high, end, k);
+   388→        const lookHigh = new THREE.Vector3(-560, 30, 380);
+   389→        const lookEnd = new THREE.Vector3(introEndCamera.lookAt[0], introEndCamera.lookAt[1], introEndCamera.lookAt[2]);
+   390→        cam.lookAt(lerpV3(m.camLook, lookHigh, lookEnd, k));
+   391→        // hud + controls unlock
+   392→        if (t > 15.2) {
+   393→          const st = useGameStore.getState();
+   394→          if (!st.hudVisible) st.setHudVisible(true);
+   395→        }
+   396→        if (t >= 15.98) finishIntro(m, setPhase);
+   397→      }
+   398→      // keep the character idling during the intro
+   399→      animateCharacter(rig, 0, m.time);
+   400→      // audio listener follows camera
+   401→      const fwd = new THREE.Vector3();
+   402→      cam.getWorldDirection(fwd);
+   403→      audio.updateListener(cam.position.x, cam.position.y, cam.position.z, fwd.x, fwd.y, fwd.z);
+   404→      return;
+   405→    }
+   406→
+   407→    /* ==================================================
+   408→       INTRO SKIP SNAP
+   409→       ================================================== */
+   410→    if (currentPhase === "ON_FOOT" && m.camMode === "intro") {
+   411→      finishIntro(m, setPhase, true);
+   412→    }
+   413→
+   414→    /* ==================================================
+   415→       PAUSED — freeze simulation, camera stays
+   416→       ================================================== */
+   417→    if (!simActive) {
+   418→      return;
+   419→    }
+   420→
+   421→    /* ==================================================
+   422→       ENTERING VEHICLE sequence
+   423→       ================================================== */
+   424→    if (currentPhase === "ENTERING_VEHICLE") {
+   425→      if (m.seqStart < 0) m.seqStart = m.time;
+   426→      const k = clamp((m.time - m.seqStart) / 1.6, 0, 1);
+   427→      // character walks to the driver door
+   428→      const doorPos = new THREE.Vector3(m.vehPos.x, 0, m.vehPos.z).add(
+   429→        new THREE.Vector3(Math.sin(m.vehHeading + Math.PI), 0, Math.cos(m.vehHeading + Math.PI)).multiplyScalar(1.6)
+   430→      );
+   431→      if (k < 0.45) {
+   432→        m.playerPos.lerp(doorPos, Math.min(dt * 4, 1));
+   433→        m.playerHeading = m.vehHeading + Math.PI / 2;
+   434→        animateCharacter(rig, 2.2, m.time);
+   435→        rig.root.visible = true;
+   436→      } else {
+   437→        rig.root.visible = false;
+   438→      }
+   439→      // door opens then closes
+   440→      if (veh.driverDoor) {
+   441→        veh.driverDoor.rotation.y = k < 0.75 ? easeInOut(k / 0.75) * 1.1 : (1 - (k - 0.75) / 0.25) * 1.1;
+   442→      }
+   443→      rig.root.position.copy(m.playerPos);
+   444→      rig.root.rotation.y = m.playerHeading;
+   445→      if (k >= 1) {
+   446→        m.seqStart = -1;
+   447→        m.camMode = "drive";
+   448→        m.camTransition = 0;
+   449→        setPhase("DRIVING");
+   450→        audio.startEngine();
+   451→      }
+   452→      updateCamera(m, camera, dt, rig, veh, currentPhase);
+   453→      return;
+   454→    }
+   455→
+   456→    /* ==================================================
+   457→       EXITING VEHICLE sequence
+   458→       ================================================== */
+   459→    if (currentPhase === "EXITING_VEHICLE") {
+   460→      if (m.seqStart < 0) m.seqStart = m.time;
+   461→      const k = clamp((m.time - m.seqStart) / 1.4, 0, 1);
+   462→      if (veh.driverDoor) {
+   463→        veh.driverDoor.rotation.y = k < 0.5 ? easeInOut(k / 0.5) * 1.1 : (1 - (k - 0.5) / 0.5) * 1.1;
+   464→      }
+   465→      if (k > 0.35) {
+   466→        rig.root.visible = true;
+   467→        const exitPos = new THREE.Vector3(m.vehPos.x, 0, m.vehPos.z).add(
+   468→          new THREE.Vector3(Math.sin(m.vehHeading + Math.PI), 0, Math.cos(m.vehHeading + Math.PI)).multiplyScalar(2.2)
+   469→        );
+   470→        m.playerPos.lerp(exitPos, Math.min(dt * 5, 1));
+   471→        m.playerHeading = m.vehHeading + Math.PI / 2;
+   472→        animateCharacter(rig, 1.4, m.time);
+   473→        rig.root.position.copy(m.playerPos);
+   474→        rig.root.rotation.y = m.playerHeading;
+   475→      }
+   476→      if (k >= 1) {
+   477→        m.seqStart = -1;
+   478→        m.camMode = "walk";
+   479→        m.camTransition = 0;
+   480→        audio.stopEngine();
+   481→        resetTransientInput();
+   482→        setPhase("ON_FOOT");
+   483→      }
+   484→      updateCamera(m, camera, dt, rig, veh, currentPhase);
+   485→      return;
+   486→    }
+   487→
+   488→    /* ==================================================
+   489→       PHOTO MODE — orbit around current entity
+   490→       ================================================== */
+   491→    if (currentPhase === "PHOTO") {
+   492→      m.photoYaw -= input.mouseDX * 0.004;
+   493→      m.photoPitch = clamp(m.photoPitch - input.mouseDY * 0.003, -0.2, 1.2);
+   494→      input.mouseDX = 0;
+   495→      input.mouseDY = 0;
+   496→      const target = m.camMode === "drive" ? m.vehPos.clone().setY(1.2) : m.playerPos.clone().setY(1.4);
+   497→      const dist = m.photoDist;
+   498→      const cx = target.x + Math.sin(m.photoYaw) * Math.cos(m.photoPitch) * dist;
+   499→      const cz = target.z + Math.cos(m.photoYaw) * Math.cos(m.photoPitch) * dist;
+   500→      const cy = target.y + Math.sin(m.photoPitch) * dist;
+   501→      camera.position.set(cx, Math.max(cy, 0.6), cz);
+   502→      camera.lookAt(target);
+   503→      runtime.photoYaw = m.photoYaw;
+   504→      runtime.photoPitch = m.photoPitch;
+   505→      runtime.photoDist = m.photoDist;
+   506→      if (m.camMode !== "drive") animateCharacter(rig, 0, m.time);
+   507→      return;
+   508→    }
+   509→
+   510→    /* ==================================================
+   511→       ON_FOOT — character controller
+   512→       ================================================== */
+   513→    if (currentPhase === "ON_FOOT") {
+   514→      // camera look from mouse
+   515→      if (input.pointerLocked) {
+   516→        m.camYaw -= input.mouseDX * 0.0022 * sens;
+   517→        m.camPitch = clamp(m.camPitch + input.mouseDY * 0.0016 * sens, -0.2, 1.05);
+   518→      }
+   519→      // touch camera
+   520→      if (input.touchCameraDX !== 0 || input.touchCameraDY !== 0) {
+   521→        m.camYaw -= input.touchCameraDX * 0.006;
+   522→        m.camPitch = clamp(m.camPitch + input.touchCameraDY * 0.004, -0.2, 1.05);
+   523→        input.touchCameraDX = 0;
+   524→        input.touchCameraDY = 0;
+   525→      }
+   526→      input.mouseDX = 0;
+   527→      input.mouseDY = 0;
+   528→
+   529→      // movement input (camera-relative)
+   530→      let ix = 0;
+   531→      let iz = 0;
+   532→      if (input.forward) iz -= 1;
+   533→      if (input.backward) iz += 1;
+   534→      if (input.left) ix -= 1;
+   535→      if (input.right) ix += 1;
+   536→      ix += input.joyX;
+   537→      iz += input.joyY;
+   538→      const inputLen = Math.hypot(ix, iz);
+   539→      if (inputLen > 1) {
+   540→        ix /= inputLen;
+   541→        iz /= inputLen;
+   542→      }
+   543→      const sprint = input.sprint || input.touchSprint;
+   544→      const maxSpeed = sprint ? 6.6 : 3.4;
+   545→
+   546→      const sinY = Math.sin(m.camYaw);
+   547→      const cosY = Math.cos(m.camYaw);
+   548→      const moveX = ix * cosY - iz * sinY;
+   549→      const moveZ = ix * -sinY - iz * cosY;
+   550→
+   551→      const accel = 14;
+   552→      m.playerVel.x += moveX * accel * dt;
+   553→      m.playerVel.z += moveZ * accel * dt;
+   554→      // damping
+   555→      const dampF = Math.pow(0.0008, dt);
+   556→      m.playerVel.x *= dampF;
+   557→      m.playerVel.z *= dampF;
+   558→      // clamp speed
+   559→      const sp = Math.hypot(m.playerVel.x, m.playerVel.z);
+   560→      if (sp > maxSpeed) {
+   561→        m.playerVel.x *= maxSpeed / sp;
+   562→        m.playerVel.z *= maxSpeed / sp;
+   563→      }
+   564→
+   565→      m.playerPos.x += m.playerVel.x * dt;
+   566→      m.playerPos.z += m.playerVel.z * dt;
+   567→
+   568→      // world bounds
+   569→      m.playerPos.x = clamp(m.playerPos.x, worldBounds.minX, worldBounds.maxX);
+   570→      m.playerPos.z = clamp(m.playerPos.z, worldBounds.minZ, worldBounds.maxZ);
+   571→      // shoreline: cannot walk into the ocean
+   572→      if (m.playerPos.x < oceanStartX && m.playerPos.z > shorelineZ + 2) {
+   573→        m.playerPos.z = shorelineZ + 2;
+   574→      }
+   575→      // collisions
+   576→      const resolved = resolveCircle(m.playerPos.x, m.playerPos.z, 0.45);
+   577→      m.playerPos.x = resolved.x;
+   578→      m.playerPos.z = resolved.z;
+   579→
+   580→      // vehicle as obstacle when on foot
+   581→      const vdx = m.playerPos.x - m.vehPos.x;
+   582→      const vdz = m.playerPos.z - m.vehPos.z;
+   583→      const vd = Math.hypot(vdx, vdz);
+   584→      if (vd < 2.6 && vd > 0.001) {
+   585→        const push = 2.6 - vd;
+   586→        m.playerPos.x += (vdx / vd) * push;
+   587→        m.playerPos.z += (vdz / vd) * push;
+   588→      }
+   589→
+   590→      // heading
+   591→      const speed = Math.hypot(m.playerVel.x, m.playerVel.z);
+   592→      m.playerSpeed = speed;
+   593→      if (speed > 0.4) {
+   594→        const targetHeading = Math.atan2(m.playerVel.x, m.playerVel.z);
+   595→        let dh = targetHeading - m.playerHeading;
+   596→        while (dh > Math.PI) dh -= Math.PI * 2;
+   597→        while (dh < -Math.PI) dh += Math.PI * 2;
+   598→        m.playerHeading += dh * Math.min(dt * 10, 1);
+   599→      }
+   600→
+   601→      // footsteps
+   602→      if (speed > 0.8) {
+   603→        m.stepTimer -= dt * (sprint ? 1.7 : 1);
+   604→        if (m.stepTimer <= 0) {
+   605→          m.stepTimer = 0.42;
+   606→          audio.footstep();
+   607→        }
+   608→      }
+   609→
+   610→      rig.root.position.copy(m.playerPos);
+   611→      rig.root.rotation.y = m.playerHeading;
+   612→      animateCharacter(rig, speed, m.time);
+   613→
+   614→      runtime.player.x = m.playerPos.x;
+   615→      runtime.player.y = m.playerPos.y;
+   616→      runtime.player.z = m.playerPos.z;
+   617→      runtime.player.heading = m.playerHeading;
+   618→      runtime.camYaw = m.camYaw;
+   619→
+   620→      // interactions: vehicle / portal
+   621→      const distToVeh = Math.hypot(m.playerPos.x - m.vehPos.x, m.playerPos.z - m.vehPos.z);
+   622→      let prompt: string | null = null;
+   623→      let promptId = "";
+   624→      if (distToVeh < 4.5) {
+   625→        prompt = "E — ENTER VEHICLE";
+   626→        promptId = "vehicle";
+   627→      }
+   628→      // registration HQ portal
+   629→      const hq = landmarks.find((l) => l.id === "registration-hq");
+   630→      if (hq) {
+   631→        const dhq = Math.hypot(m.playerPos.x - hq.position[0], m.playerPos.z - hq.position[2]);
+   632→        if (dhq < hq.radius) {
+   633→          prompt = "E — ENTER REGISTRATION HQ";
+   634→          promptId = "hq";
+   635→        }
+   636→      }
+   637→      if (promptId !== m.promptId) {
+   638→        m.promptId = promptId;
+   639→        setPrompt(prompt);
+   640→      } else if (prompt !== null && useGameStore.getState().prompt !== prompt) {
+   641→        setPrompt(prompt);
+   642→      }
+   643→
+   644→      if (consume("interactPressed")) {
+   645→        if (promptId === "vehicle") {
+   646→          setPrompt(null);
+   647→          m.promptId = "";
+   648→          resetTransientInput();
+   649→          audio.thud(300, 0.2, 0.2);
+   650→          setPhase("ENTERING_VEHICLE");
+   651→          m.seqStart = -1;
+   652→        } else if (promptId === "hq") {
+   653→          setPrompt(null);
+   654→          m.promptId = "";
+   655→          setPhase("INTERACTING");
+   656→          audio.blip(520, 0.2, "triangle", 0.15);
+   657→          setTimeout(() => navigate("register"), 750);
+   658→        }
+   659→      }
+   660→
+   661→      // landmark discovery
+   662→      checkLandmarks(m, setLandmarkName, discover, "player");
+   663→      checkRegion(m, setRegion, setObjective, "player");
+   664→    }
+   665→
+   666→    /* ==================================================
+   667→       DRIVING — arcade physics
+   668→       ================================================== */
+   669→    if (currentPhase === "DRIVING") {
+   670→      if (input.pointerLocked || useGameStore.getState().isTouch) {
+   671→        // mouse slightly rotates the chase camera yaw offset (look-around)
+   672→        m.camYaw -= input.mouseDX * 0.0009 * sens;
+   673→      }
+   674→      input.mouseDX = 0;
+   675→      input.mouseDY = 0;
+   676→
+   677→      let throttle = 0;
+   678→      if (input.forward || input.joyY < -0.3) throttle = 1;
+   679→      if (input.backward || input.joyY > 0.3) throttle = -1;
+   680→      let steer = 0;
+   681→      if (input.left) steer += 1;
+   682→      if (input.right) steer -= 1;
+   683→      steer += -input.joyX;
+   684→
+   685→      const isBraking = throttle < 0 && m.vehSpeed > 0.5;
+   686→      const handbrake = input.handbrake;
+   687→
+   688→      // longitudinal
+   689→      if (throttle > 0) {
+   690→        m.vehSpeed += 13 * dt * (1 - Math.min(Math.abs(m.vehSpeed) / 38, 0.85));
+   691→      } else if (throttle < 0) {
+   692→        if (m.vehSpeed > 0.5) m.vehSpeed -= 26 * dt; // brake
+   693→        else m.vehSpeed -= 8 * dt; // reverse
+   694→      } else {
+   695→        m.vehSpeed -= m.vehSpeed * 0.5 * dt; // engine drag
+   696→      }
+   697→      if (handbrake) m.vehSpeed -= m.vehSpeed * 2.4 * dt;
+   698→      m.vehSpeed = clamp(m.vehSpeed, -11, 38);
+   699→      if (Math.abs(m.vehSpeed) < 0.05 && throttle === 0) m.vehSpeed = 0;
+   700→
+   701→      // steering — speed dependent
+   702→      m.steerInput = damp(m.steerInput, clamp(steer, -1, 1), 6, dt);
+   703→      const speedFactor = clamp(Math.abs(m.vehSpeed) / 12, 0, 1);
+   704→      const steerRate = 1.9 * (1 - speedFactor * 0.55) * (handbrake ? 1.6 : 1);
+   705→      if (Math.abs(m.vehSpeed) > 0.4) {
+   706→        m.vehHeading -= m.steerInput * steerRate * dt * Math.sign(m.vehSpeed);
+   707→      }
+   708→
+   709→      // velocity direction with grip (arcade drift)
+   710→      const fwdX = Math.sin(m.vehHeading);
+   711→      const fwdZ = Math.cos(m.vehHeading);
+   712→      const grip = handbrake ? 0.9 : 0.995 - speedFactor * 0.01;
+   713→      m.vehVelDir.x = m.vehVelDir.x * grip + fwdX * (1 - grip);
+   714→      m.vehVelDir.z = m.vehVelDir.z * grip + fwdZ * (1 - grip);
+   715→      const vlen = Math.hypot(m.vehVelDir.x, m.vehVelDir.z) || 1;
+   716→      m.vehVelDir.x /= vlen;
+   717→      m.vehVelDir.z /= vlen;
+   718→
+   719→      m.vehPos.x += m.vehVelDir.x * m.vehSpeed * dt;
+   720→      m.vehPos.z += m.vehVelDir.z * m.vehSpeed * dt;
+   721→
+   722→      // bounds + shoreline
+   723→      m.vehPos.x = clamp(m.vehPos.x, worldBounds.minX, worldBounds.maxX);
+   724→      m.vehPos.z = clamp(m.vehPos.z, worldBounds.minZ, worldBounds.maxZ);
+   725→      if (m.vehPos.x < oceanStartX && m.vehPos.z > shorelineZ - 2) {
+   726→        m.vehPos.z = shorelineZ - 2;
+   727→        if (Math.abs(m.vehSpeed) > 4) audio.thud(160, 0.3, 0.25);
+   728→        m.vehSpeed *= -0.2;
+   729→      }
+   730→
+   731→      // collisions
+   732→      const vres = resolveCircle(m.vehPos.x, m.vehPos.z, 1.6);
+   733→      if (vres.hit) {
+   734→        m.vehPos.x = vres.x;
+   735→        m.vehPos.z = vres.z;
+   736→        if (Math.abs(m.vehSpeed) > 4) {
+   737→          audio.thud(140, 0.35, 0.3);
+   738→        }
+   739→        m.vehSpeed *= -0.25;
+   740→      }
+   741→
+   742→      veh.root.position.copy(m.vehPos);
+   743→      veh.root.rotation.y = m.vehHeading;
+   744→      animateVehicle(veh, m.vehSpeed, m.steerInput, throttle, dt, isBraking || handbrake);
+   745→      audio.updateEngine(m.vehSpeed, throttle > 0, m.vehPos.x, 1, m.vehPos.z);
+   746→
+   747→      runtime.vehicle.x = m.vehPos.x;
+   748→      runtime.vehicle.y = m.vehPos.y;
+   749→      runtime.vehicle.z = m.vehPos.z;
+   750→      runtime.vehicle.heading = m.vehHeading;
+   751→      runtime.vehicle.speed = Math.abs(m.vehSpeed) * 3.6; // km/h for HUD
+   752→      runtime.vehicle.gear = m.vehSpeed < -0.5 ? "R" : m.vehSpeed < 0.5 ? "N" : "D";
+   753→
+   754→      // exit interaction
+   755→      const canExit = Math.abs(m.vehSpeed) < 2;
+   756→      const exitPrompt = canExit ? "E — EXIT VEHICLE" : null;
+   757→      if (m.promptId !== "exit") {
+   758→        m.promptId = "exit";
+   759→        setPrompt(exitPrompt);
+   760→      } else if (exitPrompt !== useGameStore.getState().prompt) {
+   761→        setPrompt(exitPrompt);
+   762→      }
+   763→      if (consume("interactPressed")) {
+   764→        if (canExit) {
+   765→          setPrompt(null);
+   766→          m.promptId = "";
+   767→          resetTransientInput();
+   768→          setPhase("EXITING_VEHICLE");
+   769→          m.seqStart = -1;
+   770→        } else {
+   771→          audio.blip(240, 0.1, "square", 0.08);
+   772→        }
+   773→      }
+   774→
+   775→      checkLandmarks(m, setLandmarkName, discover, "vehicle");
+   776→      checkRegion(m, setRegion, setObjective, "vehicle");
+   777→    }
+   778→
+   779→    /* ==================================================
+   780→       CAMERA (walk/drive with transition blending)
+   781→       ================================================== */
+   782→    updateCamera(m, camera, dt, rig, veh, currentPhase);
+   783→
+   784→    // audio listener
+   785→    const fwd = new THREE.Vector3();
+   786→    camera.getWorldDirection(fwd);
+   787→    audio.updateListener(camera.position.x, camera.position.y, camera.position.z, fwd.x, fwd.y, fwd.z);
+   788→  });
+   789→
+   790→  return null;
+   791→}
+   792→
+   793→/* ------------------------------------------------------------------ */
+   794→/* camera modes                                                        */
+   795→/* ------------------------------------------------------------------ */
+   796→
+   797→function updateCamera(
+   798→  m: React.MutableRefObject<{
+   799→    camYaw: number;
+   800→    camPitch: number;
+   801→    camMode: "intro" | "walk" | "drive" | "photo";
+   802→    camTransition: number;
+   803→    camPos: THREE.Vector3;
+   804→    camLook: THREE.Vector3;
+   805→    playerPos: THREE.Vector3;
+   806→    vehPos: THREE.Vector3;
+   807→    vehHeading: number;
+   808→    vehSpeed: number;
+   809→    photoYaw: number;
+   810→    photoPitch: number;
+   811→    photoDist: number;
+   812→  }>["current"],
+   813→  camera: THREE.Camera,
+   814→  dt: number,
+   815→  rig: CharacterRig,
+   816→  veh: VehicleModel,
+   817→  phase: string
+   818→) {
+   819→  const target = new THREE.Vector3();
+   820→  let desired = new THREE.Vector3();
+   821→
+   822→  if (m.camMode === "drive") {
+   823→    // rear chase with look-ahead
+   824→    const back = 8.6 + Math.min(Math.abs(m.vehSpeed) / 38, 1) * 2.2;
+   825→    const height = 3.4 + Math.min(Math.abs(m.vehSpeed) / 38, 1) * 0.8;
+   826→    const fwd = new THREE.Vector3(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
+   827→    const yawOff = m.camYaw * 0.12;
+   828→    const rotated = new THREE.Vector3(
+   829→      fwd.x * Math.cos(yawOff) - fwd.z * Math.sin(yawOff),
+   830→      0,
+   831→      fwd.x * Math.sin(yawOff) + fwd.z * Math.cos(yawOff)
+   832→    );
+   833→    desired.copy(m.vehPos).addScaledVector(rotated, -back).setY(height);
+   834→    target.copy(m.vehPos).addScaledVector(rotated, 6).setY(1.6);
+   835→  } else {
+   836→    // third-person walk
+   837→    const dist = 4.8;
+   838→    const cp = Math.cos(m.camPitch);
+   839→    desired.set(
+   840→      m.playerPos.x + Math.sin(m.camYaw) * cp * dist,
+   841→      m.playerPos.y + 1.55 + Math.sin(m.camPitch) * dist,
+   842→      m.playerPos.z + Math.cos(m.camYaw) * cp * dist
+   843→    );
+   844→    target.set(m.playerPos.x, m.playerPos.y + 1.55, m.playerPos.z);
+   845→  }
+   846→
+   847→  resolveCamera(desired);
+   848→
+   849→  // smooth follow
+   850→  const posK = 1 - Math.pow(0.0001, dt);
+   851→  m.camPos.lerp(desired, Math.min(posK, 1));
+   852→  camera.position.copy(m.camPos);
+   853→
+   854→  const lookK = 1 - Math.pow(0.000001, dt);
+   855→  m.camLook.lerp(target, Math.min(lookK, 1));
+   856→  camera.lookAt(m.camLook);
+   857→}
+   858→
+   859→/* ------------------------------------------------------------------ */
+   860→/* landmarks + regions                                                 */
+   861→/* ------------------------------------------------------------------ */
+   862→
+   863→function checkLandmarks(
+   864→  m: { playerPos: THREE.Vector3; vehPos: THREE.Vector3; landmarkTimer: number },
+   865→  setLandmarkName: (n: string | null) => void,
+   866→  discover: (id: string) => void,
+   867→  mode: "player" | "vehicle"
+   868→) {
+   869→  const pos = mode === "player" ? m.playerPos : m.vehPos;
+   870→  for (const lm of landmarks) {
+   871→    const d = Math.hypot(pos.x - lm.position[0], pos.z - lm.position[2]);
+   872→    if (d < lm.radius) {
+   873→      const st = useGameStore.getState();
+   874→      if (!st.discovered.includes(lm.id)) {
+   875→        discover(lm.id);
+   876→        setLandmarkName(`${lm.title}|${lm.location}|${lm.description}`);
+   877→        audio.blip(880, 0.14, "triangle", 0.1);
+   878→      }
+   879→      return;
+   880→    }
+   881→  }
+   882→}
+   883→
+   884→function checkRegion(
+   885→  m: { playerPos: THREE.Vector3; vehPos: THREE.Vector3; lastRegion: string },
+   886→  setRegion: (id: "coastal-highway" | "coastal-connector" | "puri" | "bhubaneswar" | "khordha" | "giet", name: string) => void,
+   887→  setObjective: (o: string) => void,
+   888→  mode: "player" | "vehicle"
+   889→) {
+   890→  const pos = mode === "player" ? m.playerPos : m.vehPos;
+   891→  const d = districtAt(pos.x, pos.z);
+   892→  if (d.id !== m.lastRegion) {
+   893→    m.lastRegion = d.id;
+   894→    setRegion(d.id, d.name);
+   895→    setObjective(OBJECTIVES[d.id] ?? "EXPLORE");
+   896→  }
+   897→}
+   898→
+   899→/* ------------------------------------------------------------------ */
+   900→/* intro finish                                                        */
+   901→/* ------------------------------------------------------------------ */
+   902→
+   903→function finishIntro(
+   904→  m: {
+   905→    camMode: "intro" | "walk" | "drive" | "photo";
+   906→    camPos: THREE.Vector3;
+   907→    camLook: THREE.Vector3;
+   908→    camYaw: number;
+   909→    camPitch: number;
+   910→    playerPos: THREE.Vector3;
+   911→    introLight: THREE.PointLight | null;
+   912→    time: number;
+   913→  },
+   914→  setPhase: (p: "ON_FOOT") => void,
+   915→  skip = false
+   916→) {
+   917→  atmosphere.dusk = 1;
+   918→  atmosphere.fogDensity = 0;
+   919→  atmosphere.cloud = 0;
+   920→  if (m.introLight) m.introLight.intensity = 0;
+   921→  m.camMode = "walk";
+   922→  m.camYaw = Math.PI * 0.85;
+   923→  m.camPitch = 0.22;
+   924→  // snap the camera to the authored gameplay framing so the follow camera
+   925→  // never has to lerp across from a stale cinematic position
+   926→  m.camPos.set(introEndCamera.position[0], introEndCamera.position[1], introEndCamera.position[2]);
+   927→  m.camLook.set(introEndCamera.lookAt[0], introEndCamera.lookAt[1], introEndCamera.lookAt[2]);
+   928→  m.playerPos.set(playerSpawn[0], playerSpawn[1], playerSpawn[2]);
+   929→  const st = useGameStore.getState();
+   930→  st.setHudVisible(true);
+   931→  resetTransientInput();
+   932→  setPhase("ON_FOOT");
+   933→  if (skip) audio.impact();
+   934→}
+   935→

@@ -218,6 +218,10 @@ export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<Vehic
       </group>
 
       {/* ============ WHEELS ============ */}
+      {/* Physics forward is root-local +z; the model is authored facing -z,
+          so the whole assembly is flipped 180° to make the nose match
+          the motion vector (headlights/bonnet lead the direction of travel). */}
+      <group rotation={[0, Math.PI, 0]}>
       {/* front-left with steering pivot */}
       <group name="steerFL" position={[0.86, 0.36, -1.45]}>
         <group name="wheelFL">
@@ -264,6 +268,7 @@ export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<Vehic
           <primitive object={mats.chrome} attach="material" />
         </mesh>
       </group>
+      </group>
     </group>
   );
 }
@@ -278,15 +283,17 @@ export function animateVehicle(
   braking: boolean
 ) {
   const spin = (speed / 0.36) * dt;
-  for (const w of model.wheels) w.rotation.x -= spin;
+  for (const w of model.wheels) w.rotation.x += spin; // flipped frame: +x spin rolls forward
+  const steerLerp = 1 - Math.exp(-8 * dt);
   for (const s of model.frontSteer) {
-    s.rotation.y += (steerInput * 0.42 - s.rotation.y) * Math.min(dt * 8, 1);
+    s.rotation.y += (-steerInput * 0.42 - s.rotation.y) * steerLerp;
   }
-  // body pitch under accel/braking and roll in corners
-  const targetPitch = THREE.MathUtils.clamp(-accel * 0.02, -0.06, 0.08);
+  // body pitch under accel/braking and roll in corners (flipped frame signs)
+  const targetPitch = THREE.MathUtils.clamp(accel * 0.02, -0.06, 0.08);
   const targetRoll = THREE.MathUtils.clamp(steerInput * Math.min(Math.abs(speed) / 30, 1) * 0.09, -0.09, 0.09);
-  model.body.rotation.x += (targetPitch - model.body.rotation.x) * Math.min(dt * 5, 1);
-  model.body.rotation.z += (targetRoll - model.body.rotation.z) * Math.min(dt * 5, 1);
+  const attitudeLerp = 1 - Math.exp(-5 * dt);
+  model.body.rotation.x += (targetPitch - model.body.rotation.x) * attitudeLerp;
+  model.body.rotation.z += (targetRoll - model.body.rotation.z) * attitudeLerp;
   // brake light intensity
   model.brakeMat.emissiveIntensity = braking ? 2.6 : 1.2;
 }

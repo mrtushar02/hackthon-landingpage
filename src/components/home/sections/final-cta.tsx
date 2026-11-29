@@ -2,13 +2,12 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Gamepad2 } from "lucide-react";
 import { navigate } from "@/lib/router";
-import { Reveal } from "../shared";
+import { PillGlass, PillPrimary, Reveal } from "../shared";
 
 /**
- * FINAL CTA — full-width cinematic panel over the GIET campus artwork
- * with scroll parallax, closing the page before the footer.
+ * FINAL CTA — full-width cinematic panel over the Puri artwork with
+ * scroll parallax, closing the page before the footer.
  */
 export function FinalCta() {
   const ref = useRef<HTMLElement>(null);
@@ -23,12 +22,12 @@ export function FinalCta() {
     <section
       ref={ref}
       aria-labelledby="final-cta-title"
-      className="relative overflow-hidden px-6 py-28 sm:py-36"
+      className="relative overflow-hidden"
     >
       {/* Parallax backdrop */}
       <motion.div aria-hidden className="absolute inset-[-12%]" style={{ y: bgY }}>
         <img
-          src="/images/region-campus.png"
+          src="/images/region-puri.png"
           alt=""
           className="h-full w-full scale-[1.12] object-cover"
           draggable={false}
@@ -36,39 +35,27 @@ export function FinalCta() {
       </motion.div>
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/55 to-midnight"
+        className="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/60 to-midnight"
       />
 
-      <Reveal className="relative z-10 mx-auto max-w-2xl">
-        <div className="glass glass-sheen rounded-[2rem] p-8 text-center sm:p-12">
-          <span className="section-pill">Final Stop</span>
-          <h2
-            id="final-cta-title"
-            className="hero-title-shadow mt-6 font-display text-3xl font-black leading-[1.05] tracking-tight text-ivory sm:text-5xl"
-          >
-            Your journey ends at the{" "}
-            <span className="text-gradient-pink-blue">GIET Innovation Campus</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ivory/70">
-            Register your team, pick a track and be there when the frontier opens.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => navigate("register")}
-              className="rounded-full bg-ivory px-7 py-3.5 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
-            >
-              Register now
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("world")}
-              className="glass-chip inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-ivory transition hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50"
-            >
-              <Gamepad2 className="size-4" aria-hidden />
-              Enter the open world
-            </button>
-          </div>
+      <Reveal className="relative z-10 mx-auto max-w-3xl px-6 py-28 text-center sm:py-36">
+        <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.42em] text-ivory/55">
+          YOUR STORY STARTS HERE
+        </p>
+        <h2
+          id="final-cta-title"
+          className="mt-6 font-display text-5xl font-black leading-[1.02] tracking-tight text-ivory sm:text-7xl"
+        >
+          READY TO
+          <br />
+          <span className="text-gradient-pink-blue">MAKE HISTORY?</span>
+        </h2>
+        <p className="mt-6 text-base text-ivory/65">
+          Step into the world of InnovateX 6.0.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
+          <PillPrimary onClick={() => navigate("register")}>Register now</PillPrimary>
+          <PillGlass onClick={() => navigate("world")}>Explore first</PillGlass>
         </div>
       </Reveal>
     </section>

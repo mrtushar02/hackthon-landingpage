@@ -1,53 +1,77 @@
 "use client";
 
-import { teamRoles } from "@/lib/content/event-data";
-import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import { Reveal, Section, SectionContainer, SectionHeader } from "../shared";
+import { organizers, patrons } from "@/lib/content/event-data";
+import { Eyebrow, Reveal, Section, SectionContainer } from "../shared";
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((word) => word.charAt(0))
+    .slice(0, 2)
+    .join("");
+}
 
 /**
- * TEAM — the organizing committee as role cards. Names are announced
- * by the organizers; every seat shows "To be announced" until then.
+ * THE CREW — organizer monogram cards with tap-to-call contacts,
+ * plus a patrons strip at the bottom.
  */
 export function Team() {
   return (
     <Section id="team" labelledBy="team-title">
-      <div
-        aria-hidden
-        className="ambient-orb right-[4%] bottom-[8%] h-[340px] w-[340px] bg-electric-purple/30"
-      />
-
       <SectionContainer>
-        <SectionHeader
-          id="team-title"
-          pill="The Crew"
-          title={
-            <>
-              The people behind <span className="text-gradient-brand">it all</span>
-            </>
-          }
-          description="The organizing committee of INNOVATEX 6.0 — names are announced shortly."
-        />
+        <Reveal>
+          <Eyebrow index="09" label="The Crew" />
+          <h2
+            id="team-title"
+            className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"
+          >
+            MEET THE
+            <br />
+            <span className="text-gradient-pink-blue">ORGANIZERS.</span>
+          </h2>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/65">
+            The student committee running InnovateX 6.0 — reach out anytime.
+          </p>
+        </Reveal>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {teamRoles.map((member, i) => (
-            <Reveal key={member.id} delay={i * 0.07} className="h-full">
-              <article className="glass h-full rounded-3xl p-6 text-center">
-                <span className="glass-chip mx-auto flex size-16 items-center justify-center rounded-full ring-1 ring-ivory/10">
-                  <ButterflyMark size={30} />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {organizers.map((person, i) => (
+            <Reveal key={person.id} delay={i * 0.05} className="h-full">
+              <div className="glass flex h-full flex-col rounded-2xl p-5">
+                <span className="glass-chip flex size-11 items-center justify-center rounded-full font-display text-sm font-black text-ivory/85">
+                  {initials(person.name)}
                 </span>
-                <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-ivory">
-                  {member.role}
+                <h3 className="mt-3.5 font-display text-[15px] font-bold leading-snug tracking-tight text-ivory">
+                  {person.name}
                 </h3>
-                <p className="mt-1 font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-cyan-brand/80">
-                  {member.department}
+                <p className="mt-1 font-hud text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-brand/80">
+                  {person.role}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-ivory/55">
-                  {member.filled ? member.description : "To be announced"}
-                </p>
-              </article>
+                <a
+                  href={`tel:${person.contact.replace(/\s/g, "")}`}
+                  aria-label={`Call ${person.name}`}
+                  className="mt-2.5 block py-1 font-hud text-xs tracking-[0.08em] text-ivory/55 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                >
+                  {person.contact}
+                </a>
+              </div>
             </Reveal>
           ))}
         </div>
+
+        <Reveal delay={0.15}>
+          <div className="glass-lg mt-10 rounded-3xl p-6">
+            <p className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/50">PATRONS</p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
+              {patrons.map((patron) => (
+                <span key={patron.id} className="text-sm">
+                  <span className="font-medium text-ivory/80">{patron.name}</span>
+                  <span className="text-ivory/45"> — {patron.title}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
       </SectionContainer>
     </Section>
   );

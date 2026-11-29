@@ -55,6 +55,18 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2,
 const clamp = THREE.MathUtils.clamp;
 const damp = THREE.MathUtils.damp;
 
+/* reusable per-frame temporaries — no allocations inside the frame loops */
+const _v1 = new THREE.Vector3();
+const _camDesired = new THREE.Vector3();
+const _camTarget = new THREE.Vector3();
+const _camFwd = new THREE.Vector3();
+const _camRot = new THREE.Vector3();
+const _lookAhead = new THREE.Vector3();
+const _listenerFwd = new THREE.Vector3();
+const _resolveOut = { x: 0, z: 0, hit: false };
+
+const HQ_LANDMARK = landmarks.find((l) => l.id === "registration-hq") ?? null;
+
 function lerpV3(out: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3, t: number) {
   out.lerpVectors(a, b, t);
   return out;
@@ -77,7 +89,10 @@ function resolveCircle(x: number, z: number, r: number): { x: number; z: number;
       hit = true;
     }
   }
-  return { x, z, hit };
+  _resolveOut.x = x;
+  _resolveOut.z = z;
+  _resolveOut.hit = hit;
+  return _resolveOut;
 }
 
 /** keep camera out of buildings (sphere vs AABB, incl. height check) */
@@ -235,6 +250,7 @@ function GameSystems({
           // driving: bring the Coastal GT to the destination
           m.vehPos.set(t.x, 0, t.z);
           m.vehSpeed = 0;
+          m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
           vehicleRef.current?.root.position.copy(m.vehPos);
           m.playerPos.set(t.x, 0, t.z);
         } else {
@@ -244,6 +260,7 @@ function GameSystems({
           rigRef.current?.root.position.copy(m.playerPos);
           m.vehPos.set(t.x + 3, 0, t.z + 3);
           m.vehSpeed = 0;
+          m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
           vehicleRef.current?.root.position.copy(m.vehPos);
         }
         runtime.pendingTeleport = null;
@@ -273,6 +290,7 @@ function GameSystems({
       m.playerPos.set(playerSpawn[0], playerSpawn[1], playerSpawn[2]);
       m.vehPos.set(vehicleSpawn[0], vehicleSpawn[1], vehicleSpawn[2]);
       m.vehSpeed = 0;
+      m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
       m.playerVel.set(0, 0, 0);
       rig.root.position.copy(m.playerPos);
       veh.root.position.copy(m.vehPos);
@@ -422,11 +440,16 @@ function GameSystems({
        ENTERING VEHICLE sequence
        ================================================== */
     if (currentPhase === "ENTERING_VEHICLE") {
-      if (m.seqStart < 0) m.seqStart = m.time;
+      if (m.seqStart < 0) {
+        m.seqStart = m.time;
+        m.playerVel.set(0, 0, 0);
+      }
       const k = clamp((m.time - m.seqStart) / 1.6, 0, 1);
       // character walks to the driver door
-      const doorPos = new THREE.Vector3(m.vehPos.x, 0, m.vehPos.z).add(
-        new THREE.Vector3(Math.sin(m.vehHeading + Math.PI), 0, Math.cos(m.vehHeading + Math.PI)).multiplyScalar(1.6)
+      const doorPos = _v1.set(
+        m.vehPos.x - Math.sin(m.vehHeading) * 1.6,
+        0,
+        m.vehPos.z - Math.cos(m.vehHeading) * 1.6
       );
       if (k < 0.45) {
         m.playerPos.lerp(doorPos, Math.min(dt * 4, 1));
@@ -457,17 +480,26 @@ function GameSystems({
        EXITING VEHICLE sequence
        ================================================== */
     if (currentPhase === "EXITING_VEHICLE") {
-      if (m.seqStart < 0) m.seqStart = m.time;
+      if (m.seqStart < 0) {
+        m.seqStart = m.time;
+        m.playerVel.set(0, 0, 0);
+      }
       const k = clamp((m.time - m.seqStart) / 1.4, 0, 1);
       if (veh.driverDoor) {
         veh.driverDoor.rotation.y = k < 0.5 ? easeInOut(k / 0.5) * 1.1 : (1 - (k - 0.5) / 0.5) * 1.1;
       }
       if (k > 0.35) {
         rig.root.visible = true;
-        const exitPos = new THREE.Vector3(m.vehPos.x, 0, m.vehPos.z).add(
-          new THREE.Vector3(Math.sin(m.vehHeading + Math.PI), 0, Math.cos(m.vehHeading + Math.PI)).multiplyScalar(2.2)
+        // step out to the left of the car heading, ~1.6 m, never inside a collider
+        const exitPos = _v1.set(
+          m.vehPos.x + Math.cos(m.vehHeading) * 1.6,
+          0,
+          m.vehPos.z - Math.sin(m.vehHeading) * 1.6
         );
         m.playerPos.lerp(exitPos, Math.min(dt * 5, 1));
+        const exRes = resolveCircle(m.playerPos.x, m.playerPos.z, 0.45);
+        m.playerPos.x = clamp(exRes.x, worldBounds.minX, worldBounds.maxX);
+        m.playerPos.z = clamp(exRes.z, worldBounds.minZ, worldBounds.maxZ);
         m.playerHeading = m.vehHeading + Math.PI / 2;
         animateCharacter(rig, 1.4, m.time);
         rig.root.position.copy(m.playerPos);
@@ -493,7 +525,9 @@ function GameSystems({
       m.photoPitch = clamp(m.photoPitch - input.mouseDY * 0.003, -0.2, 1.2);
       input.mouseDX = 0;
       input.mouseDY = 0;
-      const target = m.camMode === "drive" ? m.vehPos.clone().setY(1.2) : m.playerPos.clone().setY(1.4);
+      const target = _camTarget
+        .copy(m.camMode === "drive" ? m.vehPos : m.playerPos)
+        .setY(m.camMode === "drive" ? 1.2 : 1.4);
       const dist = m.photoDist;
       const cx = target.x + Math.sin(m.photoYaw) * Math.cos(m.photoPitch) * dist;
       const cz = target.z + Math.cos(m.photoYaw) * Math.cos(m.photoPitch) * dist;
@@ -545,22 +579,15 @@ function GameSystems({
 
       const sinY = Math.sin(m.camYaw);
       const cosY = Math.cos(m.camYaw);
-      const moveX = ix * cosY - iz * sinY;
-      const moveZ = ix * -sinY - iz * cosY;
+      // camera-forward on the ground plane is -(sinY, cosY): W walks into the screen
+      const moveX = ix * cosY + iz * sinY;
+      const moveZ = ix * -sinY + iz * cosY;
 
-      const accel = 14;
-      m.playerVel.x += moveX * accel * dt;
-      m.playerVel.z += moveZ * accel * dt;
-      // damping
-      const dampF = Math.pow(0.0008, dt);
-      m.playerVel.x *= dampF;
-      m.playerVel.z *= dampF;
-      // clamp speed
-      const sp = Math.hypot(m.playerVel.x, m.playerVel.z);
-      if (sp > maxSpeed) {
-        m.playerVel.x *= maxSpeed / sp;
-        m.playerVel.z *= maxSpeed / sp;
-      }
+      // ease horizontal velocity toward target velocity (frame-rate independent)
+      const velK = inputLen > 0.001 ? 12 : 9; // accel vs decel
+      const velF = 1 - Math.exp(-velK * dt);
+      m.playerVel.x += (moveX * maxSpeed - m.playerVel.x) * velF;
+      m.playerVel.z += (moveZ * maxSpeed - m.playerVel.z) * velF;
 
       m.playerPos.x += m.playerVel.x * dt;
       m.playerPos.z += m.playerVel.z * dt;
@@ -595,7 +622,10 @@ function GameSystems({
         let dh = targetHeading - m.playerHeading;
         while (dh > Math.PI) dh -= Math.PI * 2;
         while (dh < -Math.PI) dh += Math.PI * 2;
-        m.playerHeading += dh * Math.min(dt * 10, 1);
+        // weighty, speed-scaled turn rate (≈11 rad/s walking → ≈7 sprinting)
+        const turnRate = 11 - clamp(speed / 6.6, 0, 1) * 4;
+        const maxTurn = turnRate * dt;
+        m.playerHeading += clamp(dh, -maxTurn, maxTurn);
       }
 
       // footsteps
@@ -615,6 +645,11 @@ function GameSystems({
       runtime.player.y = m.playerPos.y;
       runtime.player.z = m.playerPos.z;
       runtime.player.heading = m.playerHeading;
+      // keep the vehicle marker live on the minimap while on foot
+      runtime.vehicle.x = m.vehPos.x;
+      runtime.vehicle.y = m.vehPos.y;
+      runtime.vehicle.z = m.vehPos.z;
+      runtime.vehicle.heading = m.vehHeading;
       runtime.camYaw = m.camYaw;
 
       // interactions: vehicle / portal
@@ -626,7 +661,7 @@ function GameSystems({
         promptId = "vehicle";
       }
       // registration HQ portal
-      const hq = landmarks.find((l) => l.id === "registration-hq");
+      const hq = HQ_LANDMARK;
       if (hq) {
         const dhq = Math.hypot(m.playerPos.x - hq.position[0], m.playerPos.z - hq.position[2]);
         if (dhq < hq.radius) {
@@ -678,9 +713,9 @@ function GameSystems({
       if (input.forward || input.joyY < -0.3) throttle = 1;
       if (input.backward || input.joyY > 0.3) throttle = -1;
       let steer = 0;
-      if (input.left) steer += 1;
-      if (input.right) steer -= 1;
-      steer += -input.joyX;
+      if (input.left) steer -= 1;
+      if (input.right) steer += 1;
+      steer += input.joyX;
 
       const isBraking = throttle < 0 && m.vehSpeed > 0.5;
       const handbrake = input.handbrake;
@@ -698,20 +733,21 @@ function GameSystems({
       m.vehSpeed = clamp(m.vehSpeed, -11, 38);
       if (Math.abs(m.vehSpeed) < 0.05 && throttle === 0) m.vehSpeed = 0;
 
-      // steering — speed dependent
-      m.steerInput = damp(m.steerInput, clamp(steer, -1, 1), 6, dt);
-      const speedFactor = clamp(Math.abs(m.vehSpeed) / 12, 0, 1);
-      const steerRate = 1.9 * (1 - speedFactor * 0.55) * (handbrake ? 1.6 : 1);
+      // steering — eased input, response slows near top speed (≈4.5/s → ≈2.2/s)
+      const spdFrac = Math.min(Math.abs(m.vehSpeed) / 38, 1);
+      m.steerInput = damp(m.steerInput, clamp(steer, -1, 1), 4.5 - spdFrac * 2.3, dt);
+      // heading rate scales with signed speed, reduced at high speed for stability
       if (Math.abs(m.vehSpeed) > 0.4) {
-        m.vehHeading -= m.steerInput * steerRate * dt * Math.sign(m.vehSpeed);
+        const turnRate = 1.9 * clamp(m.vehSpeed / 10, -1, 1) * (1 - spdFrac * 0.55) * (handbrake ? 1.6 : 1);
+        m.vehHeading -= m.steerInput * turnRate * dt;
       }
 
-      // velocity direction with grip (arcade drift)
+      // grip — velocity direction eases toward heading; per-second grip 0.90 (0.78 handbrake drift)
       const fwdX = Math.sin(m.vehHeading);
       const fwdZ = Math.cos(m.vehHeading);
-      const grip = handbrake ? 0.9 : 0.995 - speedFactor * 0.01;
-      m.vehVelDir.x = m.vehVelDir.x * grip + fwdX * (1 - grip);
-      m.vehVelDir.z = m.vehVelDir.z * grip + fwdZ * (1 - grip);
+      const gripBlend = 1 - Math.pow(handbrake ? 0.22 : 0.1, dt);
+      m.vehVelDir.x += (fwdX - m.vehVelDir.x) * gripBlend;
+      m.vehVelDir.z += (fwdZ - m.vehVelDir.z) * gripBlend;
       const vlen = Math.hypot(m.vehVelDir.x, m.vehVelDir.z) || 1;
       m.vehVelDir.x /= vlen;
       m.vehVelDir.z /= vlen;
@@ -782,9 +818,15 @@ function GameSystems({
     updateCamera(m, camera, dt, rig, veh, currentPhase);
 
     // audio listener
-    const fwd = new THREE.Vector3();
-    camera.getWorldDirection(fwd);
-    audio.updateListener(camera.position.x, camera.position.y, camera.position.z, fwd.x, fwd.y, fwd.z);
+    camera.getWorldDirection(_listenerFwd);
+    audio.updateListener(
+      camera.position.x,
+      camera.position.y,
+      camera.position.z,
+      _listenerFwd.x,
+      _listenerFwd.y,
+      _listenerFwd.z
+    );
   });
 
   return null;
@@ -803,9 +845,12 @@ function updateCamera(
     camPos: THREE.Vector3;
     camLook: THREE.Vector3;
     playerPos: THREE.Vector3;
+    playerVel: THREE.Vector3;
     vehPos: THREE.Vector3;
+    vehVelDir: THREE.Vector3;
     vehHeading: number;
     vehSpeed: number;
+    steerInput: number;
     photoYaw: number;
     photoPitch: number;
     photoDist: number;
@@ -816,22 +861,32 @@ function updateCamera(
   veh: VehicleModel,
   phase: string
 ) {
-  const target = new THREE.Vector3();
-  let desired = new THREE.Vector3();
+  const target = _camTarget;
+  const desired = _camDesired;
+  let spdFrac = 0;
 
   if (m.camMode === "drive") {
     // rear chase with look-ahead
-    const back = 8.6 + Math.min(Math.abs(m.vehSpeed) / 38, 1) * 2.2;
-    const height = 3.4 + Math.min(Math.abs(m.vehSpeed) / 38, 1) * 0.8;
-    const fwd = new THREE.Vector3(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
+    spdFrac = Math.min(Math.abs(m.vehSpeed) / 38, 1);
+    const back = 8.6 + spdFrac * 2.2;
+    const height = 3.4 + spdFrac * 0.8;
+    const fwd = _camFwd.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
     const yawOff = m.camYaw * 0.12;
-    const rotated = new THREE.Vector3(
+    const rotated = _camRot.set(
       fwd.x * Math.cos(yawOff) - fwd.z * Math.sin(yawOff),
       0,
       fwd.x * Math.sin(yawOff) + fwd.z * Math.cos(yawOff)
     );
     desired.copy(m.vehPos).addScaledVector(rotated, -back).setY(height);
+    // small lateral offset opposite steering — cinematic outside-the-turn angle
+    const lateral = m.steerInput * 0.85 * spdFrac;
+    desired.x += -rotated.z * lateral;
+    desired.z += rotated.x * lateral;
     target.copy(m.vehPos).addScaledVector(rotated, 6).setY(1.6);
+    // velocity look-ahead, clamped to 6 m
+    _lookAhead.set(m.vehVelDir.x * m.vehSpeed, 0, m.vehVelDir.z * m.vehSpeed).multiplyScalar(0.5);
+    if (_lookAhead.lengthSq() > 36) _lookAhead.setLength(6);
+    target.add(_lookAhead);
   } else {
     // third-person walk
     const dist = 4.8;
@@ -842,18 +897,29 @@ function updateCamera(
       m.playerPos.z + Math.cos(m.camYaw) * cp * dist
     );
     target.set(m.playerPos.x, m.playerPos.y + 1.55, m.playerPos.z);
+    // velocity look-ahead, clamped to 2.5 m
+    _lookAhead.set(m.playerVel.x, 0, m.playerVel.z).multiplyScalar(0.35);
+    if (_lookAhead.lengthSq() > 6.25) _lookAhead.setLength(2.5);
+    target.add(_lookAhead);
   }
 
   resolveCamera(desired);
 
-  // smooth follow
-  const posK = 1 - Math.pow(0.0001, dt);
-  m.camPos.lerp(desired, Math.min(posK, 1));
+  // frame-rate independent exponential follow (pos k≈5 drive / k≈6 walk)
+  const posK = 1 - Math.exp(-(m.camMode === "drive" ? 5 : 6) * dt);
+  m.camPos.lerp(desired, posK);
   camera.position.copy(m.camPos);
 
-  const lookK = 1 - Math.pow(0.000001, dt);
-  m.camLook.lerp(target, Math.min(lookK, 1));
+  const lookK = 1 - Math.exp(-(m.camMode === "drive" ? 6 : 4.5) * dt);
+  m.camLook.lerp(target, lookK);
   camera.lookAt(m.camLook);
+
+  // FOV: 55→60 while sprinting on foot, 62→74 with speed while driving
+  const sprinting = phase === "ON_FOOT" && (input.sprint || input.touchSprint);
+  const targetFov = m.camMode === "drive" ? 62 + spdFrac * 12 : sprinting ? 60 : 55;
+  const cam = camera as THREE.PerspectiveCamera;
+  cam.fov += (targetFov - cam.fov) * (1 - Math.exp(-4 * dt));
+  cam.updateProjectionMatrix();
 }
 
 /* ------------------------------------------------------------------ */
@@ -919,7 +985,12 @@ function finishIntro(
   atmosphere.cloud = 0;
   if (m.introLight) m.introLight.intensity = 0;
   m.camMode = "walk";
-  m.camYaw = Math.PI * 0.85;
+  // derive the orbit yaw from the authored snap so the follow camera continues
+  // the cinematic framing instead of swinging around the protagonist
+  m.camYaw = Math.atan2(
+    introEndCamera.position[0] - playerSpawn[0],
+    introEndCamera.position[2] - playerSpawn[2]
+  );
   m.camPitch = 0.22;
   // snap the camera to the authored gameplay framing so the follow camera
   // never has to lerp across from a stale cinematic position

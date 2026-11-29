@@ -9,20 +9,22 @@ import { cn } from "@/lib/utils";
 import { EASE } from "../shared";
 
 const NAV_LINKS = [
-  { id: "world", label: "World" },
-  { id: "event", label: "Event" },
+  { id: "world", label: "Explore" },
   { id: "tracks", label: "Tracks" },
-  { id: "prizes", label: "Prizes" },
+  { id: "announcements", label: "Intel" },
+  { id: "prizes", label: "Rewards" },
   { id: "schedule", label: "Schedule" },
-  { id: "sponsors", label: "Sponsors" },
+  { id: "giet", label: "GIET" },
 ] as const;
 
 /**
- * Floating liquid-glass navigation. Gains the deeper glass treatment
- * once the page has scrolled past the hero edge (scrollY > 40).
+ * Floating liquid-glass navigation. One deep-glass bar with a pill-group
+ * of liquid links (scroll-spy highlights the active section), a frosted
+ * login pill and a solid ivory Register pill.
  */
 export function NavBar() {
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -30,6 +32,24 @@ export function NavBar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Scroll-spy: highlight the pill of the section currently in view.
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
+      (el): el is HTMLElement => !!el
+    );
+    if (sections.length === 0) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-38% 0px -55% 0px", threshold: 0 }
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   // Close the mobile sheet when switching to desktop viewport widths.
@@ -51,16 +71,17 @@ export function NavBar() {
         <nav
           aria-label="Primary"
           className={cn(
-            "flex h-14 items-center justify-between gap-3 rounded-2xl px-3 pl-4 transition-all duration-500 sm:h-16 sm:px-5",
-            scrolled ? "glass-deep" : "glass-chip"
+            "flex h-14 items-center justify-between gap-3 rounded-full px-2.5 pl-3 transition-all duration-500 sm:h-16 sm:px-3 sm:pl-4",
+            "glass-deep shadow-[0_24px_60px_rgba(2,4,12,0.55)]",
+            scrolled && "bg-midnight/60"
           )}
         >
-          {/* Brand */}
+          {/* Brand pill */}
           <button
             type="button"
-            onClick={() => go("world")}
-            className="flex shrink-0 items-center gap-2.5 rounded-xl pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/60"
-            aria-label="INNOVATEX 6.0 — back to top of the journey"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="pill-link flex shrink-0 items-center gap-2.5 px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+            aria-label="INNOVATEX 6.0 — back to top"
           >
             <ButterflyMark size={26} />
             <span className="font-display text-[15px] font-extrabold tracking-wide text-ivory">
@@ -69,14 +90,15 @@ export function NavBar() {
             </span>
           </button>
 
-          {/* Desktop links */}
-          <ul className="hidden items-center gap-1 lg:flex">
+          {/* Liquid link pills */}
+          <ul className="hidden items-center gap-0.5 rounded-full border border-ivory/8 bg-white/[0.03] p-1 lg:flex">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
                 <button
                   type="button"
+                  data-active={active === link.id}
                   onClick={() => go(link.id)}
-                  className="rounded-full px-3.5 py-2 font-hud text-[13px] font-semibold uppercase tracking-[0.16em] text-ivory/60 transition hover:bg-ivory/5 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                  className="pill-link px-3.5 py-1.5 font-hud text-[12.5px] font-semibold uppercase tracking-[0.16em] text-ivory/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                 >
                   {link.label}
                 </button>
@@ -85,19 +107,19 @@ export function NavBar() {
           </ul>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => navigate("login")}
               aria-label="Participant sign in"
-              className="glass-chip hidden size-10 items-center justify-center rounded-full text-ivory/70 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
+              className="pill-link hidden size-10 items-center justify-center text-ivory/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
             >
               <LogIn className="size-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => navigate("register")}
-              className="rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+              className="rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold text-midnight shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
             >
               Register
             </button>
@@ -106,7 +128,7 @@ export function NavBar() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="glass-chip inline-flex size-10 items-center justify-center rounded-full text-ivory/80 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 lg:hidden"
+              className="pill-link inline-flex size-10 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 lg:hidden"
             >
               {open ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
             </button>
@@ -132,7 +154,7 @@ export function NavBar() {
                     <button
                       type="button"
                       onClick={() => go(link.id)}
-                      className="w-full rounded-2xl px-4 py-3.5 text-left font-hud text-base font-semibold uppercase tracking-[0.16em] text-ivory/75 transition hover:bg-ivory/5 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                      className="pill-link w-full px-4 py-3.5 text-left font-hud text-base font-semibold uppercase tracking-[0.16em] text-ivory/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                     >
                       {link.label}
                     </button>
@@ -156,7 +178,7 @@ export function NavBar() {
                     setOpen(false);
                     navigate("login");
                   }}
-                  className="glass-chip flex-1 rounded-full px-5 py-3 font-hud text-sm font-semibold uppercase tracking-[0.18em] text-ivory/80 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                  className="pill-link glass-chip flex-1 px-5 py-3 font-hud text-sm font-semibold uppercase tracking-[0.18em] text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                 >
                   Sign in
                 </button>

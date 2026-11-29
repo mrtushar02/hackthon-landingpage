@@ -52,7 +52,7 @@ export function Minimap() {
         const cy = SIZE / 2;
         const px = runtime.player.x;
         const pz = runtime.player.z;
-        const yaw = runtime.camYaw + Math.PI; // camera-forward = up
+        const yaw = runtime.camYaw; // camera-forward = up on the minimap
 
         ctx2.clearRect(0, 0, SIZE, SIZE);
         ctx2.save();
@@ -96,7 +96,7 @@ export function Minimap() {
             ctx2.fillStyle = "#ff9b58";
             ctx2.save();
             ctx2.translate(vx, vz);
-            ctx2.rotate(-yaw - runtime.vehicle.heading + Math.PI);
+            ctx2.rotate(yaw - runtime.vehicle.heading + Math.PI);
             ctx2.fillRect(-3, -5, 6, 10);
             ctx2.restore();
           }

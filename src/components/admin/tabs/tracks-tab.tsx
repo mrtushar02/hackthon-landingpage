@@ -85,7 +85,7 @@ export function TracksTab() {
       <PageHeader
         eyebrow="Event configuration"
         title="Tracks"
-        description="The six competition tracks of INNOVATEX 6.0. Toggle availability below — changes are local to this session."
+        description="The competition tracks of INNOVATEX 6.0. Toggle availability below — changes are local to this session."
       />
 
       <div className="glass overflow-hidden rounded-2xl">

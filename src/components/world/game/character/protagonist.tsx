@@ -254,6 +254,10 @@ export function Protagonist({ rigRef }: { rigRef: React.MutableRefObject<Charact
   );
 }
 
+/** accumulated gait clock — lets playback rate scale with speed without phase jumps */
+let gaitPhase = 0;
+let lastGaitTime = -1;
+
 /**
  * Procedural animator — idle breathing / walk / run with blending.
  * `speed` in m/s. Called every frame by the scene controller.
@@ -262,7 +266,13 @@ export function animateCharacter(rig: CharacterRig, speed: number, time: number)
   const run = speed > 4.2;
   const amp = Math.min(speed / 2.0, 1.25);
   const freq = run ? 10.5 : 7.2;
-  const cycle = time * freq;
+  // playback rate tracks actual ground speed, clamped to 0.6–1.8×
+  const rate = THREE.MathUtils.clamp(speed / 3.4, 0.6, 1.8);
+  // frame dt since the last call, clamped (long gaps = paused / intro)
+  const dt = lastGaitTime < 0 ? 1 / 60 : Math.min(Math.max(time - lastGaitTime, 0), 0.05);
+  lastGaitTime = time;
+  gaitPhase += freq * rate * dt;
+  const cycle = gaitPhase;
 
   // legs
   const legSwing = Math.sin(cycle) * (run ? 0.85 : 0.55) * amp;

@@ -277,7 +277,7 @@ export function OverviewTab() {
                 Registrations per track
               </h2>
               <p className="mt-0.5 text-xs text-ivory/55">
-                Distribution across the six competition tracks
+                Distribution across the competition tracks
               </p>
             </div>
             <LiveBadge />

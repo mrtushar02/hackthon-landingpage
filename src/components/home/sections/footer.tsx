@@ -1,144 +1,116 @@
 "use client";
 
-import { toast } from "sonner";
-import { CalendarDays, Mail, MapPin } from "lucide-react";
+import { ArrowUp, Globe, Instagram, Linkedin, type LucideIcon } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import { SocialButtons, scrollToSection } from "../shared";
+import { scrollToSection } from "../shared";
 
 const EXPLORE_LINKS = [
   { id: "world", label: "World" },
-  { id: "event", label: "Event" },
   { id: "tracks", label: "Tracks" },
-  { id: "prizes", label: "Prizes" },
+  { id: "announcements", label: "Intel" },
+  { id: "prizes", label: "Rewards" },
+  { id: "giet", label: "GIET" },
 ];
 
 const PARTICIPATE_LINKS = [
   { label: "Register", action: () => navigate("register") },
-  { label: "Participant login", action: () => navigate("login") },
-  { label: "Participant dashboard", action: () => navigate("participant") },
+  { label: "Sign in", action: () => navigate("login") },
+  { label: "Dashboard", action: () => navigate("participant") },
   { label: "Admin", action: () => navigate("admin") },
 ];
 
-function FooterLink({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="text-left text-sm text-ivory/60 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
-    >
-      {label}
-    </button>
-  );
-}
+const SOCIAL_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: "Instagram", href: eventConfig.socials.instagram, icon: Instagram },
+  { label: "LinkedIn", href: eventConfig.socials.linkedin, icon: Linkedin },
+  { label: "Website", href: eventConfig.socials.website, icon: Globe },
+];
 
 /**
- * FOOTER — deep navy glass base pinned to the viewport bottom
+ * FOOTER — minimal reference-style footer pinned to the viewport bottom
  * (mt-auto in the page shell), safe-area aware.
  */
 export function SiteFooter() {
-  const comingSoon = () =>
-    toast("Coming soon", {
-      description: "Legal pages will be published with the official site launch.",
-    });
-
   return (
-    <footer className="mt-auto border-t border-ivory/10 bg-navy/60 backdrop-blur-xl">
-      <div className="mx-auto w-full max-w-6xl px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-16">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-          {/* Brand */}
+    <footer className="mt-auto border-t border-ivory/10 bg-navy/50 backdrop-blur-xl">
+      <div className="mx-auto w-full max-w-6xl px-6 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-14">
+        {/* Row 1 — brand + navigation */}
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div>
             <div className="flex items-center gap-3">
-              <ButterflyMark size={34} />
+              <ButterflyMark size={30} />
               <span className="font-display text-lg font-extrabold tracking-wide text-ivory">
                 INNOVATEX <span className="text-gradient-pink-blue font-black">6.0</span>
               </span>
             </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/55">
-              {eventConfig.organizerLine}
-            </p>
-            <SocialButtons className="mt-6" />
+            <div className="mt-5 flex gap-2.5">
+              {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="glass-chip inline-flex size-10 items-center justify-center rounded-full text-ivory/65 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                >
+                  <Icon className="size-[18px]" aria-hidden />
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Explore */}
-          <nav aria-label="Explore">
-            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
-              Explore
-            </h3>
-            <ul className="mt-5 space-y-3">
-              {EXPLORE_LINKS.map((link) => (
-                <li key={link.id}>
-                  <FooterLink
-                    label={link.label}
-                    onClick={() => scrollToSection(link.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Participate */}
-          <nav aria-label="Participate">
-            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
-              Participate
-            </h3>
-            <ul className="mt-5 space-y-3">
-              {PARTICIPATE_LINKS.map((link) => (
-                <li key={link.label}>
-                  <FooterLink label={link.label} onClick={link.action} />
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Contact */}
-          <div>
-            <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
-              Contact
-            </h3>
-            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-ivory/40" aria-hidden />
-                <span>
-                  GIET Campus, Baniatangi
-                  <br />
-                  Khordha, Odisha
-                </span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="size-4 shrink-0 text-ivory/40" aria-hidden />
-                <span>To be announced</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CalendarDays className="size-4 shrink-0 text-ivory/40" aria-hidden />
-                <span>Event dates to be announced</span>
-              </li>
-            </ul>
+          <div className="flex gap-16">
+            <nav aria-label="Explore">
+              <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
+                Explore
+              </h3>
+              <ul className="mt-5 space-y-3">
+                {EXPLORE_LINKS.map((link) => (
+                  <li key={link.id}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(link.id)}
+                      className="py-2 text-left text-sm text-ivory/60 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                    >
+                      {link.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label="Participate">
+              <h3 className="font-hud text-xs font-semibold uppercase tracking-[0.3em] text-ivory/45">
+                Participate
+              </h3>
+              <ul className="mt-5 space-y-3">
+                {PARTICIPATE_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <button
+                      type="button"
+                      onClick={link.action}
+                      className="py-2 text-left text-sm text-ivory/60 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                    >
+                      {link.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-7 sm:flex-row">
-          <p className="text-xs text-ivory/45">
-            © 2026 INNOVATEX 6.0 · {eventConfig.venue}
-          </p>
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={comingSoon}
-              className="text-xs text-ivory/45 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
-            >
-              Terms
-            </button>
-            <button
-              type="button"
-              onClick={comingSoon}
-              className="text-xs text-ivory/45 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
-            >
-              Privacy
-            </button>
-          </div>
+        {/* Row 2 — legal + back to top */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 sm:flex-row">
+          <p className="text-xs text-ivory/45">© 2026 INNOVATEX 6.0 · GIET_ODISHA</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex items-center gap-2 py-2 font-hud text-[11px] font-semibold uppercase tracking-[0.3em] text-ivory/55 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+          >
+            Back to top
+            <ArrowUp className="size-3.5" aria-hidden />
+          </button>
         </div>
       </div>
     </footer>

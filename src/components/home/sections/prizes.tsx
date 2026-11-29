@@ -1,125 +1,112 @@
 "use client";
 
-import {
-  Heart,
-  Lightbulb,
-  Medal,
-  Palette,
-  Trophy,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
-import { prizes } from "@/lib/content/event-data";
-import { navigate } from "@/lib/router";
-import { CategoryChip, Reveal, Section, SectionContainer, SectionHeader } from "../shared";
+import { motion } from "framer-motion";
+import { Award, Medal, Trophy, type LucideIcon } from "lucide-react";
+import { eventConfig, judgingCriteria, prizes } from "@/lib/content/event-data";
+import { CategoryChip, EASE, Eyebrow, Reveal, Section, SectionContainer } from "../shared";
 
-const PRIZE_ICONS: Record<string, LucideIcon> = {
-  winner: Trophy,
-  "first-runners-up": Medal,
-  "best-design": Palette,
-  "most-innovative": Lightbulb,
-  "peoples-choice": Heart,
-  "dark-horse": Zap,
-};
-
-function AwardCard({ id, title, amount, category, benefits, accent }: (typeof prizes)[number]) {
-  const Icon = PRIZE_ICONS[id] ?? Trophy;
-  const isWinner = id === "winner";
-
-  return (
-    <article
-      className={
-        isWinner
-          ? "glass glass-sheen flex h-full flex-col rounded-3xl p-8 sm:p-10"
-          : "glass flex h-full flex-col rounded-3xl p-6"
-      }
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className="glass-chip flex items-center justify-center rounded-2xl"
-          style={{ color: accent }}
-        >
-          <Icon className={isWinner ? "size-6" : "size-5"} aria-hidden />
-        </span>
-        <CategoryChip label={category} color={accent} />
-      </div>
-
-      <h3
-        className={`mt-5 font-display font-black tracking-tight text-ivory ${
-          isWinner ? "text-3xl sm:text-4xl" : "text-xl"
-        }`}
-      >
-        {title}
-      </h3>
-
-      <p className="mt-2 text-sm leading-relaxed text-ivory/60">{benefits.join(" · ")}</p>
-
-      <p className="mt-auto pt-6 font-hud text-[11px] font-semibold uppercase tracking-[0.28em] text-ivory/45">
-        {amount == null ? "Announced at the event" : amount}
-      </p>
-    </article>
-  );
-}
+const PRIZE_ICONS: LucideIcon[] = [Trophy, Medal, Award];
 
 /**
- * PRIZES — six official award categories. Restrained glass cards,
- * no fake amounts: prize money is announced at the event.
+ * REWARDS — split layout: headline + prize-pool glass panel on the left,
+ * award rows and animated judging-criteria bars on the right.
  */
 export function Prizes() {
   return (
-    <Section id="prizes" labelledBy="prizes-title" className="overflow-hidden bg-navy/30">
-      <div
-        aria-hidden
-        className="ambient-orb right-[-12%] top-[4%] h-[420px] w-[420px] bg-neon-pink/25"
-      />
-      <div
-        aria-hidden
-        className="ambient-orb bottom-[6%] left-[-8%] h-[360px] w-[360px] bg-electric-purple/30"
-      />
-
+    <Section id="prizes" labelledBy="prizes-title" className="overflow-hidden bg-dusk/30">
       <SectionContainer>
-        <SectionHeader
-          id="prizes-title"
-          pill="Awards"
-          title={
-            <>
-              Take the <span className="text-gradient-pink-blue">crown</span>
-            </>
-          }
-          description="Six official award categories. Prize money and perks are announced at the event."
-        />
-
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {prizes.map((prize, i) => (
-            <Reveal
-              key={prize.id}
-              delay={i * 0.06}
-              className={
-                prize.id === "winner" ? "h-full md:col-span-2 lg:col-span-2" : "h-full"
-              }
+        <div className="grid gap-10 lg:grid-cols-12">
+          {/* Left — headline + pool */}
+          <Reveal className="lg:col-span-5">
+            <Eyebrow index="06" label="The Rewards" />
+            <h2
+              id="prizes-title"
+              className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
             >
-              <AwardCard {...prize} />
-            </Reveal>
-          ))}
+              TAKE THE
+              <br />
+              <span className="text-gradient-pink-blue">CROWN.</span>
+            </h2>
 
-          {/* Conversion tile keeps the grid balanced */}
-          <Reveal delay={0.36} className="h-full">
-            <div className="glass flex h-full flex-col justify-center rounded-3xl p-6 text-center">
-              <h3 className="font-display text-lg font-bold tracking-tight text-ivory">
-                Your team&apos;s name belongs here
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ivory/60">
-                Six awards, one build window, one campus. Lock in your slot early.
+            <div className="glass-lg mt-8 rounded-3xl p-6 sm:p-7">
+              <span className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/50">
+                PRIZE POOL
+              </span>
+              <p className="text-gradient-pink-blue mt-2 font-display text-5xl font-black sm:text-6xl">
+                {eventConfig.prizePool}
               </p>
-              <button
-                type="button"
-                onClick={() => navigate("register")}
-                className="mx-auto mt-5 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
-              >
-                Register now
-              </button>
+              <p className="mt-3 text-sm leading-relaxed text-ivory/60">
+                Cash prizes for the top three teams, plus category awards across every theme.
+              </p>
             </div>
           </Reveal>
+
+          {/* Right — award rows + judging criteria */}
+          <div className="lg:col-span-7">
+            <div className="space-y-4">
+              {prizes.map((prize, i) => {
+                const Icon = PRIZE_ICONS[i] ?? Trophy;
+                return (
+                  <Reveal key={prize.id} delay={i * 0.08}>
+                    <div className="glass flex items-center gap-4 rounded-2xl p-5">
+                      <span
+                        className="glass-chip flex size-11 shrink-0 items-center justify-center rounded-2xl"
+                        style={{ color: prize.accent }}
+                      >
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display text-lg font-bold tracking-tight text-ivory">
+                          {prize.title}
+                        </h3>
+                        <p className="mt-1 text-sm text-ivory/60">{prize.benefits.join(" ")}</p>
+                      </div>
+                      <CategoryChip
+                        label={prize.category}
+                        color={prize.accent}
+                        className="hidden shrink-0 sm:inline-flex"
+                      />
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            <Reveal delay={0.24}>
+              <div className="glass-lg mt-4 rounded-3xl p-6">
+                <span className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/50">
+                  JUDGING CRITERIA
+                </span>
+                <div className="mt-5 space-y-4">
+                  {judgingCriteria.map((criterion, i) => (
+                    <div key={criterion.id}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-hud text-xs font-semibold uppercase tracking-[0.2em] text-ivory/75">
+                          {criterion.label}
+                        </span>
+                        <span className="font-display text-sm font-black text-ivory">
+                          {criterion.weight}%
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ivory/10">
+                        <motion.div
+                          className="h-full rounded-full bg-gradient-to-r from-sunset-orange via-neon-pink to-electric-purple"
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${criterion.weight}%` }}
+                          viewport={{ once: true }}
+                          transition={{
+                            duration: 1.1,
+                            delay: 0.15 + i * 0.1,
+                            ease: EASE,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </SectionContainer>
     </Section>

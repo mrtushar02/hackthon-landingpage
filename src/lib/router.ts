@@ -41,6 +41,13 @@ let currentRoute: RouteState = parseHash(
   typeof window !== "undefined" ? window.location.hash : ""
 );
 
+/**
+ * What the server rendered (root = cinematic opening). React hydrates with
+ * this snapshot, then switches to the live hash route after mount — without
+ * it, loading a deep link like /#/home throws a hydration mismatch.
+ */
+const SERVER_ROUTE: RouteState = parseHash("");
+
 const listeners = new Set<() => void>();
 
 function subscribe(cb: () => void) {
@@ -57,7 +64,7 @@ function subscribe(cb: () => void) {
 }
 
 export function useRoute(): RouteState {
-  return useSyncExternalStore(subscribe, () => currentRoute, () => currentRoute);
+  return useSyncExternalStore(subscribe, () => currentRoute, () => SERVER_ROUTE);
 }
 
 /**

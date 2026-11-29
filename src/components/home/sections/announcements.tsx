@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { demoAnnouncements } from "@/lib/content/event-data";
-import { CategoryChip, Reveal, Section, SectionContainer, SectionHeader } from "../shared";
+import { CategoryChip, Eyebrow, Reveal, Section, SectionContainer } from "../shared";
 
 interface AnnouncementItem {
   id: string;
@@ -22,10 +22,13 @@ interface AnnouncementItem {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  REGISTRATION: "#e15aa8",
-  EVENT: "#8d47e8",
-  SCHEDULE: "#3d84e8",
-  ALERT: "#ff9b58",
+  REGISTRATION: "#ff9b58",
+  "EVENT UPDATE": "#e15aa8",
+  "OPEN WORLD": "#8d47e8",
+  "BUILD TOGETHER": "#ff9b58",
+  EVENT: "#e15aa8",
+  SCHEDULE: "#7fd4e0",
+  ALERT: "#ff4d9d",
   GENERAL: "#7fd4e0",
 };
 
@@ -62,9 +65,9 @@ function toItems(payload: unknown): AnnouncementItem[] {
 }
 
 /**
- * ANNOUNCEMENTS — live bulletins from the admin panel (GET /api/announcements)
- * with the demo set as fallback. The featured card and every compact row is
- * fully clickable and opens the full text in a dialog.
+ * TRANSMISSIONS — live bulletins from the admin panel (GET /api/announcements)
+ * with the demo set as fallback, presented as a three-card glass grid.
+ * Every card opens the full transmission in a dialog.
  */
 export function Announcements() {
   const [items, setItems] = useState<AnnouncementItem[] | null>(null);
@@ -82,91 +85,70 @@ export function Announcements() {
     return () => controller.abort();
   }, []);
 
-  const [featured, ...rest] = useMemo(() => items ?? [], [items]);
-  const compact = rest.slice(0, 3);
+  const list = useMemo(() => items ?? [], [items]);
   const loading = items === null;
 
   return (
     <Section id="announcements" labelledBy="announcements-title">
       <SectionContainer>
-        <SectionHeader
-          id="announcements-title"
-          pill="Bulletin"
-          title="Announcements"
-          description="Live updates from the organizers — registrations, schedule drops and world news."
-        />
+        {/* Header row — title left, live-feed status right */}
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal>
+            <Eyebrow index="05" label="Transmissions" />
+            <h2
+              id="announcements-title"
+              className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
+            >
+              THE LATEST
+              <br />
+              <span className="text-gradient-pink-blue">INTEL.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <span className="glass-chip inline-flex items-center gap-2.5 rounded-full px-4 py-2 font-hud text-[10px] font-semibold tracking-[0.26em] text-ivory/60">
+              <span className="size-2 animate-pulse-soft rounded-full bg-[#7ef29d]" aria-hidden />
+              LIVE FEED / DEMO CONTENT
+            </span>
+          </Reveal>
+        </div>
 
-        <div className="mt-14 space-y-4">
+        {/* Transmission cards */}
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
           {loading ? (
             <>
-              <div className="glass glass-sheen h-48 animate-pulse rounded-3xl" aria-hidden />
-              <div className="glass h-16 animate-pulse rounded-2xl" aria-hidden />
-              <div className="glass h-16 animate-pulse rounded-2xl" aria-hidden />
+              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
+              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
+              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
             </>
           ) : (
-            <>
-              {featured && (
-                <Reveal>
-                  <button
-                    type="button"
-                    onClick={() => setSelected(featured)}
-                    className="glass glass-sheen group w-full rounded-3xl p-6 text-left transition duration-300 hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/60 sm:p-8"
-                    aria-haspopup="dialog"
+            list.map((item, i) => (
+              <Reveal key={item.id} delay={i * 0.06} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => setSelected(item)}
+                  aria-haspopup="dialog"
+                  className="glass-lg glass-sheen group flex h-full w-full flex-col rounded-3xl p-6 text-left transition duration-300 hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset-orange/50"
+                >
+                  <span
+                    className="font-hud text-[10px] font-semibold uppercase tracking-[0.28em]"
+                    style={{ color: categoryColor(item.category) }}
                   >
-                    <div className="flex flex-wrap items-center gap-3">
-                      <CategoryChip
-                        label={featured.category}
-                        color={categoryColor(featured.category)}
-                      />
-                      <span className="inline-flex items-center gap-1.5 font-hud text-xs uppercase tracking-[0.18em] text-ivory/50">
-                        <CalendarDays className="size-3.5" aria-hidden />
-                        {featured.date}
-                      </span>
+                    {item.category} / {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-6 font-display text-lg font-black uppercase leading-snug tracking-tight text-ivory">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ivory/60">
+                    {item.description}
+                  </p>
+                  <div className="mt-auto pt-5">
+                    <div className="border-t border-ivory/10 pt-4 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/35">
+                      OFFICIAL DETAILS · TO BE ANNOUNCED
                     </div>
-                    <h3 className="mt-4 font-display text-2xl font-black tracking-tight text-ivory sm:text-3xl">
-                      {featured.title}
-                    </h3>
-                    <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ivory/65 sm:text-base">
-                      {featured.description}
-                    </p>
-                  </button>
-                </Reveal>
-              )}
-
-              {compact.map((item, i) => (
-                <Reveal key={item.id} delay={0.06 * (i + 1)}>
-                  <button
-                    type="button"
-                    onClick={() => setSelected(item)}
-                    className="glass group flex w-full items-center gap-4 rounded-2xl p-4 text-left transition duration-300 hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/60 sm:gap-5 sm:p-5"
-                    aria-haspopup="dialog"
-                  >
-                    <CategoryChip
-                      label={item.category}
-                      color={categoryColor(item.category)}
-                      className="hidden shrink-0 sm:inline-flex"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-display text-base font-bold text-ivory sm:text-lg">
-                        {item.title}
-                      </span>
-                      <span className="mt-0.5 block truncate text-sm text-ivory/60">
-                        {item.description}
-                      </span>
-                    </span>
-                    <span className="hidden shrink-0 items-center gap-3 md:flex">
-                      <span className="font-hud text-xs uppercase tracking-[0.18em] text-ivory/45">
-                        {item.date}
-                      </span>
-                      <ChevronRight
-                        className="size-4 text-ivory/40 transition group-hover:translate-x-0.5 group-hover:text-ivory/80"
-                        aria-hidden
-                      />
-                    </span>
-                  </button>
-                </Reveal>
-              ))}
-            </>
+                  </div>
+                </button>
+              </Reveal>
+            ))
           )}
         </div>
       </SectionContainer>

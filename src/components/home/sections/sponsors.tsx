@@ -1,46 +1,42 @@
 "use client";
 
 import { sponsors } from "@/lib/content/event-data";
-import { Reveal, Section, SectionContainer, SectionHeader } from "../shared";
+import { Eyebrow, Reveal, Section, SectionContainer } from "../shared";
 
 /**
- * SPONSORS — "Backed by believers". Placeholder partner slots until
- * the sponsorship lineup is announced.
+ * PARTNERS — a single row of glass badges lifting on hover;
+ * institute names set in display gradient, categories in HUD caps.
  */
 export function Sponsors() {
   return (
-    <Section id="sponsors" labelledBy="sponsors-title" className="bg-navy/30">
+    <Section id="sponsors" labelledBy="sponsors-title">
       <SectionContainer>
-        <SectionHeader
-          id="sponsors-title"
-          pill="Partners"
-          title={
-            <>
-              Backed by <span className="text-gradient-brand">believers</span>
-            </>
-          }
-          description="The organizations putting INNOVATEX 6.0 on the map. The lineup is announced soon."
-        />
+        <Reveal>
+          <Eyebrow index="08" label="Partners" />
+          <h2
+            id="sponsors-title"
+            className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"
+          >
+            BACKED BY THE
+            <br />
+            <span className="text-gradient-brand">INSTITUTE.</span>
+          </h2>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/65">
+            Accreditations, communities and partners standing behind InnovateX 6.0.
+          </p>
+        </Reveal>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {sponsors.map((sponsor, i) => (
             <Reveal key={sponsor.id} delay={i * 0.06} className="h-full">
-              <article className="glass flex h-full flex-col rounded-2xl p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-lg font-bold tracking-tight text-ivory">
-                    {sponsor.name}
-                  </h3>
-                  <span className="glass-chip shrink-0 rounded-full px-3 py-1 font-hud text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory/60">
-                    {sponsor.category}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-ivory/60">
-                  {sponsor.description}
+              <div className="glass-lg group h-full rounded-3xl p-5 text-center transition duration-300 hover:-translate-y-1">
+                <p className="text-gradient-brand font-display text-2xl font-black">
+                  {sponsor.name}
                 </p>
-                <p className="mt-auto pt-5 font-hud text-[10px] font-semibold uppercase tracking-[0.28em] text-ivory/40">
-                  Announcement soon
+                <p className="mt-2 font-hud text-[9px] font-semibold uppercase leading-relaxed tracking-[0.2em] text-ivory/50">
+                  {sponsor.category}
                 </p>
-              </article>
+              </div>
             </Reveal>
           ))}
         </div>

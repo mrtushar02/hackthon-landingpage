@@ -1,7 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Github, Instagram, Twitter, Youtube, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -158,6 +165,159 @@ export function Section({
     >
       {children}
     </section>
+  );
+}
+
+/**
+ * Numbered eyebrow — "01 / THE EXPERIENCE" — reference-site style:
+ * index in sunset pink, label in tracked-out HUD caps.
+ */
+export function Eyebrow({
+  index,
+  label,
+  className,
+}: {
+  index?: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        "font-hud text-[11px] font-semibold uppercase tracking-[0.42em] text-ivory/50",
+        className
+      )}
+    >
+      {index ? (
+        <>
+          <span className="text-gta-pink">{index}</span>
+          <span className="mx-2 text-ivory/30">/</span>
+        </>
+      ) : null}
+      {label}
+    </p>
+  );
+}
+
+/** Scroll-linked vertical parallax wrapper (±amp px across the viewport). */
+export function Parallax({
+  children,
+  amp = 60,
+  className,
+}: {
+  children: ReactNode;
+  amp?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-amp, amp]);
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </div>
+  );
+}
+
+/**
+ * Liquid-glass 3D tilt card — pointer-driven rotateX/rotateY with a soft
+ * spring reset. Disabled for touch and reduced-motion users.
+ */
+export function TiltCard({
+  children,
+  className,
+  max = 7,
+}: {
+  children: ReactNode;
+  className?: string;
+  max?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const rx = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
+  const ry = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
+
+  const onMove = (e: ReactPointerEvent) => {
+    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    ry.set(px * max * 2);
+    rx.set(-py * max * 2);
+  };
+  const reset = () => {
+    rx.set(0);
+    ry.set(0);
+  };
+
+  return (
+    <div className="card-3d" onPointerMove={onMove} onPointerLeave={reset}>
+      <motion.div
+        ref={ref}
+        className={cn("card-3d-inner h-full", className)}
+        style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/** Primary pill CTA — solid ivory. */
+export function PillPrimary({
+  children,
+  onClick,
+  href,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  href?: string;
+  className?: string;
+}) {
+  const cls = cn(
+    "inline-flex items-center justify-center gap-2 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory",
+    className
+  );
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} className={cls}>
+      {children}
+    </button>
+  );
+}
+
+/** Glass pill CTA — frosted, liquid sheen on hover. */
+export function PillGlass({
+  children,
+  onClick,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "glass-chip inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50",
+        className
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
