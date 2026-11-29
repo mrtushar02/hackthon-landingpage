@@ -1,6 +1,11 @@
 "use client";
 
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  useRef,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   motion,
   useMotionValue,
@@ -265,6 +270,125 @@ export function TiltCard({
       </motion.div>
     </div>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll choreography (v3 — cinematic directional motion)             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Directional scroll entrance — cards glide in from the left or right
+ * with a cinematic drift, soft scale and settle. Compositor-only
+ * properties (transform + opacity) so it never blocks the main thread.
+ */
+export function SlideIn({
+  children,
+  direction = "left",
+  delay = 0,
+  distance = 84,
+  tilt = 0,
+  className,
+  once = true,
+}: {
+  children: ReactNode;
+  direction?: "left" | "right" | "up";
+  delay?: number;
+  distance?: number;
+  tilt?: number;
+  className?: string;
+  once?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+
+  const initial =
+    direction === "up"
+      ? { opacity: 0, y: distance, scale: 0.965 }
+      : {
+          opacity: 0,
+          x: direction === "left" ? -distance : distance,
+          rotate: tilt,
+          scale: 0.96,
+        };
+
+  const target =
+    direction === "up"
+      ? { opacity: 1, y: 0, scale: 1 }
+      : { opacity: 1, x: 0, rotate: 0, scale: 1 };
+
+  return (
+    <motion.div
+      className={className}
+      initial={initial}
+      whileInView={target}
+      viewport={{ once, margin: "-60px 0px -60px 0px" }}
+      transition={{ duration: 0.9, delay, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Full-bleed parallax section backdrop — a suitable photograph drifts
+ * behind the content under layered midnight scrims. Pure transform motion.
+ */
+export function SectionBackdrop({
+  src,
+  opacity = 0.3,
+  amp = 70,
+  tint = "from-midnight via-midnight/55 to-midnight",
+}: {
+  src: string;
+  opacity?: number;
+  amp?: number;
+  tint?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-9%", "9%"]);
+
+  return (
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <motion.div className="absolute -inset-y-[12%] inset-x-0 will-change-transform" style={{ y }}>
+        { }
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className="h-full w-full scale-110 object-cover"
+          style={{ opacity }}
+        />
+      </motion.div>
+      <div className={cn("absolute inset-0 bg-gradient-to-b", tint)} />
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(120% 90% at 50% 25%, transparent 45%, rgba(7,8,17,0.72) 100%)",
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Scroll-drawn vertical line for the run-of-show timeline — height grows
+ * with scroll progress through the section.
+ */
+export function useScrollDrawn(ref: RefObject<HTMLElement | null>) {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 75%", "end 55%"],
+  });
+  const scaleY = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0, 1]);
+  return scaleY;
 }
 
 /** Primary pill CTA — solid ivory. */

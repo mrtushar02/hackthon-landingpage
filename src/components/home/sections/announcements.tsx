@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { demoAnnouncements } from "@/lib/content/event-data";
-import { CategoryChip, Eyebrow, Reveal, Section, SectionContainer } from "../shared";
+import { CategoryChip, Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
 
 interface AnnouncementItem {
   id: string;
@@ -34,6 +34,17 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 function categoryColor(category: string) {
   return CATEGORY_COLORS[category] ?? "#7fd4e0";
+}
+
+/** "2026-11-29" → "29 Nov 2026"; passthrough for non-ISO strings. */
+function formatDate(date: string) {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function toItems(payload: unknown): AnnouncementItem[] {
@@ -66,8 +77,8 @@ function toItems(payload: unknown): AnnouncementItem[] {
 
 /**
  * TRANSMISSIONS — live bulletins from the admin panel (GET /api/announcements)
- * with the demo set as fallback, presented as a three-card glass grid.
- * Every card opens the full transmission in a dialog.
+ * with the demo set as fallback. Cards carry a category accent bar and
+ * glide in alternately from the left and right of the viewport.
  */
 export function Announcements() {
   const [items, setItems] = useState<AnnouncementItem[] | null>(null);
@@ -89,11 +100,13 @@ export function Announcements() {
   const loading = items === null;
 
   return (
-    <Section id="announcements" labelledBy="announcements-title">
-      <SectionContainer>
+    <Section id="announcements" labelledBy="announcements-title" className="overflow-hidden">
+      <SectionBackdrop src="/images/about-odisha.webp" opacity={0.2} />
+
+      <SectionContainer className="relative z-10">
         {/* Header row — title left, live-feed status right */}
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal>
+          <SlideIn direction="left">
             <Eyebrow index="05" label="Transmissions" />
             <h2
               id="announcements-title"
@@ -103,32 +116,45 @@ export function Announcements() {
               <br />
               <span className="text-gradient-pink-blue">INTEL.</span>
             </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
+          </SlideIn>
+          <SlideIn direction="right" delay={0.1}>
             <span className="glass-chip inline-flex items-center gap-2.5 rounded-full px-4 py-2 font-hud text-[10px] font-semibold tracking-[0.26em] text-ivory/60">
               <span className="size-2 animate-pulse-soft rounded-full bg-[#7ef29d]" aria-hidden />
-              LIVE FEED / DEMO CONTENT
+              LIVE FEED
             </span>
-          </Reveal>
+          </SlideIn>
         </div>
 
         {/* Transmission cards */}
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {loading ? (
             <>
-              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
-              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
-              <div className="glass-lg h-72 animate-pulse rounded-3xl" aria-hidden />
+              <div className="glass-lg h-64 animate-pulse rounded-3xl" aria-hidden />
+              <div className="glass-lg h-64 animate-pulse rounded-3xl" aria-hidden />
+              <div className="glass-lg h-64 animate-pulse rounded-3xl" aria-hidden />
             </>
           ) : (
             list.map((item, i) => (
-              <Reveal key={item.id} delay={i * 0.06} className="h-full">
+              <SlideIn
+                key={item.id}
+                direction={i % 2 === 0 ? "left" : "right"}
+                delay={0.07 * i}
+                tilt={i % 2 === 0 ? -1.2 : 1.2}
+                className="h-full"
+              >
                 <button
                   type="button"
                   onClick={() => setSelected(item)}
                   aria-haspopup="dialog"
-                  className="glass-lg glass-sheen group flex h-full w-full flex-col rounded-3xl p-6 text-left transition duration-300 hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset-orange/50"
+                  className="glass-lg glass-sheen group relative flex h-full w-full flex-col overflow-hidden rounded-3xl p-6 text-left transition duration-300 hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset-orange/50"
                 >
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
+                    style={{
+                      background: `linear-gradient(90deg, ${categoryColor(item.category)}, transparent)`,
+                    }}
+                  />
                   <span
                     className="font-hud text-[10px] font-semibold uppercase tracking-[0.28em]"
                     style={{ color: categoryColor(item.category) }}
@@ -143,11 +169,11 @@ export function Announcements() {
                   </p>
                   <div className="mt-auto pt-5">
                     <div className="border-t border-ivory/10 pt-4 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/35">
-                      OFFICIAL DETAILS · TO BE ANNOUNCED
+                      {formatDate(item.date)}
                     </div>
                   </div>
                 </button>
-              </Reveal>
+              </SlideIn>
             ))
           )}
         </div>
@@ -165,7 +191,7 @@ export function Announcements() {
                   />
                   <span className="inline-flex items-center gap-1.5 font-hud text-xs uppercase tracking-[0.18em] text-ivory/50">
                     <CalendarDays className="size-3.5" aria-hidden />
-                    {selected.date}
+                    {formatDate(selected.date)}
                   </span>
                 </div>
                 <DialogTitle className="mt-4 font-display text-2xl font-black tracking-tight text-ivory">

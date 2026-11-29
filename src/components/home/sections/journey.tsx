@@ -62,7 +62,7 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
       className="absolute inset-0"
     >
       <img
-        src="/images/region-coast.png"
+        src="/images/region-coast.webp"
         alt=""
         className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35"
         draggable={false}
@@ -95,9 +95,7 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
             <span className="text-gradient-brand">WORLD.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-ivory/70">
-            From ocean roads to ancient silhouettes, every destination has a
-            story. Take the wheel or explore on foot — your journey leads to
-            the heart of InnovateX.
+            Ocean roads to ancient silhouettes — every stop ends at the heart of InnovateX.
           </p>
           <div className="mt-10 flex justify-center gap-10 sm:gap-14">
             {worldStats.map((stat) => (

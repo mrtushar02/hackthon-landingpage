@@ -295,6 +295,11 @@
     width: max-content;
     animation: marquee-scroll 30s linear infinite;
   }
+  .marquee-track-reverse {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 30s linear infinite reverse;
+  }
   @keyframes marquee-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }

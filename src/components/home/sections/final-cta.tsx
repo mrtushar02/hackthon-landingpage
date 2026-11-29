@@ -3,10 +3,10 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { navigate } from "@/lib/router";
-import { PillGlass, PillPrimary, Reveal } from "../shared";
+import { PillGlass, PillPrimary, SlideIn } from "../shared";
 
 /**
- * FINAL CTA — full-width cinematic panel over the Puri artwork with
+ * FINAL CTA — full-width cinematic panel over the Puri skyline with
  * scroll parallax, closing the page before the footer.
  */
 export function FinalCta() {
@@ -26,9 +26,11 @@ export function FinalCta() {
     >
       {/* Parallax backdrop */}
       <motion.div aria-hidden className="absolute inset-[-12%]" style={{ y: bgY }}>
+        { }
         <img
-          src="/images/region-puri.png"
+          src="/images/region-puri.webp"
           alt=""
+          decoding="async"
           className="h-full w-full scale-[1.12] object-cover"
           draggable={false}
         />
@@ -38,9 +40,12 @@ export function FinalCta() {
         className="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/60 to-midnight"
       />
 
-      <Reveal className="relative z-10 mx-auto max-w-3xl px-6 py-28 text-center sm:py-36">
+      <SlideIn
+        direction="up"
+        className="relative z-10 mx-auto max-w-3xl px-6 py-28 text-center sm:py-36"
+      >
         <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.42em] text-ivory/55">
-          YOUR STORY STARTS HERE
+          13–14 MARCH 2026 · GIET BANIATANGI
         </p>
         <h2
           id="final-cta-title"
@@ -50,14 +55,11 @@ export function FinalCta() {
           <br />
           <span className="text-gradient-pink-blue">MAKE HISTORY?</span>
         </h2>
-        <p className="mt-6 text-base text-ivory/65">
-          Step into the world of InnovateX 6.0.
-        </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
           <PillPrimary onClick={() => navigate("register")}>Register now</PillPrimary>
-          <PillGlass onClick={() => navigate("world")}>Explore first</PillGlass>
+          <PillGlass onClick={() => navigate("world")}>Explore the world</PillGlass>
         </div>
-      </Reveal>
+      </SlideIn>
     </section>
   );
 }

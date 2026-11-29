@@ -1,28 +1,30 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
-import { Eyebrow, PillPrimary, Reveal, Section, SectionContainer } from "../shared";
+import {
+  Eyebrow,
+  PillPrimary,
+  Section,
+  SectionBackdrop,
+  SectionContainer,
+  SlideIn,
+} from "../shared";
 
 /**
- * TRACKS — the challenge. Sticky editorial column on the left, an
- * index-style list of track rows on the right (rows, not cards).
+ * THE CHALLENGE — sticky editorial column on the left; track rows on the
+ * right glide in alternately from each side over a dim build-room
+ * backdrop. Rows, not cards — reference-site style index list.
  */
 export function Tracks() {
   return (
     <Section id="tracks" labelledBy="tracks-title" className="overflow-hidden bg-dusk/40">
-      {/* Ambient sunset light */}
-      <div aria-hidden className="ambient-orb right-[-12%] top-[-14%] size-[420px] bg-gta-pink/20" />
-      <div
-        aria-hidden
-        className="ambient-orb bottom-[-18%] left-[-10%] size-[380px] bg-electric-purple/25"
-      />
+      <SectionBackdrop src="/images/card-technology.webp" opacity={0.16} />
 
-      <SectionContainer>
+      <SectionContainer className="relative z-10">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left — sticky intro column */}
-          <Reveal className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+          <SlideIn direction="left" className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <Eyebrow index="04" label="The Challenge" />
             <h2
               id="tracks-title"
@@ -33,52 +35,57 @@ export function Tracks() {
               <span className="text-gradient-brand">BUILD REAL.</span>
             </h2>
             <p className="mt-6 max-w-md text-base leading-relaxed text-ivory/65">
-              Bring your curiosity, your crew and your most ambitious idea. Official tracks and
-              challenge statements will be announced here.
+              Pick a lane with your crew. Official challenge statements drop at the opening
+              ceremony.
             </p>
             <div className="mt-8">
-              <PillPrimary onClick={() => navigate("register")}>Get ready to register</PillPrimary>
+              <PillPrimary onClick={() => navigate("register")}>Register your crew</PillPrimary>
             </div>
-          </Reveal>
+          </SlideIn>
 
           {/* Right — track index */}
-          <Reveal className="lg:col-span-7" delay={0.12}>
-            <div className="flex items-center justify-between gap-4">
-              <span className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/45">
-                INNOVATEX 6.0 / TRACKS
-              </span>
-              <span className="rounded-full border border-sunset-orange/40 bg-sunset-orange/10 px-3 py-1 font-hud text-[10px] font-semibold tracking-[0.24em] text-sunset-orange">
-                ANNOUNCING SOON
-              </span>
-            </div>
-
-            <ul className="mt-4">
+          <div className="lg:col-span-7">
+            <ul>
               {tracks.map((track, i) => (
-                <li
+                <SlideIn
                   key={track.id}
-                  className="group flex items-center gap-5 border-b border-ivory/10 py-5 first:border-t"
+                  direction={i % 2 === 0 ? "left" : "right"}
+                  delay={0.05 * i}
+                  distance={64}
                 >
-                  <span
-                    className="font-hud text-sm font-semibold"
-                    style={{ color: track.accent }}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display text-xl font-black uppercase tracking-tight text-ivory/85 transition group-hover:text-ivory sm:text-2xl">
-                    {track.title}
-                  </h3>
-                  <ArrowUpRight
-                    className="ml-auto size-5 shrink-0 text-ivory/35 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sunset-orange"
-                    aria-hidden
-                  />
-                </li>
+                  <li className="group relative flex items-center gap-5 border-b border-ivory/10 py-6 first:border-t">
+                    <span
+                      aria-hidden
+                      className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-gradient-to-b from-gta-orange to-neon-pink transition-transform duration-500 group-hover:scale-y-100"
+                    />
+                    <span
+                      className="font-hud text-sm font-semibold"
+                      style={{ color: track.accent }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-xl font-black uppercase tracking-tight text-ivory/85 transition group-hover:text-ivory sm:text-2xl">
+                        {track.title}
+                      </h3>
+                      <p className="mt-1 truncate text-sm text-ivory/50 transition group-hover:text-ivory/70">
+                        {track.description}
+                      </p>
+                    </div>
+                    <span
+                      className="ml-auto hidden h-2 w-2 shrink-0 rounded-full sm:block"
+                      style={{ backgroundColor: track.accent }}
+                      aria-hidden
+                    />
+                  </li>
+                </SlideIn>
               ))}
             </ul>
 
             <p className="mt-6 font-hud text-[10px] uppercase tracking-[0.28em] text-ivory/40">
               Teams of 2–5 · Open to all departments · ₹500 per team
             </p>
-          </Reveal>
+          </div>
         </div>
       </SectionContainer>
     </Section>

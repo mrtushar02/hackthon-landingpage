@@ -1,7 +1,7 @@
 "use client";
 
 import { organizers, patrons } from "@/lib/content/event-data";
-import { Eyebrow, Reveal, Section, SectionContainer } from "../shared";
+import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
 
 function initials(name: string) {
   return name
@@ -12,14 +12,16 @@ function initials(name: string) {
 }
 
 /**
- * THE CREW — organizer monogram cards with tap-to-call contacts,
- * plus a patrons strip at the bottom.
+ * THE CREW — organizer monogram cards glide in alternately from each
+ * side over a faint Odisha-culture backdrop; patrons strip at the bottom.
  */
 export function Team() {
   return (
-    <Section id="team" labelledBy="team-title">
-      <SectionContainer>
-        <Reveal>
+    <Section id="team" labelledBy="team-title" className="overflow-hidden">
+      <SectionBackdrop src="/images/odisha-textile.webp" opacity={0.14} />
+
+      <SectionContainer className="relative z-10">
+        <SlideIn direction="up">
           <Eyebrow index="09" label="The Crew" />
           <h2
             id="team-title"
@@ -29,15 +31,18 @@ export function Team() {
             <br />
             <span className="text-gradient-pink-blue">ORGANIZERS.</span>
           </h2>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/65">
-            The student committee running InnovateX 6.0 — reach out anytime.
-          </p>
-        </Reveal>
+        </SlideIn>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {organizers.map((person, i) => (
-            <Reveal key={person.id} delay={i * 0.05} className="h-full">
-              <div className="glass flex h-full flex-col rounded-2xl p-5">
+            <SlideIn
+              key={person.id}
+              direction={i % 2 === 0 ? "left" : "right"}
+              delay={0.04 * i}
+              distance={64}
+              className="h-full"
+            >
+              <div className="glass group flex h-full flex-col rounded-2xl p-5 transition duration-300 hover:-translate-y-1">
                 <span className="glass-chip flex size-11 items-center justify-center rounded-full font-display text-sm font-black text-ivory/85">
                   {initials(person.name)}
                 </span>
@@ -55,11 +60,11 @@ export function Team() {
                   {person.contact}
                 </a>
               </div>
-            </Reveal>
+            </SlideIn>
           ))}
         </div>
 
-        <Reveal delay={0.15}>
+        <SlideIn direction="up" delay={0.15}>
           <div className="glass-lg mt-10 rounded-3xl p-6">
             <p className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/50">PATRONS</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
@@ -71,7 +76,7 @@ export function Team() {
               ))}
             </div>
           </div>
-        </Reveal>
+        </SlideIn>
       </SectionContainer>
     </Section>
   );

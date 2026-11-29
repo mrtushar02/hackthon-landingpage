@@ -138,28 +138,28 @@ export const welcomeCards: WelcomeCard[] = [
     title: "Innovation",
     accent: "#ff9b58",
     description: "Bold ideas turned into working prototypes in one weekend.",
-    image: "/images/card-innovation.png",
+    image: "/images/card-innovation.webp",
   },
   {
     id: "technology",
     title: "Technology",
     accent: "#7fd4e0",
     description: "AI, platforms and the tools that shape tomorrow.",
-    image: "/images/card-technology.png",
+    image: "/images/card-technology.webp",
   },
   {
     id: "collaboration",
     title: "Collaboration",
     accent: "#7ef29d",
     description: "Find your crew, share skills and build together.",
-    image: "/images/card-collaboration.png",
+    image: "/images/card-collaboration.webp",
   },
   {
     id: "experience",
     title: "Experience",
     accent: "#e15aa8",
     description: "A weekend of building, mentorship and exploration.",
-    image: "/images/card-experience.png",
+    image: "/images/card-experience.webp",
   },
 ];
 
@@ -399,25 +399,25 @@ export const destinations: Destination[] = [
     id: "puri",
     name: "Puri Coastline",
     line: "Sea breeze · Golden hour · Heritage",
-    image: "/images/odisha-coast.png",
+    image: "/images/odisha-coast.webp",
   },
   {
     id: "ekamra",
     name: "Ekamra Heritage",
     line: "Temple silhouettes · Old town",
-    image: "/images/odisha-lingaraj.png",
+    image: "/images/odisha-lingaraj.webp",
   },
   {
     id: "culture",
     name: "Odisha Culture",
     line: "Craft · Food · Local stories",
-    image: "/images/odisha-textile.png",
+    image: "/images/odisha-textile.webp",
   },
   {
     id: "giet",
     name: "GIET Campus",
     line: "The destination · InnovateX HQ",
-    image: "/images/region-campus.png",
+    image: "/images/region-campus.webp",
     tall: true,
   },
 ];
@@ -433,21 +433,21 @@ export const journeyRegions: JourneyRegion[] = [
     name: "The Coastal Run",
     description:
       "Palm-lined highway, the Bay of Bengal on your right and golden hour over the water.",
-    image: "/images/region-coast.png",
+    image: "/images/region-coast.webp",
   },
   {
     id: "puri",
     chapter: "02",
     name: "The Sacred City",
     description: "Puri — ancient spires over golden sands, a millennium of living heritage.",
-    image: "/images/region-puri.png",
+    image: "/images/region-puri.webp",
   },
   {
     id: "bhubaneswar",
     chapter: "03",
     name: "The Temple City",
     description: "Bhubaneswar's old town at dusk — stone towers over city lights.",
-    image: "/images/region-bhubaneswar.png",
+    image: "/images/region-bhubaneswar.webp",
   },
   {
     id: "campus",
@@ -455,7 +455,7 @@ export const journeyRegions: JourneyRegion[] = [
     name: "The Innovation Campus",
     description:
       "GIET, Baniatangi — the final stop. Where ideas meet mentors, stages and the judges' table.",
-    image: "/images/region-campus.png",
+    image: "/images/region-campus.webp",
   },
 ];
 
@@ -479,27 +479,27 @@ export const demoAnnouncements = [
   {
     id: "demo-1",
     category: "EVENT UPDATE",
-    title: "The next chapter of innovation begins here",
+    title: "InnovateX 6.0 lands at GIET Baniatangi",
     description:
-      "InnovateX 6.0 lands at GIET Baniatangi on 13–14 March 2026. Team registration is open — lock your slot early.",
+      "13–14 March 2026 · 30-hour build. Team registration is open — 2–5 members, ₹500 per team. Lock your slot early.",
     date: "Recently announced",
     priority: "HIGH" as const,
   },
   {
     id: "demo-2",
-    category: "OPEN WORLD",
-    title: "Odisha is your playground",
+    category: "REGISTRATION",
+    title: "Registrations close 11 March",
     description:
-      "Travel from the coast to heritage streets and discover the InnovateX campus destination — the playable world is live in your browser.",
+      "Pick your track, form your crew and secure your team slot before the window shuts. Challenge statements drop at the opening ceremony.",
     date: "Recently announced",
     priority: "NORMAL" as const,
   },
   {
     id: "demo-3",
     category: "BUILD TOGETHER",
-    title: "Bring your boldest idea",
+    title: "₹2,00,000 prize pool on the line",
     description:
-      "Gather your team, choose a track and get ready to turn a problem into a prototype. Challenge statements release at the opening ceremony.",
+      "Winners and runners-up crowned across every theme. Bring your boldest idea and demo it on the main stage.",
     date: "Recently announced",
     priority: "NORMAL" as const,
   },

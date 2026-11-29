@@ -111,8 +111,4 @@ export interface AdminStats {
   POST   /api/admin/login              body: { code: string }
                                       → { ok: true, token } | { ok: false }
         Demo admin access code: "INNOVATEX6" (mock auth — documented, not real security)
-
-  POST   /api/ai/chat                  body: { messages: {role, content}[] }
-                                      → { ok: true, reply: string }
-        "Nova" — AI event concierge powered by z-ai-web-dev-sdk (LLM skill).
 */

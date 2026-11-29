@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRoute } from "@/lib/router";
-import { NovaConcierge } from "@/components/shell/nova-concierge";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 
 function ViewLoader() {
@@ -67,9 +66,6 @@ export function Shell() {
       {route.view === "login" && <LoginPage />}
       {route.view === "participant" && <ParticipantPage />}
       {route.view === "admin" && <AdminView />}
-      {route.view !== "opening" && route.view !== "world" && route.view !== "admin" && (
-        <NovaConcierge />
-      )}
     </>
   );
 }
