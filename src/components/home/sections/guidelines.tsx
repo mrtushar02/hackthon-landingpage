@@ -18,7 +18,7 @@ import {
   submissionProcess,
   type GuidelineCard,
 } from "@/lib/content/event-data";
-import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
+import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 const GUIDELINE_ICONS: Record<string, LucideIcon> = {
   users: Users,
@@ -40,6 +40,7 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
       tilt={fromLeft ? -1.2 : 1.2}
       className="h-full"
     >
+      <TiltCard className="h-full" max={5}>
       <article className="glass glass-sheen group relative flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-ivory/[0.06]">
         <span
           aria-hidden
@@ -80,6 +81,7 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
           />
         </span>
       </article>
+      </TiltCard>
     </SlideIn>
   );
 }

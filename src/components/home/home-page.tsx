@@ -19,10 +19,11 @@ import { Tracks } from "./sections/tracks";
 
 /**
  * INNOVATEX 6.0 — public homepage.
- * GTA6 Vice-sunset identity in pure liquid glass: cinematic hero (untouched),
- * sunset marquee, numbered story chapters (01–10) with scroll-driven motion,
- * the open world (with About Us + Contact panels) and the endless gallery
- * landing after the partners, followed by crew, home base and final CTA.
+ * GTA6 Vice-sunset identity in pure liquid glass: cinematic hero with the
+ * shatter-glass INNOVATEX 6.0 headline, sunset marquee, numbered story
+ * chapters (01–10) with 3D scroll-driven motion, the open world (with
+ * About Us + Contact panels) and the endless gallery landing after the
+ * partners, followed by crew, home base and final CTA.
  */
 export function HomePage() {
   return (

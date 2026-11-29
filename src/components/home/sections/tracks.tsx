@@ -6,6 +6,7 @@ import { tracks } from "@/lib/content/event-data";
 import {
   Eyebrow,
   PillPrimary,
+  Reveal3D,
   Section,
   SectionBackdrop,
   SectionContainer,
@@ -52,7 +53,8 @@ export function Tracks() {
             </p>
 
             {/* Coming-soon seal */}
-            <div className="glass-lg glass-sheen mt-8 max-w-md rounded-3xl p-5">
+            <Reveal3D delay={0.18} className="mt-8 max-w-md">
+              <div className="glass-lg glass-sheen rounded-3xl p-5">
               <div className="flex items-center gap-4">
                 <span className="relative flex size-12 shrink-0 items-center justify-center">
                   <span
@@ -69,7 +71,7 @@ export function Tracks() {
                   </p>
                   <p className="mt-1 flex items-center gap-2 text-sm text-ivory/70">
                     <CalendarClock className="size-4 shrink-0 text-sunset-orange" aria-hidden />
-                    Unlocks 13 March 2026 · Opening ceremony
+                    Unlocks 13 March 2027 · Opening ceremony
                   </p>
                 </div>
               </div>
@@ -80,7 +82,8 @@ export function Tracks() {
               <p className="mt-3 font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory/45">
                 Statements for all four tracks · Released live on stage
               </p>
-            </div>
+              </div>
+            </Reveal3D>
 
             <div className="mt-8">
               <PillPrimary onClick={() => navigate("register")}>Register your crew</PillPrimary>

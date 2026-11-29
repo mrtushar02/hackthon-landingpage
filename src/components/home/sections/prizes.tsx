@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Award, Medal, Trophy, type LucideIcon } from "lucide-react";
 import { judgingCriteria, prizes } from "@/lib/content/event-data";
 import { Counter } from "@/components/ui/counter";
-import { EASE, Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
+import { EASE, Eyebrow, Reveal3D, Section, SectionBackdrop, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 const PRIZE_ICONS: LucideIcon[] = [Trophy, Medal, Award];
 /** Podium order — center card elevated, sides flanking lower. */
@@ -60,11 +60,12 @@ export function Prizes() {
                 delay={center ? 0.1 : 0.18}
                 className={center ? "sm:order-2" : position === 0 ? "sm:order-1" : "sm:order-3"}
               >
+                <TiltCard className="h-full" max={7}>
                 <div
                   className={
                     center
-                      ? "glass-lg glass-sheen relative rounded-3xl p-7 sm:-translate-y-6"
-                      : "glass relative rounded-3xl p-6"
+                      ? "glass-lg glass-sheen relative h-full rounded-3xl p-7 sm:-translate-y-6"
+                      : "glass relative h-full rounded-3xl p-6"
                   }
                 >
                   {center && (
@@ -102,14 +103,15 @@ export function Prizes() {
                     {prize.category}
                   </p>
                 </div>
+                </TiltCard>
               </SlideIn>
             );
           })}
         </div>
 
         {/* Judging criteria */}
-        <SlideIn direction="up" delay={0.15}>
-          <div className="glass-lg mx-auto mt-12 max-w-3xl rounded-3xl p-6 sm:p-7">
+        <Reveal3D delay={0.15} className="mx-auto mt-12 max-w-3xl">
+          <div className="glass-lg rounded-3xl p-6 sm:p-7">
             <span className="font-hud text-[10px] uppercase tracking-[0.3em] text-ivory/50">
               JUDGING CRITERIA
             </span>
@@ -141,7 +143,7 @@ export function Prizes() {
               ))}
             </div>
           </div>
-        </SlideIn>
+        </Reveal3D>
       </SectionContainer>
     </Section>
   );

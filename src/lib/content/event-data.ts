@@ -1,7 +1,7 @@
 /**
  * INNOVATEX 6.0 — configurable event content.
  * Facts follow the InnovateX series at GIET Baniatangi:
- * 30-hour format, 13–14 March 2026, teams of 2–5, ₹500 per team.
+ * 30-hour format, 13–14 March 2027, teams of 2–5, ₹500 per team.
  * Organizers can update any value here (or via the admin panel)
  * without touching UI components.
  */
@@ -187,8 +187,8 @@ export const eventConfig = {
     "InnovateX 6.0 brings the energy of an open-world adventure to a real-world innovation challenge at GIET. Discover Odisha-inspired destinations, connect with builders and make your mark.",
   venue: "GIET Campus, Baniatangi, Odisha",
   registrationOpen: true,
-  dates: "13–14 March 2026",
-  deadline: "11 March 2026",
+  dates: "13–14 March 2027",
+  deadline: "11 March 2027",
   mode: "30-hour hackathon",
   fee: "₹500 per team",
   teamSize: "Teams of 2–5",
@@ -243,7 +243,7 @@ export const tracks: EventTrack[] = [
     icon: "brain-circuit",
     accent: "#ff9b58",
     problemStatements: [
-      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2027.",
     ],
     eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
@@ -256,7 +256,7 @@ export const tracks: EventTrack[] = [
     icon: "leaf",
     accent: "#7ef29d",
     problemStatements: [
-      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2027.",
     ],
     eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
@@ -269,7 +269,7 @@ export const tracks: EventTrack[] = [
     icon: "globe",
     accent: "#e15aa8",
     problemStatements: [
-      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2027.",
     ],
     eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
@@ -281,7 +281,7 @@ export const tracks: EventTrack[] = [
     icon: "rocket",
     accent: "#8d47e8",
     problemStatements: [
-      "Official challenge statement releases at the opening ceremony — 13 March 2026.",
+      "Official challenge statement releases at the opening ceremony — 13 March 2027.",
     ],
     eligibility: "Teams of 2–5 · Open to all departments",
     active: true,
@@ -309,7 +309,7 @@ export const schedule: ScheduleItem[] = [
   },
   {
     id: "s2",
-    day: "Thu, 12 March 2026",
+    day: "Fri, 12 March 2027",
     startTime: "07:00 PM",
     endTime: "—",
     activity: "Problem Statement Release",
@@ -319,7 +319,7 @@ export const schedule: ScheduleItem[] = [
   },
   {
     id: "s3",
-    day: "Fri, 13 March 2026",
+    day: "Sat, 13 March 2027",
     startTime: "09:00 AM",
     endTime: "10:00 AM",
     activity: "Opening Ceremony & Team Formations",
@@ -329,7 +329,7 @@ export const schedule: ScheduleItem[] = [
   },
   {
     id: "s4",
-    day: "Fri, 13 March 2026",
+    day: "Sat, 13 March 2027",
     startTime: "10:00 AM",
     endTime: "—",
     activity: "Innovation Begins!",
@@ -349,7 +349,7 @@ export const schedule: ScheduleItem[] = [
   },
   {
     id: "s6",
-    day: "Sat, 14 March 2026",
+    day: "Sun, 14 March 2027",
     startTime: "04:00 PM",
     endTime: "—",
     activity: "Awards & Closing",
@@ -673,7 +673,7 @@ export const demoAnnouncements = [
     category: "EVENT UPDATE",
     title: "InnovateX 6.0 lands at GIET Baniatangi",
     description:
-      "13–14 March 2026 · 30-hour build. Team registration is open — 2–5 members, ₹500 per team. Lock your slot early.",
+      "13–14 March 2027 · 30-hour build. Team registration is open — 2–5 members, ₹500 per team. Lock your slot early.",
     date: "Recently announced",
     priority: "HIGH" as const,
   },

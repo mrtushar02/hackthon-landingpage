@@ -45,7 +45,7 @@ export function FinalCta() {
         className="relative z-10 mx-auto max-w-3xl px-6 py-28 text-center sm:py-36"
       >
         <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.42em] text-ivory/55">
-          13–14 MARCH 2026 · GIET BANIATANGI
+          13–14 MARCH 2027 · GIET BANIATANGI
         </p>
         <h2
           id="final-cta-title"

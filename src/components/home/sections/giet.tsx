@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
-import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
+import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 /**
  * THE HOME BASE — campus photograph flying in from the left under
@@ -25,6 +25,7 @@ export function Giet() {
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left — parallax campus panel */}
           <SlideIn direction="left" distance={110} className="lg:col-span-6">
+            <TiltCard max={4}>
             <div className="glass-lg relative overflow-hidden rounded-[2rem] p-2">
               <div className="relative overflow-hidden rounded-[1.7rem]">
                 { }
@@ -52,6 +53,7 @@ export function Giet() {
                 </div>
               </div>
             </div>
+            </TiltCard>
           </SlideIn>
 
           {/* Right — venue intro */}

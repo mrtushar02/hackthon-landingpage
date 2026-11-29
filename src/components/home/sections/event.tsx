@@ -4,6 +4,7 @@ import { CalendarDays, MapPin, Ticket, Timer, Trophy, Users, type LucideIcon } f
 import { welcomeCards, eventConfig } from "@/lib/content/event-data";
 import {
   Eyebrow,
+  Reveal3D,
   Section,
   SectionBackdrop,
   SectionContainer,
@@ -14,7 +15,7 @@ import {
 /** Hackathon fact sheet — the hard numbers of InnovateX 6.0. */
 const FACTS: { icon: LucideIcon; label: string; value: string }[] = [
   { icon: Timer, label: "Format", value: eventConfig.mode },
-  { icon: CalendarDays, label: "Dates", value: "13 – 14 March 2026" },
+  { icon: CalendarDays, label: "Dates", value: "13 – 14 March 2027" },
   { icon: MapPin, label: "Venue", value: "GIET Baniatangi, Odisha" },
   { icon: Users, label: "Team", value: eventConfig.teamSize },
   { icon: Ticket, label: "Entry", value: eventConfig.fee },
@@ -122,7 +123,8 @@ export function EventWhy() {
         </div>
 
         {/* Fact sheet — the hackathon details */}
-        <div className="glass-lg mt-12 rounded-[2rem] p-6 sm:p-8">
+        <Reveal3D delay={0.1}>
+          <div className="glass-lg mt-12 rounded-[2rem] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/50">
               THE FACT SHEET
@@ -156,7 +158,8 @@ export function EventWhy() {
               );
             })}
           </div>
-        </div>
+          </div>
+        </Reveal3D>
       </SectionContainer>
     </Section>
   );

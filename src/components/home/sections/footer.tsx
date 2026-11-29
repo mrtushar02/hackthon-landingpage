@@ -104,7 +104,7 @@ export function SiteFooter() {
 
         {/* Row 2 — legal + back to top */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 sm:flex-row">
-          <p className="text-xs text-ivory/45">© 2026 INNOVATEX 6.0 · GIET_ODISHA</p>
+          <p className="text-xs text-ivory/45">© 2027 INNOVATEX 6.0 · GIET_ODISHA</p>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

@@ -260,7 +260,7 @@ export function TiltCard({
   };
 
   return (
-    <div className="card-3d" onPointerMove={onMove} onPointerLeave={reset}>
+    <div className="card-3d h-full" onPointerMove={onMove} onPointerLeave={reset}>
       <motion.div
         ref={ref}
         className={cn("card-3d-inner h-full", className)}
@@ -303,7 +303,7 @@ export function SlideIn({
 
   const initial =
     direction === "up"
-      ? { opacity: 0, y: distance, scale: 0.965 }
+      ? { opacity: 0, y: distance, scale: 0.965, rotateX: 16 }
       : {
           opacity: 0,
           x: direction === "left" ? -distance : distance,
@@ -313,7 +313,7 @@ export function SlideIn({
 
   const target =
     direction === "up"
-      ? { opacity: 1, y: 0, scale: 1 }
+      ? { opacity: 1, y: 0, scale: 1, rotateX: 0 }
       : { opacity: 1, x: 0, rotate: 0, scale: 1 };
 
   return (
@@ -323,6 +323,39 @@ export function SlideIn({
       whileInView={target}
       viewport={{ once, margin: "-60px 0px -60px 0px" }}
       transition={{ duration: 0.9, delay, ease: EASE }}
+      style={{ transformPerspective: 1100 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Reveal3D — perspective flip-up reveal for hero cards. Content settles
+ * out of a tilted plane (rotateX + scale + rise) as it enters the
+ * viewport — the GTA6 menu-card feel. Plays once, respects reduced motion.
+ */
+export function Reveal3D({
+  children,
+  className,
+  delay = 0,
+  tilt = 22,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  tilt?: number;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 56, rotateX: -tilt, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-70px 0px -70px 0px" }}
+      transition={{ duration: 0.95, delay, ease: EASE }}
+      style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
     >
       {children}
     </motion.div>
