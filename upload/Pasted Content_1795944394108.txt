@@ -1,0 +1,2640 @@
+# INNOVATEX 6.0 — ULTIMATE MASTER DEVELOPMENT PROMPT
+## Cinematic 3D Open-World Hackathon Website | Odisha × Next-Generation Gaming Experience
+
+---
+
+# PART 01 — PROJECT IDENTITY AND VISION
+
+You are working as a senior multidisciplinary product development team consisting of:
+
+- Senior Web Game Developer
+- Three.js / WebGL Engineer
+- React Three Fiber Developer
+- 3D Environment Artist
+- Character Modelling and Rigging Artist
+- Vehicle Physics Developer
+- Cinematic Director
+- Motion Graphics Designer
+- UI/UX Architect
+- Frontend Software Architect
+- Performance Optimization Engineer
+- QA Engineer
+
+Your responsibility is to design and implement a complete, production-quality frontend for **INNOVATEX 6.0**, a next-generation college hackathon website.
+
+This is not a conventional hackathon website.
+
+The website must combine three experiences:
+
+1. A premium cinematic event website.
+2. An interactive third-person open-world game inspired by modern AAA open-world games.
+3. A complete hackathon management and registration platform.
+
+The experience must combine the visual atmosphere of a modern open-world crime/adventure game with the architecture, landscapes, heritage, culture and identity of Odisha, India.
+
+The visitor should feel that they are entering a living game world rather than opening an ordinary event website.
+
+The visual direction must be ambitious, immersive, cinematic, detailed and professionally executed.
+
+However, the website must remain usable, responsive, fast and functional.
+
+## Official project identity
+
+Event name: INNOVATEX 6.0
+
+Brand emblem: Supplied butterfly-shaped X logo.
+
+Brand colours:
+- Electric pink
+- Deep purple
+- Electric blue
+- Midnight navy
+- Subtle sunset orange
+- Warm ivory
+
+Brand atmosphere:
+
+THE NEXT FRONTIER
+
+Suggested campaign line:
+
+EXPLORE. REGISTER. INNOVATE.
+
+Do not invent event dates, prize amounts, registration fees, sponsor names, problem statements, team limits or official event rules.
+
+All event information must come from configurable content data, allowing the event organizers to update it later.
+
+---
+
+# PART 02 — REFERENCE ASSETS AND DESIGN INTERPRETATION
+
+Before developing anything, inspect all available project files and visual references.
+
+There are three primary visual references.
+
+### Reference A — Official butterfly X logo
+
+Use the supplied pink, purple and blue butterfly-shaped X artwork.
+
+Preserve:
+- Original silhouette.
+- Symmetry.
+- Colour distribution.
+- Glossy appearance.
+- Wing geometry.
+- Brand identity.
+
+Do not replace it with a generic butterfly.
+
+Prepare:
+- Transparent PNG version.
+- High-resolution logo.
+- SVG/vector version if available.
+- 3D butterfly interpretation for the intro.
+
+### Reference B — Protagonist illustration
+
+Use the supplied character illustration as the primary character-art direction.
+
+Preserve these features:
+
+- Young stylized Indian male.
+- Black swept hairstyle.
+- Reflective sunglasses.
+- Confident but approachable expression.
+- Dark navy embroidered kurta.
+- Ivory-white dhoti.
+- Red and white Odisha gamucha.
+- Traditional sandals.
+- Subtle wrist accessories.
+
+The character should feel like a premium video-game protagonist while retaining the traditional clothing identity.
+
+Do not convert the character into a generic Western gangster, military character or cyberpunk soldier.
+
+### Reference C — Tworst Scripts website screenshot
+
+Use the uploaded screenshot as the primary reference for the public homepage layout.
+
+Reproduce its design philosophy rather than its branding or content.
+
+Important characteristics:
+
+- Long-form vertical landing page.
+- Dark cinematic background.
+- Compact navigation bar.
+- Large hero section.
+- Character and vehicle composition.
+- Large typography.
+- Alternating content sections.
+- Image-led cards.
+- Purple and magenta atmospheric lighting.
+- Carefully spaced information blocks.
+- Premium footer.
+
+Adapt the content to InnovateX 6.0.
+
+Add a prominent **EXPLORE OPEN WORLD** button to the hero.
+
+IMPORTANT:
+
+The public homepage and the interactive 3D world must be separate experiences.
+
+Do not load the complete open world automatically in the homepage background.
+
+Load the heavy game engine only when the visitor selects Explore Open World.
+
+---
+
+# PART 03 — COMPLETE VISUAL ART DIRECTION
+
+## 3.1 Overall visual theme
+
+Build an original visual universe named:
+
+ODISHA: THE NEXT FRONTIER
+
+The visual identity should feel like:
+
+- A modern AAA open-world game.
+- A cinematic coastal adventure.
+- A premium digital event experience.
+- An Odisha-inspired urban and heritage environment.
+- A futuristic innovation festival.
+
+Use cinematic composition, controlled lighting, atmospheric depth, high-quality textures and realistic environmental proportions.
+
+The world should be stylized-realistic, not childish low-poly and not excessively photorealistic.
+
+## 3.2 Colour system
+
+Official brand palette:
+
+Midnight background: #080A14
+
+Deep navy: #10152A
+
+Purple: #6729B9
+
+Electric purple: #923DF2
+
+Neon pink: #F044A8
+
+Electric blue: #2189FF
+
+Cyan: #42C9DE
+
+Sunset orange: #FF9B58
+
+Warm ivory: #F4EFE4
+
+Use dark navy as the dominant background.
+
+Use pink and blue as controlled accents.
+
+Use orange for natural sunset lighting, event highlights and environmental warmth.
+
+Avoid making every object neon.
+
+## 3.3 Environmental lighting
+
+Create different lighting identities for different world locations.
+
+COASTAL HIGHWAY:
+- Golden sunset.
+- Warm sunlight.
+- Blue ocean reflections.
+- Palm silhouettes.
+- Orange horizon.
+- Long road shadows.
+
+PURI:
+- Warm heritage lighting.
+- Golden architectural highlights.
+- Natural stone and painted surfaces.
+- Subtle festival atmosphere.
+
+BHUBANESWAR:
+- Warm evening light.
+- Heritage architecture.
+- Street lamps.
+- Urban shadows.
+- Natural stone textures.
+
+GIET CAMPUS:
+- Modern architectural lighting.
+- Purple and cyan event illumination.
+- Attractive campus landscaping.
+- Bright registration and innovation areas.
+
+Use:
+- Directional lights.
+- Hemisphere lighting.
+- Environment maps where suitable.
+- Fog.
+- Selective bloom.
+- Ambient occlusion where affordable.
+- Realistic shadow direction.
+- Exposure control.
+
+Do not use excessive bloom that destroys textures or readability.
+
+## 3.4 Atmospheric environment effects
+
+Implement the following selectively:
+
+- Volumetric-style clouds.
+- Moving cloud shadows.
+- Atmospheric fog.
+- Ocean haze.
+- Distant mountain silhouettes where appropriate.
+- Flying birds.
+- Palm-leaf movement.
+- Animated vegetation.
+- Water reflections.
+- Dust particles.
+- Light rays.
+- Subtle wind effects.
+- Roadside ambience.
+- Fireflies or small particles in selected night scenes.
+- Daylight and sunset transitions.
+
+Environmental effects must not overwhelm the gameplay or reduce performance excessively.
+
+---
+
+# PART 04 — TWO INDEPENDENT APPLICATION PANELS
+
+Build two separate application experiences.
+
+## A. PUBLIC USER WEBSITE
+
+Main routes:
+
+/
+ /event
+ /about
+ /college
+ /odisha
+ /tracks
+ /schedule
+ /prizes
+ /sponsors
+ /announcements
+ /gallery
+ /register
+ /login
+ /participant
+ /world
+
+The homepage is the primary public-facing marketing and event information experience.
+
+The world is a dedicated playable route.
+
+## B. ADMIN APPLICATION
+
+Main routes:
+
+/admin/login
+/admin
+/admin/registrations
+/admin/teams
+/admin/participants
+/admin/tracks
+/admin/schedule
+/admin/announcements
+/admin/submissions
+/admin/sponsors
+/admin/gallery
+/admin/content
+/admin/settings
+
+The admin application must use a separate professional management dashboard.
+
+It must not inherit the open-world gameplay layout.
+
+Use a professional dark navy interface with clean data tables, charts, forms, status indicators, filters and management tools.
+
+The public user must never accidentally enter the admin experience.
+
+Prepare frontend route guards and role-based UI states, but remember that actual authorization must eventually be enforced by the backend.
+
+---
+
+# PART 05 — PUBLIC HOMEPAGE: COMPLETE DESIGN
+
+Build a long-form, cinematic homepage inspired by the uploaded Tworst Scripts reference.
+
+The page must be visually impressive without becoming cluttered.
+
+## SECTION 01 — NAVIGATION
+
+Create a compact floating navigation bar.
+
+Left:
+- Butterfly X logo.
+- INNOVATEX 6.0 wordmark.
+
+Centre:
+- Home
+- About
+- Event
+- Tracks
+- Schedule
+- Sponsors
+
+Right:
+- Participant Login.
+- Explore button or icon.
+
+Design:
+- Dark transparent glass surface.
+- Subtle backdrop blur.
+- Thin border.
+- Small active-section indicator.
+- Smooth hover animations.
+- Responsive mobile menu.
+
+The navigation should become slightly more opaque when scrolling.
+
+## SECTION 02 — CINEMATIC HERO
+
+This is the most important homepage section.
+
+Use a full-width dark atmospheric background.
+
+Composition:
+
+LEFT OR CENTRE:
+- Stylized protagonist.
+- Original Coastal GT vehicle.
+- Odisha-inspired coastal environment.
+- Palm trees.
+- Road.
+- Distant skyline or architecture.
+
+RIGHT:
+Large typography:
+
+INNOVATEX
+6.0
+
+THE NEXT FRONTIER
+
+Description:
+
+"An immersive celebration of innovation, technology, creativity and collaboration."
+
+Buttons:
+
+1. EXPLORE OPEN WORLD
+2. REGISTER NOW
+
+The protagonist and car must be the visual focal point.
+
+The vehicle should have cinematic reflections and controlled lighting.
+
+Add subtle environmental motion:
+- Moving clouds.
+- Palm-leaf animation.
+- Light particles.
+- Distant atmospheric movement.
+- Slow camera parallax.
+
+Do not make the entire homepage a heavy 3D scene.
+
+Use optimized artwork, composited layers or a lightweight scene for the hero.
+
+### Explore Open World button
+
+On click:
+1. Navigate to /world.
+2. Load the world-loading experience.
+3. Load the cinematic intro.
+4. Let the visitor skip the intro.
+5. Enter the playable world.
+
+### Register Now button
+
+On click:
+- Navigate directly to /register.
+- Do not force the user to enter the game.
+
+## SECTION 03 — WELCOME TO INNOVATEX
+
+Create four visually attractive feature cards.
+
+Card 1: INNOVATION
+- Hackathon overview.
+- Innovation-focused challenges.
+
+Card 2: TECHNOLOGY
+- Technology and development.
+- Creative problem solving.
+
+Card 3: COLLABORATION
+- Teamwork.
+- Community.
+- Networking.
+
+Card 4: EXPERIENCE
+- Event experience.
+- Campus activities.
+- Exploration.
+
+Each card should use original imagery or suitable environmental artwork.
+
+## SECTION 04 — EVENT HIGHLIGHTS
+
+Create a cinematic horizontal card section.
+
+Display configurable information:
+
+- Event highlights.
+- Hackathon format.
+- Important event activities.
+- Registration status.
+- Event milestones.
+
+Do not fabricate statistics or past achievements.
+
+## SECTION 05 — ANNOUNCEMENTS
+
+Create an announcement area with:
+
+- Latest announcement.
+- Important notice.
+- Registration updates.
+- Schedule changes.
+- Event reminders.
+
+Use:
+- Announcement category.
+- Title.
+- Description.
+- Publication date.
+- Optional image.
+- Priority.
+- Read-more interaction.
+
+Use realistic mock data until backend integration.
+
+## SECTION 06 — ABOUT INNOVATEX
+
+Use an alternating image-and-text layout.
+
+Left:
+- Cinematic image of technology, innovation or collaborative development.
+
+Right:
+- About InnovateX.
+- Event vision.
+- Purpose.
+- Opportunities.
+
+Add a subtle animated number or visual element only when actual information supports it.
+
+## SECTION 07 — ABOUT GIET
+
+Showcase the college.
+
+Content areas:
+- College introduction.
+- Campus environment.
+- Academic environment.
+- Innovation culture.
+- Student activities.
+- Campus photographs.
+
+Use actual approved GIET images when available.
+
+Do not invent official accreditation, rankings, facilities or statistics.
+
+## SECTION 08 — ODISHA HERITAGE
+
+Showcase Odisha as an important part of the identity.
+
+Use a cinematic image gallery:
+
+- Jagannath Temple, Puri.
+- Lingaraj Temple, Bhubaneswar.
+- Konark Sun Temple.
+- Chilika Lake.
+- Odisha coastline.
+- Traditional architecture.
+- Local textile patterns.
+- Cultural art.
+
+Create alternating image layouts and short informative descriptions.
+
+This section should feel like an invitation to discover Odisha.
+
+## SECTION 09 — EVENT TRACKS
+
+Build dynamic track cards.
+
+Each track must support:
+
+- Track title.
+- Description.
+- Icon or image.
+- Problem statements.
+- Eligibility information.
+- Active/inactive status.
+
+Track data must be configurable.
+
+## SECTION 10 — EVENT SCHEDULE
+
+Create a clean timeline.
+
+Support:
+- Date.
+- Start time.
+- End time.
+- Activity.
+- Description.
+- Location.
+- Status.
+
+Display upcoming activities prominently.
+
+Never invent actual event timings.
+
+## SECTION 11 — PRIZES AND REWARDS
+
+Create a premium prize showcase.
+
+Support configurable:
+- Prize title.
+- Prize amount.
+- Category.
+- Benefits.
+- Sponsor.
+- Image.
+
+If actual amounts are unavailable, use neutral placeholders rather than fake values.
+
+## SECTION 12 — SPONSORS AND PARTNERS
+
+Create a responsive logo grid.
+
+Support:
+- Sponsor logo.
+- Name.
+- Category.
+- Website.
+- Description.
+
+Use placeholder logos only when clearly labelled as placeholders.
+
+## SECTION 13 — ORGANIZING TEAM
+
+Create team profile cards.
+
+Support:
+- Profile photograph.
+- Name.
+- Role.
+- Department.
+- Social links.
+
+Do not invent real team member identities.
+
+## SECTION 14 — FOOTER
+
+Include:
+- Butterfly X logo.
+- InnovateX 6.0.
+- Navigation.
+- Contact information.
+- Social media.
+- Terms and conditions.
+- Privacy policy.
+- Copyright.
+
+Maintain the dark cinematic style.
+
+---
+
+# PART 06 — CINEMATIC INTRODUCTION: FULL EXPERIENCE
+
+The intro is a signature feature.
+
+It must feel like a professionally directed game-opening sequence.
+
+Target duration: approximately 16 seconds.
+
+Allow:
+- Skip intro.
+- Sound on/off.
+- Reduced-motion mode.
+- Direct transition to gameplay.
+
+Create a dedicated IntroController.
+
+Use a deterministic timeline so every animation occurs in the correct sequence.
+
+## SCENE 01 — THE SIGNAL
+TIME: 0–3 SECONDS
+
+Visual:
+- Almost-black screen.
+- Blurred urban night environment.
+- Defocused palm silhouettes.
+- Red and blue light reflections.
+- Subtle moving fog.
+- Distant silhouettes.
+- Very subtle camera movement.
+
+Animation:
+- Fade from black.
+- Red light sweep from left.
+- Blue light sweep from right.
+- Reflections travel across the background.
+- Slight camera push-in.
+
+Sound:
+- Low atmospheric rumble.
+- Distant city ambience.
+- Original cinematic bass impact.
+
+The lights should resemble cinematic emergency-style lighting, not depict an actual police operation.
+
+## SCENE 02 — BUTTERFLY ARRIVAL
+TIME: 3–6 SECONDS
+
+A small glowing butterfly enters from outside the viewport.
+
+Its design must match the official X logo.
+
+Flight path:
+- Begin outside the left or upper-left screen.
+- Move diagonally into the centre.
+- Use smooth easing.
+- Add subtle banking and rotation.
+- Add a glowing particle trail.
+- Reduce velocity gradually.
+
+The wings must move independently.
+
+Create an actual rigged 3D butterfly, not just a rotating flat image.
+
+## SCENE 03 — WINGS OPEN
+TIME: 6–9 SECONDS
+
+The butterfly stops at screen centre.
+
+Animation:
+- Flight velocity reaches zero.
+- Body stabilizes.
+- Wings spread symmetrically.
+- Wing surfaces emit pink, purple and blue light.
+- Particles scatter outward.
+- Small light fragments fade naturally.
+
+Align the final composition with the supplied butterfly X logo.
+
+The final logo silhouette must remain recognizable.
+
+## SCENE 04 — BRAND REVEAL
+TIME: 9–11 SECONDS
+
+Display:
+
+INNOVATEX
+
+6.0
+
+THE NEXT FRONTIER
+
+Typography:
+- Large bold uppercase.
+- Premium geometric sans-serif.
+- Controlled letter spacing.
+- Pink-to-blue colour accents.
+- Subtle metallic lighting.
+
+Animation:
+- Logo settles.
+- Text rises from a small offset.
+- Opacity increases.
+- Light sweeps across the letters.
+- Camera makes a subtle push-in.
+
+## SCENE 05 — CLOUD JOURNEY
+TIME: 11–14 SECONDS
+
+The camera moves towards the butterfly.
+
+Transition:
+- Butterfly becomes a distant light source.
+- Background dissolves into clouds.
+- Camera travels through volumetric-style cloud layers.
+- Bright sunlight appears through gaps.
+- Camera moves upwards briefly.
+- Then descends towards the world below.
+
+Use a cinematic camera path.
+
+Avoid sudden cuts.
+
+## SCENE 06 — WORLD REVEAL
+TIME: 14–16 SECONDS
+
+Clouds open.
+
+Reveal:
+- Odisha coastline.
+- Road.
+- Palm trees.
+- Sunset.
+- Stylized protagonist.
+- Parked Coastal GT.
+
+Camera moves behind the character.
+
+The camera gradually becomes the gameplay follow camera.
+
+HUD elements fade in.
+
+Player controls activate only when the transition finishes.
+
+IMPORTANT:
+
+Do not allow the player to move during the cinematic.
+
+The intro must be fully skippable without leaving incomplete animation state or hidden controls.
+
+### INTRO TECHNICAL IMPLEMENTATION
+
+Use:
+- GSAP for DOM animation.
+- Three.js for 3D animation.
+- AnimationMixer for butterfly movement.
+- Dedicated cinematic camera.
+- Particle effects.
+- Shader-based glow where practical.
+- AudioController.
+- Timeline markers.
+
+Use original or licensed sound assets only.
+
+---
+
+# PART 07 — PROTAGONIST: COMPLETE CHARACTER SPECIFICATION
+
+Create the primary player character using the supplied illustration.
+
+The character is the face of the InnovateX world.
+
+## 7.1 Character identity
+
+Character type:
+Stylized young Indian male protagonist.
+
+Target height:
+Approximately 1.75 metres.
+
+Visual identity:
+- Black swept hairstyle.
+- Reflective sunglasses.
+- Defined facial silhouette.
+- Natural stylized body proportions.
+- Navy embroidered kurta.
+- Ivory dhoti.
+- Red-white gamucha.
+- Traditional sandals.
+- Wrist accessories.
+
+Expression:
+Confident, calm, adventurous and approachable.
+
+The character must look like the same person from all angles.
+
+## 7.2 Clothing detail
+
+KURTA:
+- Deep navy base.
+- Traditional Odisha-inspired geometric embroidery.
+- Detailed collar.
+- Long sleeves with rolled or fitted cuffs.
+- Natural fabric folds.
+- Slight movement while walking.
+
+DHOTI:
+- Ivory white.
+- Red woven border.
+- Proper cloth folds.
+- Natural knee and leg deformation.
+- Consistent appearance during running and sitting.
+
+GAMUCHA:
+- White base.
+- Red traditional pattern.
+- Placed over the shoulder.
+- Slight secondary movement.
+- Must not clip excessively into the body.
+
+SANDALS:
+- Traditional brown footwear.
+- Visible straps.
+- Proper foot attachment.
+
+SUNGLASSES:
+- Dark reflective lenses.
+- Controlled environmental reflections.
+- Must not obscure the facial silhouette.
+
+## 7.3 Character modelling requirements
+
+Create:
+- Full humanoid mesh.
+- Clean topology.
+- UV mapping.
+- PBR materials.
+- Humanoid skeleton.
+- Rigged clothing.
+- Secondary cloth bones.
+- LOD variants.
+
+Target primary model budget:
+Approximately 25K–45K triangles, subject to actual visual and performance testing.
+
+Export as GLB.
+
+## 7.4 Character animation library
+
+Implement:
+
+IDLE:
+- Natural breathing.
+- Slight body weight shifting.
+- Subtle head movement.
+- Natural arm position.
+- Gamucha movement.
+
+WALK:
+- Proper leg movement.
+- Opposite arm movement.
+- Foot-ground contact.
+- Smooth transitions.
+
+JOG:
+- Faster movement.
+- Natural torso inclination.
+- More dynamic arm movement.
+
+SPRINT:
+- Forward body inclination.
+- Faster stride.
+- More energetic movement.
+- Controlled cloth motion.
+
+TURN:
+- Smooth left/right turning.
+- Character rotation follows movement direction.
+
+INTERACT:
+- Character looks at the object.
+- Small hand gesture.
+- Natural stopping pose.
+
+LOOK AROUND:
+- Head movement.
+- Upper-body rotation.
+- Short idle interaction.
+
+ENTER VEHICLE:
+- Walk towards driver door.
+- Face the vehicle.
+- Open door.
+- Lower body into the seat.
+- Move hands to steering wheel.
+- Close door.
+
+EXIT VEHICLE:
+- Stop.
+- Open driver door.
+- Move out.
+- Stand beside vehicle.
+- Close door.
+
+All animations must blend without visible snapping.
+
+## 7.5 Character controller
+
+Use:
+- Rapier capsule collider.
+- Ground detection.
+- Slope handling.
+- Gravity.
+- Collision detection.
+- Step handling.
+- Movement acceleration.
+- Movement damping.
+
+Walking speed should feel natural.
+
+Sprinting must feel responsive.
+
+Prevent:
+- Falling through roads.
+- Sliding on flat surfaces.
+- Getting trapped in walls.
+- Walking through vehicles.
+- Unexpected movement during interaction.
+
+Use a dedicated controller that separates physical movement from visual animation.
+
+---
+
+# PART 08 — VEHICLE: ORIGINAL COASTAL GT
+
+Create an original premium vehicle for the protagonist.
+
+Vehicle name:
+COASTAL GT
+
+The vehicle should look like a modern retro-inspired grand touring coupe.
+
+It must not copy a real manufacturer's exact design or any existing GTA vehicle.
+
+## 8.1 Exterior design
+
+Colour:
+Midnight blue.
+
+Accents:
+- Cyan reflections.
+- Subtle magenta light details.
+- Metallic paint.
+- Dark glass.
+- Premium wheel design.
+
+Body:
+- Low sporty stance.
+- Long bonnet.
+- Smooth aerodynamic roof.
+- Four wheels.
+- Rear light strip.
+- Original grille.
+- Distinctive headlights.
+- Premium bumper.
+
+## 8.2 Vehicle details
+
+Model these parts separately:
+
+- Chassis.
+- Body.
+- Bonnet.
+- Front bumper.
+- Rear bumper.
+- Four wheels.
+- Front steering joints.
+- Steering wheel.
+- Driver seat.
+- Passenger seat.
+- Driver door.
+- Passenger door.
+- Windows.
+- Headlights.
+- Brake lights.
+- Indicators.
+- Mirrors.
+
+Use correct pivots for animated doors and wheels.
+
+## 8.3 Vehicle animation
+
+Implement:
+- Wheel rotation.
+- Front wheel steering.
+- Brake-light activation.
+- Indicator blinking.
+- Headlight toggle.
+- Suspension response.
+- Body pitch during acceleration and braking.
+- Subtle vehicle vibration at speed.
+- Steering wheel rotation.
+
+## 8.4 Vehicle driving physics
+
+Use a stable arcade driving model.
+
+Prefer a Rapier-compatible raycast vehicle implementation after verifying the installed API.
+
+Fallback:
+- Single rigidbody chassis.
+- Custom wheel and steering simulation.
+- Ground detection.
+- Collision response.
+- Controlled acceleration and braking.
+
+Controls:
+
+W = Accelerate.
+
+S = Brake / Reverse.
+
+A = Steer left.
+
+D = Steer right.
+
+SPACE = Handbrake.
+
+E = Exit.
+
+Add:
+- Speed display.
+- Gear indication if practical.
+- Vehicle camera.
+- Collision detection.
+- Road boundaries.
+- Responsive handling.
+
+The vehicle must feel fun and predictable.
+
+Do not attempt expensive professional motorsport simulation.
+
+## 8.5 Vehicle camera
+
+Use:
+- Rear third-person follow camera.
+- Slight elevated angle.
+- Smooth camera damping.
+- Look-ahead.
+- Speed-based camera response.
+- Collision-aware camera distance.
+
+The camera must not pass through buildings or terrain.
+
+---
+
+# PART 09 — CHARACTER AND VEHICLE INTERACTION
+
+This is a critical gameplay feature.
+
+Create one interaction controller.
+
+When the player approaches the Coastal GT:
+
+Display:
+
+E — ENTER VEHICLE
+
+On interaction:
+
+1. Disable walking controls.
+2. Rotate the protagonist towards the driver door.
+3. Move towards the door.
+4. Open the driver door.
+5. Play the entry animation.
+6. Attach the character to the driver seat.
+7. Move hands towards steering wheel.
+8. Close the door.
+9. Transition the camera.
+10. Enable vehicle control.
+11. Set game state to DRIVING.
+
+Exit:
+
+1. Check vehicle speed.
+2. Require safe stopping.
+3. Disable vehicle input.
+4. Open driver door.
+5. Detach character from seat.
+6. Play exit animation.
+7. Place character beside vehicle.
+8. Close the door.
+9. Transition to walking camera.
+10. Restore character controls.
+
+Ensure the character cannot exit while the vehicle is moving at an unsafe speed.
+
+No simultaneous driving and walking inputs.
+
+---
+
+# PART 10 — ODISHA OPEN-WORLD ENVIRONMENT
+
+## 10.1 World concept
+
+World title:
+
+ODISHA — THE NEXT FRONTIER
+
+Build a hybrid open world.
+
+The player should be able to travel by:
+- Walking.
+- Driving.
+
+The world consists of:
+
+1. Connected main roads.
+2. Scenic coastal sections.
+3. Detailed heritage districts.
+4. Modern urban environments.
+5. A detailed GIET campus destination.
+
+Do not build a geographically exact full state map.
+
+Create a gameplay-scaled representation inspired by real Odisha locations.
+
+The geography may be compressed, but the environment must preserve recognizable landmark identity.
+
+## 10.2 World regions
+
+### REGION 01 — COASTAL HIGHWAY
+
+This is the initial playable spawn region.
+
+Visual atmosphere:
+- Wide coastal road.
+- Ocean on one side.
+- Tropical palms.
+- Warm sunset.
+- Roadside vegetation.
+- Distant coastal structures.
+- Small roadside buildings.
+- Natural road markings.
+- Street lights.
+- Cinematic sky.
+
+Details:
+- Ocean waves.
+- Reflections.
+- Moving palm leaves.
+- Roadside signs.
+- Birds.
+- Occasional parked vehicles.
+- Coastal road barriers.
+- Small viewpoints.
+
+Gameplay:
+- Spawn protagonist.
+- Introduce movement.
+- Show Coastal GT.
+- Allow walking.
+- Allow driving.
+- Display first navigation objective.
+
+First objective:
+
+EXPLORE THE COAST.
+
+The player can follow the road or explore nearby roadside areas.
+
+### REGION 02 — PURI HERITAGE DISTRICT
+
+Create a recognizable exterior environment inspired by Puri.
+
+Main attraction:
+Jagannath Temple.
+
+Architectural characteristics:
+- Tall traditional temple silhouette.
+- Kalinga-style architectural character.
+- Towering shikhara.
+- Appropriate exterior compound.
+- Stone textures.
+- Traditional surroundings.
+- Local street environment.
+
+Additional environmental details:
+- Roadside shops.
+- Traditional signboards.
+- Local streets.
+- Decorative flags where appropriate.
+- Natural crowd ambience if crowd assets are available.
+- Local architectural details.
+
+Lighting:
+Warm golden heritage atmosphere.
+
+Gameplay attractions:
+- Landmark discovery marker.
+- Information board.
+- Screenshot viewpoint.
+- Photo mode.
+- Fast-travel marker.
+
+Cultural respect:
+Do not create disrespectful interactions.
+Do not treat sacred rituals as entertainment mechanics.
+Do not make entering restricted temple areas a gameplay objective.
+Prioritize exterior architecture and public surroundings.
+
+When the player approaches the landmark, display:
+
+JAGANNATH TEMPLE
+PURI — ODISHA
+
+Offer an optional information overlay.
+
+### REGION 03 — COASTAL CONNECTOR
+
+Build the transition between the coastal region and the urban heritage environment.
+
+Environment:
+- Long connected road.
+- Green landscape.
+- Palm trees.
+- Local vegetation.
+- Roadside structures.
+- Small bridges where appropriate.
+- Distant water views.
+- Road signs.
+
+Add natural transitions in terrain and lighting.
+
+Gameplay:
+- Driving exploration.
+- Road navigation.
+- Optional photo viewpoints.
+- Landmark direction signs.
+
+### REGION 04 — BHUBANESWAR HERITAGE DISTRICT
+
+Main attraction:
+Lingaraj Temple.
+
+Create a recognizable temple exterior inspired by its historic Kalinga architecture.
+
+Include:
+- Main temple silhouette.
+- Stone textures.
+- Carved architectural details.
+- Traditional boundary walls.
+- Public surroundings.
+- Old Town-inspired street environment.
+- Local architectural context.
+
+Lighting:
+Warm evening sunlight.
+
+Additional attractions:
+- Heritage information point.
+- Architecture discovery marker.
+- Photo viewpoint.
+- District map marker.
+
+When approaching:
+
+LINGARAJ TEMPLE
+BHUBANESWAR — ODISHA
+
+Respect sacred areas and access restrictions.
+
+Do not invent public access to restricted interiors.
+
+### REGION 05 — KHORDHA CONNECTOR
+
+Build a green transition region towards the college.
+
+Environment:
+- Roads.
+- Trees.
+- Local roadside details.
+- Modernizing urban environment.
+- Small buildings.
+- Roadside lights.
+- Natural vegetation.
+
+This area should visually transition from heritage city environments to a modern campus setting.
+
+### REGION 06 — GIET INNOVATION CAMPUS
+
+This is the main destination.
+
+Create a detailed campus-inspired environment.
+
+The campus must feel like a real place transformed into a premium game environment.
+
+Build:
+
+CAMPUS ENTRANCE:
+- Main gate.
+- GIET signboard.
+- Road entrance.
+- Landscaping.
+- Security booth where appropriate.
+- Trees.
+- Campus lights.
+
+CAMPUS ROAD:
+- Connected internal roads.
+- Pedestrian areas.
+- Trees.
+- Benches.
+- Parking area.
+- Buildings.
+- Direction boards.
+
+ACADEMIC ENVIRONMENT:
+- Academic buildings.
+- Glass facades where appropriate.
+- College architecture.
+- Windows.
+- Staircases.
+- Courtyards.
+- Outdoor areas.
+
+INNOVATEX EVENT AREA:
+- Large event banners.
+- Butterfly X branding.
+- Welcome signage.
+- Registration headquarters.
+- Innovation arena.
+- Sponsor display area.
+- Project exhibition area.
+- Announcement screens.
+- Event lighting.
+
+Create a visual distinction between ordinary campus areas and the InnovateX event zone.
+
+### GIET REGISTRATION HEADQUARTERS
+
+This is the final primary gameplay destination.
+
+Create a visually prominent registration building.
+
+Exterior:
+- InnovateX 6.0 banner.
+- Butterfly X logo.
+- Pink and blue illumination.
+- Modern glass architecture.
+- Registration signage.
+- Digital event display.
+
+Interaction:
+When the player approaches, display:
+
+E — ENTER REGISTRATION HQ
+
+On interaction:
+- Camera moves towards the entrance.
+- Screen transition occurs.
+- Registration interface opens at /register.
+
+Never force the user to physically travel through the world to access registration.
+
+---
+
+# PART 11 — ADDITIONAL EXPLORATION ATTRACTIONS
+
+The world should feel alive without becoming overloaded.
+
+Add these optional features.
+
+## 11.1 Landmark discovery
+
+When approaching a landmark:
+- Show landmark title.
+- Show location.
+- Display a discovery animation.
+- Add a map marker.
+- Unlock its information card.
+
+## 11.2 Photo mode
+
+Allow:
+- Camera positioning.
+- Zoom.
+- Camera orbit.
+- Hide HUD.
+- Capture browser screenshot where supported.
+
+Do not promise server-side image storage.
+
+## 11.3 Environmental interactions
+
+Examples:
+- Information boards.
+- Campus signboards.
+- Event screens.
+- Registration counters.
+- Sponsor displays.
+- Decorative objects.
+
+Do not make every object interactable.
+
+## 11.4 Fast travel
+
+World map should allow:
+- Puri.
+- Bhubaneswar.
+- GIET campus.
+- Coastal Highway.
+
+Fast travel should use configured spawn points.
+
+Preserve game state safely.
+
+## 11.5 Ambient world activity
+
+Add:
+- Moving birds.
+- Wind-driven vegetation.
+- Road lighting.
+- Distant vehicle movement if available.
+- Water motion.
+- Environmental sound.
+- Subtle particles.
+
+Crowd and traffic systems should be optional performance features.
+
+---
+
+# PART 12 — WORLD MAP, MINIMAP AND HUD
+
+## 12.1 Main HUD
+
+When gameplay begins, reveal:
+
+TOP LEFT:
+- InnovateX X logo.
+- Current region.
+- Current landmark.
+
+TOP RIGHT:
+- World map.
+- Pause.
+- Settings.
+- Sound.
+
+BOTTOM LEFT:
+- Minimap.
+- Player position.
+- Vehicle marker.
+- Roads.
+- Landmark markers.
+
+BOTTOM CENTRE:
+- Interaction prompts.
+- Objective text.
+
+BOTTOM RIGHT:
+- Contextual controls.
+- Event shortcut.
+- Registration shortcut.
+
+## 12.2 Minimap
+
+Create a top-down 2D map.
+
+Support:
+- Player location.
+- Vehicle location.
+- Roads.
+- Nearby landmarks.
+- Current district.
+- Navigation direction.
+
+The minimap must be derived from the actual world coordinate system.
+
+Do not create unrelated decorative coordinates.
+
+## 12.3 Full world map
+
+Create a full-screen map overlay.
+
+Include:
+- Region boundaries.
+- Landmark markers.
+- Road network.
+- Player position.
+- Fast-travel locations.
+- GIET registration destination.
+
+Use a visually attractive illustrated game-map style.
+
+Allow the user to close the map without losing world state.
+
+## 12.4 Contextual objective system
+
+Example objectives:
+
+EXPLORE THE COAST.
+
+DISCOVER PURI.
+
+VISIT THE HERITAGE DISTRICT.
+
+REACH GIET CAMPUS.
+
+ENTER REGISTRATION HQ.
+
+Objectives must be informational and optional.
+
+The user must remain free to explore.
+
+---
+
+# PART 13 — GAMEPLAY INPUT SYSTEM
+
+Desktop:
+
+W / A / S / D — Move.
+
+SHIFT — Sprint.
+
+Mouse — Camera.
+
+E — Interact.
+
+M — Map.
+
+ESC — Pause.
+
+F — Optional interaction or alternate vehicle control only if configured consistently.
+
+Driving:
+
+W — Accelerate.
+
+S — Brake / Reverse.
+
+A / D — Steering.
+
+SPACE — Handbrake.
+
+E — Exit.
+
+Support:
+- Pointer lock.
+- Mouse sensitivity.
+- Camera sensitivity.
+- Rebindable controls if practical.
+- Input conflict prevention.
+- Keyboard focus handling.
+
+Mobile:
+- Virtual movement joystick.
+- Virtual camera control.
+- Sprint button.
+- Interact button.
+- Vehicle steering.
+- Accelerator.
+- Brake.
+- Map button.
+
+Mobile layout must not overlap with browser navigation or critical HUD information.
+
+---
+
+# PART 14 — GAME STATE MACHINE
+
+Implement one central game state machine.
+
+States:
+
+- INTRO
+- LOADING
+- MENU
+- ON_FOOT
+- INTERACTING
+- ENTERING_VEHICLE
+- DRIVING
+- EXITING_VEHICLE
+- PAUSED
+
+State rules:
+
+INTRO:
+No movement.
+
+LOADING:
+No gameplay controls.
+
+ON_FOOT:
+Player controls enabled.
+
+INTERACTING:
+Movement disabled when required.
+
+ENTERING_VEHICLE:
+Player and vehicle inputs disabled.
+
+DRIVING:
+Vehicle controls enabled.
+
+EXITING_VEHICLE:
+Inputs disabled.
+
+PAUSED:
+All simulation controls disabled.
+
+Use Zustand for central state.
+
+Fast-changing physics and animation data must not cause full React application rerenders every frame.
+
+Define typed state transitions.
+
+Do not allow invalid transitions.
+
+---
+
+# PART 15 — REGISTRATION AND PARTICIPANT EXPERIENCE
+
+Create a complete internal frontend registration experience.
+
+The initial milestone uses mock services.
+
+Design registration so that it can later be connected to Supabase without rewriting the UI.
+
+Registration flow:
+
+STEP 01 — ACCOUNT
+- Name.
+- Email.
+- Password.
+- Confirm password.
+- Phone number.
+
+STEP 02 — COLLEGE DETAILS
+- College name.
+- Department.
+- Course.
+- Year or semester.
+
+STEP 03 — TEAM DETAILS
+- Team name.
+- Team members.
+- Member contact information.
+- Team leader.
+
+STEP 04 — HACKATHON DETAILS
+- Track selection.
+- Problem statement selection if configured.
+- Required additional information.
+
+STEP 05 — REVIEW
+- Show all submitted information.
+- Allow edits.
+- Validate fields.
+
+STEP 06 — CONFIRMATION
+- Demo registration success.
+- Mock registration reference.
+- Participant dashboard access.
+
+IMPORTANT:
+- Do not invent team-size limits.
+- Do not invent fees.
+- Do not claim OTP verification works.
+- Mark mock authentication clearly.
+- Validate email and phone formats.
+- Prevent duplicate mock registrations.
+- Display proper loading and error states.
+
+## Participant dashboard
+
+Create:
+- Profile.
+- Team.
+- Registration status.
+- Track.
+- Announcements.
+- Schedule.
+- Submission information.
+- Important updates.
+
+Use consistent status labels:
+- Draft.
+- Submitted.
+- Under Review.
+- Approved.
+- Rejected.
+
+These statuses must be driven by mock data and configurable workflow rules.
+
+---
+
+# PART 16 — ADMIN DASHBOARD
+
+Build a separate professional admin application.
+
+Visual style:
+- Deep navy.
+- Clean dark surfaces.
+- Purple and blue accents.
+- Professional typography.
+- Data-focused layout.
+- Responsive sidebar.
+
+## Dashboard overview
+
+Cards:
+- Total registrations.
+- Total teams.
+- Pending registrations.
+- Approved teams.
+- Active announcements.
+- Upcoming activities.
+
+Do not display fake real event statistics as if they were genuine. Clearly identify seeded demo data.
+
+## Registration management
+
+Features:
+- Search.
+- Filters.
+- Registration details.
+- Team information.
+- Track.
+- Status.
+- Review.
+- Approve.
+- Reject.
+- Export mock data.
+
+## Team management
+
+Features:
+- Team list.
+- Team leader.
+- Members.
+- Track.
+- Registration status.
+
+## Announcement management
+
+Features:
+- Create.
+- Edit.
+- Preview.
+- Publish in mock environment.
+- Archive.
+- Priority.
+- Publication date.
+
+## Event schedule management
+
+Features:
+- Create activity.
+- Edit.
+- Change timing.
+- Location.
+- Description.
+- Publish preview.
+
+## Track management
+
+Features:
+- Add track.
+- Edit track.
+- Activate/deactivate.
+- Manage problem statement content.
+
+## Sponsor management
+
+Features:
+- Sponsor name.
+- Logo.
+- Category.
+- Website.
+- Description.
+
+## Content management
+
+Allow admin content previews for:
+- Homepage hero.
+- Event overview.
+- About section.
+- College details.
+- Odisha heritage.
+- Gallery.
+
+## Settings
+
+Include:
+- Event configuration.
+- Registration configuration.
+- Theme settings.
+- Mock data reset.
+- Application information.
+
+The frontend must separate admin UI permissions from future backend authorization.
+
+---
+
+# PART 17 — TECHNICAL ARCHITECTURE
+
+Use a maintainable React architecture.
+
+Preferred stack:
+
+- React.
+- TypeScript.
+- Vite.
+- Three.js.
+- React Three Fiber.
+- Drei.
+- @react-three/rapier.
+- Rapier JavaScript.
+- GSAP.
+- @gsap/react.
+- Zustand.
+- React Router.
+- Tailwind CSS.
+- React Hook Form.
+- Zod.
+- Lucide React.
+
+Before installing dependencies:
+1. Inspect package.json.
+2. Check existing framework versions.
+3. Choose compatible React and Fiber versions.
+4. Check Rapier compatibility.
+5. Install stable compatible dependencies.
+6. Avoid duplicate libraries.
+
+Do not upgrade everything unnecessarily.
+
+## Recommended architecture
+
+src/
+  app/
+    App.tsx
+    router.tsx
+    providers.tsx
+
+  pages/
+    HomePage.tsx
+    EventPage.tsx
+    AboutPage.tsx
+    RegistrationPage.tsx
+    ParticipantPage.tsx
+    WorldPage.tsx
+
+  intro/
+    IntroController.ts
+    IntroScene.tsx
+    PoliceLightEffect.tsx
+    Butterfly.tsx
+    BrandReveal.tsx
+    CloudTransition.tsx
+    IntroTimeline.ts
+
+  game/
+    GameCanvas.tsx
+    GameManager.tsx
+    GameStateMachine.ts
+
+    character/
+      Player.tsx
+      CharacterRig.ts
+      CharacterController.ts
+      CharacterAnimator.ts
+      AnimationLibrary.ts
+
+    vehicles/
+      CoastalGT.tsx
+      VehicleController.ts
+      VehiclePhysics.ts
+      VehicleAnimator.ts
+      VehicleInteraction.ts
+
+    camera/
+      IntroCamera.ts
+      FollowCamera.ts
+      DrivingCamera.ts
+      CameraCollision.ts
+
+    world/
+      WorldManager.ts
+      DistrictLoader.ts
+      ChunkManager.ts
+      RoadNetwork.ts
+      WorldCoordinates.ts
+      WorldConfiguration.ts
+
+      districts/
+        coastal/
+        puri/
+        bhubaneswar/
+        khordha/
+        giet/
+
+    interaction/
+      InteractionManager.ts
+      Hotspot.tsx
+      Portal.tsx
+
+    hud/
+      GameHUD.tsx
+      Minimap.tsx
+      WorldMap.tsx
+      InteractionPrompt.tsx
+      ObjectiveDisplay.tsx
+      TouchControls.tsx
+
+    audio/
+      AudioController.ts
+      AmbientAudio.ts
+
+  features/
+    registration/
+    participant/
+    admin/
+    announcements/
+    event-content/
+    schedule/
+
+  components/
+    ui/
+    cards/
+    navigation/
+    layout/
+
+  services/
+    interfaces/
+    mock/
+    repositories/
+
+  store/
+    gameStore.ts
+    registrationStore.ts
+    adminStore.ts
+
+  types/
+  config/
+  styles/
+
+Keep the game engine independent of ordinary React page content.
+
+Use reusable systems rather than one giant component.
+
+---
+
+# PART 18 — WORLD CONFIGURATION AND DATA STRUCTURE
+
+Create data-driven district definitions.
+
+Example:
+
+interface DistrictConfig {
+  id: string;
+  name: string;
+  description: string;
+  spawnPoint: [number, number, number];
+  bounds: {
+    min: [number, number, number];
+    max: [number, number, number];
+  };
+  connectedDistricts: string[];
+  assetManifest: string[];
+  hotspots: WorldHotspot[];
+}
+
+Create typed landmark definitions.
+
+interface WorldHotspot {
+  id: string;
+  title: string;
+  description: string;
+  position: [number, number, number];
+  interactionRadius: number;
+  type: "page" | "overlay" | "portal" | "fast-travel";
+  destination?: string;
+}
+
+Create an event configuration object.
+
+interface EventConfig {
+  eventName: string;
+  edition: string;
+  tagline: string;
+  description: string;
+  registrationOpen: boolean;
+  registrationDeadline?: string;
+  eventStart?: string;
+  eventEnd?: string;
+  tracks: EventTrack[];
+  sponsors: Sponsor[];
+  announcements: Announcement[];
+}
+
+All event information should be data-driven.
+
+Do not hardcode dates or fees inside UI components.
+
+Create mock repositories with the same interface that future Supabase repositories will implement.
+
+---
+
+# PART 19 — WORLD STREAMING AND ASSET MANAGEMENT
+
+The open world must not load all environments simultaneously.
+
+Use modular districts and chunks.
+
+Each district must have:
+- Asset manifest.
+- Bounds.
+- Spawn points.
+- Hotspots.
+- Neighbouring regions.
+- Loading status.
+
+Streaming logic:
+
+1. Detect active district.
+2. Detect nearby chunks.
+3. Preload connected nearby chunks.
+4. Reduce distant detail.
+5. Unload inactive geometry safely.
+6. Keep shared resources cached.
+7. Preserve player and vehicle state.
+8. Handle loading failures.
+
+Use an initial chunk-size target of approximately 150–250 metres, then optimize based on profiling.
+
+Use:
+- GLB/GLTF.
+- Mesh compression.
+- Texture compression where supported.
+- LOD models.
+- Instanced vegetation.
+- Shared materials.
+- Reusable geometries.
+- Frustum culling.
+- Asset caching.
+
+Do not unload a model while it is still in use.
+
+Avoid excessive draw calls.
+
+Do not build every palm tree as an independent complex mesh.
+
+---
+
+# PART 20 — CAMERA AND CINEMATIC MOTION
+
+Create separate camera modes.
+
+INTRO CAMERA:
+- Scripted path.
+- Butterfly tracking.
+- Logo framing.
+- Cloud transition.
+- Descent.
+
+WALKING CAMERA:
+- Third-person.
+- Slightly elevated.
+- Over-the-shoulder.
+- Smooth follow.
+- Collision-aware.
+- User-controlled rotation.
+
+DRIVING CAMERA:
+- Rear-follow.
+- Slight elevation.
+- Vehicle look-ahead.
+- Smooth damping.
+- Speed-based response.
+
+LANDMARK CAMERA:
+- Optional cinematic reveal.
+- Smooth transition.
+- Return to normal gameplay.
+
+REGISTRATION CAMERA:
+- Camera movement towards the GIET registration entrance.
+- Fade transition to the registration interface.
+
+Camera transitions must never snap unexpectedly.
+
+Prevent camera clipping through buildings, terrain and the vehicle.
+
+---
+
+# PART 21 — AUDIO DESIGN
+
+Use an original sound design system.
+
+INTRO:
+- Atmospheric drone.
+- Low cinematic impact.
+- Butterfly flight shimmer.
+- Wing-opening sound.
+- Logo reveal impact.
+- Wind through clouds.
+
+COASTAL HIGHWAY:
+- Ocean ambience.
+- Wind.
+- Birds.
+- Distant environmental sounds.
+
+CITY:
+- Subtle city ambience.
+- Road ambience.
+- Natural background sounds.
+
+VEHICLE:
+- Original engine sound.
+- Acceleration.
+- Braking.
+- Tire sound.
+- Door opening and closing.
+
+GIET:
+- Campus ambience.
+- Event atmosphere.
+- Subtle crowd ambience where appropriate.
+
+Use licensed or original sound effects and music.
+
+Never use GTA VI music, copyrighted game soundtracks or unauthorized game audio.
+
+Audio requirements:
+- Global mute.
+- Volume controls.
+- User-initiated playback.
+- No forced autoplay.
+- Proper cleanup when changing scenes.
+
+---
+
+# PART 22 — RESPONSIVENESS AND FALLBACK
+
+Desktop is the primary full gameplay platform.
+
+Support:
+- Windows.
+- macOS.
+- Modern Chromium browsers.
+- Firefox where compatible.
+- Tablet.
+- Mobile.
+
+## High graphics mode
+
+- Detailed assets.
+- Dynamic shadows.
+- More particles.
+- Better environmental effects.
+- Higher texture resolution.
+
+## Medium graphics mode
+
+- Reduced shadow resolution.
+- Fewer particles.
+- Simplified reflections.
+- Reduced vegetation density.
+
+## Low graphics mode
+
+- Simplified materials.
+- Lower texture resolution.
+- Minimal shadows.
+- Reduced environmental animation.
+- Lower LOD.
+
+## Mobile mode
+
+Provide:
+- Touch joystick.
+- Camera control.
+- Vehicle controls.
+- Reduced environment density.
+- Reduced particle count.
+- Lower rendering resolution.
+
+If WebGL is unavailable or performance is too poor:
+- Show a visually attractive fallback.
+- Keep the homepage functional.
+- Keep registration accessible.
+- Provide a simplified world exploration experience.
+
+Do not force the browser to crash because a device cannot run the full world.
+
+---
+
+# PART 23 — ACCESSIBILITY AND USABILITY
+
+Include:
+- Skip intro.
+- Mute.
+- Reduced motion.
+- Readable typography.
+- High-contrast buttons.
+- Keyboard navigation.
+- Visible focus states.
+- Form validation.
+- Error messages.
+- Loading states.
+- Confirmation states.
+- Mobile-friendly layouts.
+
+The visitor must always be able to reach registration without playing the game.
+
+Do not hide critical event information inside the 3D world.
+
+---
+
+# PART 24 — SECURITY AND FRONTEND SCOPE
+
+Current scope: FRONTEND ONLY.
+
+Use:
+- Mock authentication.
+- Mock registrations.
+- Mock announcement data.
+- Mock admin operations.
+- Typed repository interfaces.
+
+Never:
+- Put secret keys in frontend code.
+- Claim frontend role checks provide security.
+- Store passwords in plaintext.
+- Pretend mock OTP is real.
+- Claim registrations are officially submitted to a server.
+
+Prepare the project for future Supabase integration.
+
+Future backend modules should include:
+- Authentication.
+- Profiles.
+- Teams.
+- Team members.
+- Registrations.
+- Tracks.
+- Announcements.
+- Event schedule.
+- Submissions.
+- Sponsors.
+- Admin roles.
+
+Keep backend integration outside the current delivery scope.
+
+---
+
+# PART 25 — IMPLEMENTATION PHASES
+
+Do not attempt to implement the entire project in one uncontrolled generation.
+
+Follow these development phases.
+
+## PHASE 01 — PROJECT FOUNDATION
+
+- Inspect repository.
+- Inspect supplied references.
+- Set up Vite and React.
+- Configure TypeScript.
+- Configure Tailwind.
+- Configure routing.
+- Create design system.
+- Create public layout.
+- Create admin layout.
+- Create mock services.
+
+Acceptance:
+Both application panels must load and navigate correctly.
+
+## PHASE 02 — HOMEPAGE
+
+- Navigation.
+- Hero.
+- Character and vehicle artwork.
+- Welcome cards.
+- Announcements.
+- About.
+- Odisha showcase.
+- Event tracks.
+- Schedule.
+- Sponsors.
+- Footer.
+- Responsive design.
+
+Acceptance:
+Homepage must closely follow the supplied website reference while using InnovateX identity.
+
+## PHASE 03 — CINEMATIC INTRO
+
+- Police-style lighting.
+- Butterfly model.
+- Flight path.
+- Wing reveal.
+- Logo reveal.
+- Cloud transition.
+- Camera descent.
+- Skip.
+- Audio.
+
+Acceptance:
+The complete intro must play smoothly and transition into the world.
+
+## PHASE 04 — FIRST PLAYABLE ENVIRONMENT
+
+Build only:
+- Coastal Highway.
+- Protagonist.
+- Walking controller.
+- Camera.
+- Collision.
+- Basic HUD.
+
+Acceptance:
+The visitor can walk, run, rotate the camera and explore the road.
+
+## PHASE 05 — VEHICLE
+
+- Coastal GT model.
+- Physics.
+- Driving.
+- Steering.
+- Braking.
+- Reverse.
+- Enter animation.
+- Exit animation.
+- Camera transition.
+
+Acceptance:
+The visitor can enter the vehicle, drive and exit safely.
+
+## PHASE 06 — HYBRID WORLD
+
+- District architecture.
+- Puri.
+- Bhubaneswar.
+- Khordha connector.
+- GIET campus.
+- World map.
+- Minimap.
+- District streaming.
+- Hotspots.
+
+Acceptance:
+The world feels connected and visitors can explore each configured region.
+
+## PHASE 07 — REGISTRATION
+
+- Registration form.
+- Team creation.
+- Track selection.
+- Review.
+- Confirmation.
+- Participant dashboard.
+
+Acceptance:
+A complete demo registration works using mock data.
+
+## PHASE 08 — ADMIN
+
+- Dashboard.
+- Registration management.
+- Team management.
+- Announcements.
+- Schedule.
+- Tracks.
+- Sponsors.
+- Content previews.
+
+Acceptance:
+Mock admin management actions work and changes update the relevant frontend views.
+
+## PHASE 09 — FINAL POLISH
+
+- Performance.
+- Mobile support.
+- Error handling.
+- Asset validation.
+- Browser testing.
+- Route testing.
+- Gameplay state testing.
+- Documentation.
+
+---
+
+# PART 26 — STRICT QUALITY REQUIREMENTS
+
+Never deliver a static website while claiming it is a playable game.
+
+Never use a random generic character in place of the provided design without identifying it as a temporary prototype.
+
+Never use placeholder boxes as final environments without documenting the missing assets.
+
+Never make every object glow.
+
+Never use excessively dark scenes that make navigation difficult.
+
+Never create a vehicle that looks good but cannot be controlled.
+
+Never allow the camera to clip through the environment.
+
+Never allow the character to walk through walls or vehicles.
+
+Never allow the vehicle and character controllers to operate simultaneously.
+
+Never break registration because WebGL is unavailable.
+
+Never invent official event information.
+
+Never put the admin dashboard inside the game.
+
+Never load the entire world on the initial homepage.
+
+Every visible primary button must perform its advertised action.
+
+Every loading sequence must handle success and failure.
+
+Every gameplay state must have a valid exit path.
+
+Every important section must be reachable through normal navigation.
+
+---
+
+# PART 27 — FINAL ACCEPTANCE TESTS
+
+The complete frontend should pass the following tests.
+
+### HOMEPAGE
+
+[ ] Homepage opens successfully.
+
+[ ] InnovateX butterfly branding appears.
+
+[ ] Navigation works.
+
+[ ] Hero composition looks correct.
+
+[ ] Explore Open World works.
+
+[ ] Register Now works.
+
+[ ] All content sections render.
+
+[ ] Responsive layout works.
+
+### INTRO
+
+[ ] Red/blue lighting appears.
+
+[ ] Butterfly enters from outside the viewport.
+
+[ ] Butterfly stops in the centre.
+
+[ ] Wings spread.
+
+[ ] Particles scatter.
+
+[ ] Brand title appears.
+
+[ ] Cloud transition plays.
+
+[ ] Camera descends.
+
+[ ] Character appears.
+
+[ ] Skip works.
+
+[ ] Sound controls work.
+
+### GAMEPLAY
+
+[ ] Character walks.
+
+[ ] Character sprints.
+
+[ ] Camera rotates.
+
+[ ] Character collisions work.
+
+[ ] Vehicle is visible.
+
+[ ] Enter animation works.
+
+[ ] Vehicle drives.
+
+[ ] Vehicle steers.
+
+[ ] Vehicle brakes.
+
+[ ] Reverse works.
+
+[ ] Exit animation works.
+
+[ ] Walking and driving states do not conflict.
+
+### WORLD
+
+[ ] Coastal Highway loads.
+
+[ ] Puri district loads.
+
+[ ] Bhubaneswar district loads.
+
+[ ] GIET campus loads.
+
+[ ] Landmark information works.
+
+[ ] World map works.
+
+[ ] Minimap works.
+
+[ ] Fast travel works.
+
+[ ] Registration hotspot works.
+
+### REGISTRATION
+
+[ ] Registration form validates.
+
+[ ] Team creation works in mock mode.
+
+[ ] Track selection works.
+
+[ ] Review works.
+
+[ ] Confirmation works.
+
+[ ] Participant dashboard works.
+
+### ADMIN
+
+[ ] Admin login preview works.
+
+[ ] Dashboard loads.
+
+[ ] Registration management works in mock mode.
+
+[ ] Announcement management works in mock mode.
+
+[ ] Track management works in mock mode.
+
+[ ] Schedule management works in mock mode.
+
+[ ] Admin routes are separate.
+
+### PERFORMANCE
+
+[ ] No major console errors.
+
+[ ] No broken asset paths.
+
+[ ] No obvious memory leaks.
+
+[ ] No unnecessary full-world loading.
+
+[ ] Mobile fallback works.
+
+[ ] Reduced-motion support works.
+
+[ ] Build succeeds.
+
+---
+
+# PART 28 — FINAL DELIVERY INSTRUCTIONS
+
+Begin by inspecting the repository and all supplied visual references.
+
+Create an implementation plan and maintain a development checklist.
+
+Implement the foundation first.
+
+Do not generate the complete environment using one giant React component.
+
+Build reusable modules.
+
+Test each phase before continuing.
+
+For missing 3D assets:
+- Create functional placeholders.
+- Keep their replacement locations explicit.
+- Document the required model specifications.
+- Never pretend a placeholder is a finished custom model.
+
+Maintain a clear distinction between:
+- Completed.
+- Implemented with temporary assets.
+- Pending.
+- Blocked.
+
+At the end, provide:
+1. Project architecture.
+2. Installation instructions.
+3. Run instructions.
+4. Asset requirements.
+5. Implemented functionality.
+6. Pending functionality.
+7. Performance findings.
+8. Known limitations.
+9. Future Supabase integration plan.
+
+The final experience must communicate one clear idea:
+
+**INNOVATEX 6.0 IS NOT JUST AN EVENT WEBSITE. IT IS AN INTERACTIVE JOURNEY THROUGH THE WORLD OF ODISHA, LEADING TO A CELEBRATION OF INNOVATION AT GIET.**
+
+The visitor sees the butterfly, enters the cinematic world, meets the protagonist, explores the roads and landmarks of Odisha, drives to GIET, discovers the InnovateX event headquarters and registers for the hackathon.
+
+Build this experience with the attention to detail of a professional web game development studio.
+
+Prioritize visual consistency, functional gameplay, technical reliability, cultural respect and a polished user experience.
+
+Start with repository inspection and Phase 01. Do not skip directly to the final result.

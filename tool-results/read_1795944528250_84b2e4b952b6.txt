@@ -1,0 +1,2002 @@
+     1→# INNOVATEX 6.0 — ULTIMATE MASTER DEVELOPMENT PROMPT
+     2→## Cinematic 3D Open-World Hackathon Website | Odisha × Next-Generation Gaming Experience
+     3→
+     4→---
+     5→
+     6→# PART 01 — PROJECT IDENTITY AND VISION
+     7→
+     8→You are working as a senior multidisciplinary product development team consisting of:
+     9→
+    10→- Senior Web Game Developer
+    11→- Three.js / WebGL Engineer
+    12→- React Three Fiber Developer
+    13→- 3D Environment Artist
+    14→- Character Modelling and Rigging Artist
+    15→- Vehicle Physics Developer
+    16→- Cinematic Director
+    17→- Motion Graphics Designer
+    18→- UI/UX Architect
+    19→- Frontend Software Architect
+    20→- Performance Optimization Engineer
+    21→- QA Engineer
+    22→
+    23→Your responsibility is to design and implement a complete, production-quality frontend for **INNOVATEX 6.0**, a next-generation college hackathon website.
+    24→
+    25→This is not a conventional hackathon website.
+    26→
+    27→The website must combine three experiences:
+    28→
+    29→1. A premium cinematic event website.
+    30→2. An interactive third-person open-world game inspired by modern AAA open-world games.
+    31→3. A complete hackathon management and registration platform.
+    32→
+    33→The experience must combine the visual atmosphere of a modern open-world crime/adventure game with the architecture, landscapes, heritage, culture and identity of Odisha, India.
+    34→
+    35→The visitor should feel that they are entering a living game world rather than opening an ordinary event website.
+    36→
+    37→The visual direction must be ambitious, immersive, cinematic, detailed and professionally executed.
+    38→
+    39→However, the website must remain usable, responsive, fast and functional.
+    40→
+    41→## Official project identity
+    42→
+    43→Event name: INNOVATEX 6.0
+    44→
+    45→Brand emblem: Supplied butterfly-shaped X logo.
+    46→
+    47→Brand colours:
+    48→- Electric pink
+    49→- Deep purple
+    50→- Electric blue
+    51→- Midnight navy
+    52→- Subtle sunset orange
+    53→- Warm ivory
+    54→
+    55→Brand atmosphere:
+    56→
+    57→THE NEXT FRONTIER
+    58→
+    59→Suggested campaign line:
+    60→
+    61→EXPLORE. REGISTER. INNOVATE.
+    62→
+    63→Do not invent event dates, prize amounts, registration fees, sponsor names, problem statements, team limits or official event rules.
+    64→
+    65→All event information must come from configurable content data, allowing the event organizers to update it later.
+    66→
+    67→---
+    68→
+    69→# PART 02 — REFERENCE ASSETS AND DESIGN INTERPRETATION
+    70→
+    71→Before developing anything, inspect all available project files and visual references.
+    72→
+    73→There are three primary visual references.
+    74→
+    75→### Reference A — Official butterfly X logo
+    76→
+    77→Use the supplied pink, purple and blue butterfly-shaped X artwork.
+    78→
+    79→Preserve:
+    80→- Original silhouette.
+    81→- Symmetry.
+    82→- Colour distribution.
+    83→- Glossy appearance.
+    84→- Wing geometry.
+    85→- Brand identity.
+    86→
+    87→Do not replace it with a generic butterfly.
+    88→
+    89→Prepare:
+    90→- Transparent PNG version.
+    91→- High-resolution logo.
+    92→- SVG/vector version if available.
+    93→- 3D butterfly interpretation for the intro.
+    94→
+    95→### Reference B — Protagonist illustration
+    96→
+    97→Use the supplied character illustration as the primary character-art direction.
+    98→
+    99→Preserve these features:
+   100→
+   101→- Young stylized Indian male.
+   102→- Black swept hairstyle.
+   103→- Reflective sunglasses.
+   104→- Confident but approachable expression.
+   105→- Dark navy embroidered kurta.
+   106→- Ivory-white dhoti.
+   107→- Red and white Odisha gamucha.
+   108→- Traditional sandals.
+   109→- Subtle wrist accessories.
+   110→
+   111→The character should feel like a premium video-game protagonist while retaining the traditional clothing identity.
+   112→
+   113→Do not convert the character into a generic Western gangster, military character or cyberpunk soldier.
+   114→
+   115→### Reference C — Tworst Scripts website screenshot
+   116→
+   117→Use the uploaded screenshot as the primary reference for the public homepage layout.
+   118→
+   119→Reproduce its design philosophy rather than its branding or content.
+   120→
+   121→Important characteristics:
+   122→
+   123→- Long-form vertical landing page.
+   124→- Dark cinematic background.
+   125→- Compact navigation bar.
+   126→- Large hero section.
+   127→- Character and vehicle composition.
+   128→- Large typography.
+   129→- Alternating content sections.
+   130→- Image-led cards.
+   131→- Purple and magenta atmospheric lighting.
+   132→- Carefully spaced information blocks.
+   133→- Premium footer.
+   134→
+   135→Adapt the content to InnovateX 6.0.
+   136→
+   137→Add a prominent **EXPLORE OPEN WORLD** button to the hero.
+   138→
+   139→IMPORTANT:
+   140→
+   141→The public homepage and the interactive 3D world must be separate experiences.
+   142→
+   143→Do not load the complete open world automatically in the homepage background.
+   144→
+   145→Load the heavy game engine only when the visitor selects Explore Open World.
+   146→
+   147→---
+   148→
+   149→# PART 03 — COMPLETE VISUAL ART DIRECTION
+   150→
+   151→## 3.1 Overall visual theme
+   152→
+   153→Build an original visual universe named:
+   154→
+   155→ODISHA: THE NEXT FRONTIER
+   156→
+   157→The visual identity should feel like:
+   158→
+   159→- A modern AAA open-world game.
+   160→- A cinematic coastal adventure.
+   161→- A premium digital event experience.
+   162→- An Odisha-inspired urban and heritage environment.
+   163→- A futuristic innovation festival.
+   164→
+   165→Use cinematic composition, controlled lighting, atmospheric depth, high-quality textures and realistic environmental proportions.
+   166→
+   167→The world should be stylized-realistic, not childish low-poly and not excessively photorealistic.
+   168→
+   169→## 3.2 Colour system
+   170→
+   171→Official brand palette:
+   172→
+   173→Midnight background: #080A14
+   174→
+   175→Deep navy: #10152A
+   176→
+   177→Purple: #6729B9
+   178→
+   179→Electric purple: #923DF2
+   180→
+   181→Neon pink: #F044A8
+   182→
+   183→Electric blue: #2189FF
+   184→
+   185→Cyan: #42C9DE
+   186→
+   187→Sunset orange: #FF9B58
+   188→
+   189→Warm ivory: #F4EFE4
+   190→
+   191→Use dark navy as the dominant background.
+   192→
+   193→Use pink and blue as controlled accents.
+   194→
+   195→Use orange for natural sunset lighting, event highlights and environmental warmth.
+   196→
+   197→Avoid making every object neon.
+   198→
+   199→## 3.3 Environmental lighting
+   200→
+   201→Create different lighting identities for different world locations.
+   202→
+   203→COASTAL HIGHWAY:
+   204→- Golden sunset.
+   205→- Warm sunlight.
+   206→- Blue ocean reflections.
+   207→- Palm silhouettes.
+   208→- Orange horizon.
+   209→- Long road shadows.
+   210→
+   211→PURI:
+   212→- Warm heritage lighting.
+   213→- Golden architectural highlights.
+   214→- Natural stone and painted surfaces.
+   215→- Subtle festival atmosphere.
+   216→
+   217→BHUBANESWAR:
+   218→- Warm evening light.
+   219→- Heritage architecture.
+   220→- Street lamps.
+   221→- Urban shadows.
+   222→- Natural stone textures.
+   223→
+   224→GIET CAMPUS:
+   225→- Modern architectural lighting.
+   226→- Purple and cyan event illumination.
+   227→- Attractive campus landscaping.
+   228→- Bright registration and innovation areas.
+   229→
+   230→Use:
+   231→- Directional lights.
+   232→- Hemisphere lighting.
+   233→- Environment maps where suitable.
+   234→- Fog.
+   235→- Selective bloom.
+   236→- Ambient occlusion where affordable.
+   237→- Realistic shadow direction.
+   238→- Exposure control.
+   239→
+   240→Do not use excessive bloom that destroys textures or readability.
+   241→
+   242→## 3.4 Atmospheric environment effects
+   243→
+   244→Implement the following selectively:
+   245→
+   246→- Volumetric-style clouds.
+   247→- Moving cloud shadows.
+   248→- Atmospheric fog.
+   249→- Ocean haze.
+   250→- Distant mountain silhouettes where appropriate.
+   251→- Flying birds.
+   252→- Palm-leaf movement.
+   253→- Animated vegetation.
+   254→- Water reflections.
+   255→- Dust particles.
+   256→- Light rays.
+   257→- Subtle wind effects.
+   258→- Roadside ambience.
+   259→- Fireflies or small particles in selected night scenes.
+   260→- Daylight and sunset transitions.
+   261→
+   262→Environmental effects must not overwhelm the gameplay or reduce performance excessively.
+   263→
+   264→---
+   265→
+   266→# PART 04 — TWO INDEPENDENT APPLICATION PANELS
+   267→
+   268→Build two separate application experiences.
+   269→
+   270→## A. PUBLIC USER WEBSITE
+   271→
+   272→Main routes:
+   273→
+   274→/
+   275→ /event
+   276→ /about
+   277→ /college
+   278→ /odisha
+   279→ /tracks
+   280→ /schedule
+   281→ /prizes
+   282→ /sponsors
+   283→ /announcements
+   284→ /gallery
+   285→ /register
+   286→ /login
+   287→ /participant
+   288→ /world
+   289→
+   290→The homepage is the primary public-facing marketing and event information experience.
+   291→
+   292→The world is a dedicated playable route.
+   293→
+   294→## B. ADMIN APPLICATION
+   295→
+   296→Main routes:
+   297→
+   298→/admin/login
+   299→/admin
+   300→/admin/registrations
+   301→/admin/teams
+   302→/admin/participants
+   303→/admin/tracks
+   304→/admin/schedule
+   305→/admin/announcements
+   306→/admin/submissions
+   307→/admin/sponsors
+   308→/admin/gallery
+   309→/admin/content
+   310→/admin/settings
+   311→
+   312→The admin application must use a separate professional management dashboard.
+   313→
+   314→It must not inherit the open-world gameplay layout.
+   315→
+   316→Use a professional dark navy interface with clean data tables, charts, forms, status indicators, filters and management tools.
+   317→
+   318→The public user must never accidentally enter the admin experience.
+   319→
+   320→Prepare frontend route guards and role-based UI states, but remember that actual authorization must eventually be enforced by the backend.
+   321→
+   322→---
+   323→
+   324→# PART 05 — PUBLIC HOMEPAGE: COMPLETE DESIGN
+   325→
+   326→Build a long-form, cinematic homepage inspired by the uploaded Tworst Scripts reference.
+   327→
+   328→The page must be visually impressive without becoming cluttered.
+   329→
+   330→## SECTION 01 — NAVIGATION
+   331→
+   332→Create a compact floating navigation bar.
+   333→
+   334→Left:
+   335→- Butterfly X logo.
+   336→- INNOVATEX 6.0 wordmark.
+   337→
+   338→Centre:
+   339→- Home
+   340→- About
+   341→- Event
+   342→- Tracks
+   343→- Schedule
+   344→- Sponsors
+   345→
+   346→Right:
+   347→- Participant Login.
+   348→- Explore button or icon.
+   349→
+   350→Design:
+   351→- Dark transparent glass surface.
+   352→- Subtle backdrop blur.
+   353→- Thin border.
+   354→- Small active-section indicator.
+   355→- Smooth hover animations.
+   356→- Responsive mobile menu.
+   357→
+   358→The navigation should become slightly more opaque when scrolling.
+   359→
+   360→## SECTION 02 — CINEMATIC HERO
+   361→
+   362→This is the most important homepage section.
+   363→
+   364→Use a full-width dark atmospheric background.
+   365→
+   366→Composition:
+   367→
+   368→LEFT OR CENTRE:
+   369→- Stylized protagonist.
+   370→- Original Coastal GT vehicle.
+   371→- Odisha-inspired coastal environment.
+   372→- Palm trees.
+   373→- Road.
+   374→- Distant skyline or architecture.
+   375→
+   376→RIGHT:
+   377→Large typography:
+   378→
+   379→INNOVATEX
+   380→6.0
+   381→
+   382→THE NEXT FRONTIER
+   383→
+   384→Description:
+   385→
+   386→"An immersive celebration of innovation, technology, creativity and collaboration."
+   387→
+   388→Buttons:
+   389→
+   390→1. EXPLORE OPEN WORLD
+   391→2. REGISTER NOW
+   392→
+   393→The protagonist and car must be the visual focal point.
+   394→
+   395→The vehicle should have cinematic reflections and controlled lighting.
+   396→
+   397→Add subtle environmental motion:
+   398→- Moving clouds.
+   399→- Palm-leaf animation.
+   400→- Light particles.
+   401→- Distant atmospheric movement.
+   402→- Slow camera parallax.
+   403→
+   404→Do not make the entire homepage a heavy 3D scene.
+   405→
+   406→Use optimized artwork, composited layers or a lightweight scene for the hero.
+   407→
+   408→### Explore Open World button
+   409→
+   410→On click:
+   411→1. Navigate to /world.
+   412→2. Load the world-loading experience.
+   413→3. Load the cinematic intro.
+   414→4. Let the visitor skip the intro.
+   415→5. Enter the playable world.
+   416→
+   417→### Register Now button
+   418→
+   419→On click:
+   420→- Navigate directly to /register.
+   421→- Do not force the user to enter the game.
+   422→
+   423→## SECTION 03 — WELCOME TO INNOVATEX
+   424→
+   425→Create four visually attractive feature cards.
+   426→
+   427→Card 1: INNOVATION
+   428→- Hackathon overview.
+   429→- Innovation-focused challenges.
+   430→
+   431→Card 2: TECHNOLOGY
+   432→- Technology and development.
+   433→- Creative problem solving.
+   434→
+   435→Card 3: COLLABORATION
+   436→- Teamwork.
+   437→- Community.
+   438→- Networking.
+   439→
+   440→Card 4: EXPERIENCE
+   441→- Event experience.
+   442→- Campus activities.
+   443→- Exploration.
+   444→
+   445→Each card should use original imagery or suitable environmental artwork.
+   446→
+   447→## SECTION 04 — EVENT HIGHLIGHTS
+   448→
+   449→Create a cinematic horizontal card section.
+   450→
+   451→Display configurable information:
+   452→
+   453→- Event highlights.
+   454→- Hackathon format.
+   455→- Important event activities.
+   456→- Registration status.
+   457→- Event milestones.
+   458→
+   459→Do not fabricate statistics or past achievements.
+   460→
+   461→## SECTION 05 — ANNOUNCEMENTS
+   462→
+   463→Create an announcement area with:
+   464→
+   465→- Latest announcement.
+   466→- Important notice.
+   467→- Registration updates.
+   468→- Schedule changes.
+   469→- Event reminders.
+   470→
+   471→Use:
+   472→- Announcement category.
+   473→- Title.
+   474→- Description.
+   475→- Publication date.
+   476→- Optional image.
+   477→- Priority.
+   478→- Read-more interaction.
+   479→
+   480→Use realistic mock data until backend integration.
+   481→
+   482→## SECTION 06 — ABOUT INNOVATEX
+   483→
+   484→Use an alternating image-and-text layout.
+   485→
+   486→Left:
+   487→- Cinematic image of technology, innovation or collaborative development.
+   488→
+   489→Right:
+   490→- About InnovateX.
+   491→- Event vision.
+   492→- Purpose.
+   493→- Opportunities.
+   494→
+   495→Add a subtle animated number or visual element only when actual information supports it.
+   496→
+   497→## SECTION 07 — ABOUT GIET
+   498→
+   499→Showcase the college.
+   500→
+   501→Content areas:
+   502→- College introduction.
+   503→- Campus environment.
+   504→- Academic environment.
+   505→- Innovation culture.
+   506→- Student activities.
+   507→- Campus photographs.
+   508→
+   509→Use actual approved GIET images when available.
+   510→
+   511→Do not invent official accreditation, rankings, facilities or statistics.
+   512→
+   513→## SECTION 08 — ODISHA HERITAGE
+   514→
+   515→Showcase Odisha as an important part of the identity.
+   516→
+   517→Use a cinematic image gallery:
+   518→
+   519→- Jagannath Temple, Puri.
+   520→- Lingaraj Temple, Bhubaneswar.
+   521→- Konark Sun Temple.
+   522→- Chilika Lake.
+   523→- Odisha coastline.
+   524→- Traditional architecture.
+   525→- Local textile patterns.
+   526→- Cultural art.
+   527→
+   528→Create alternating image layouts and short informative descriptions.
+   529→
+   530→This section should feel like an invitation to discover Odisha.
+   531→
+   532→## SECTION 09 — EVENT TRACKS
+   533→
+   534→Build dynamic track cards.
+   535→
+   536→Each track must support:
+   537→
+   538→- Track title.
+   539→- Description.
+   540→- Icon or image.
+   541→- Problem statements.
+   542→- Eligibility information.
+   543→- Active/inactive status.
+   544→
+   545→Track data must be configurable.
+   546→
+   547→## SECTION 10 — EVENT SCHEDULE
+   548→
+   549→Create a clean timeline.
+   550→
+   551→Support:
+   552→- Date.
+   553→- Start time.
+   554→- End time.
+   555→- Activity.
+   556→- Description.
+   557→- Location.
+   558→- Status.
+   559→
+   560→Display upcoming activities prominently.
+   561→
+   562→Never invent actual event timings.
+   563→
+   564→## SECTION 11 — PRIZES AND REWARDS
+   565→
+   566→Create a premium prize showcase.
+   567→
+   568→Support configurable:
+   569→- Prize title.
+   570→- Prize amount.
+   571→- Category.
+   572→- Benefits.
+   573→- Sponsor.
+   574→- Image.
+   575→
+   576→If actual amounts are unavailable, use neutral placeholders rather than fake values.
+   577→
+   578→## SECTION 12 — SPONSORS AND PARTNERS
+   579→
+   580→Create a responsive logo grid.
+   581→
+   582→Support:
+   583→- Sponsor logo.
+   584→- Name.
+   585→- Category.
+   586→- Website.
+   587→- Description.
+   588→
+   589→Use placeholder logos only when clearly labelled as placeholders.
+   590→
+   591→## SECTION 13 — ORGANIZING TEAM
+   592→
+   593→Create team profile cards.
+   594→
+   595→Support:
+   596→- Profile photograph.
+   597→- Name.
+   598→- Role.
+   599→- Department.
+   600→- Social links.
+   601→
+   602→Do not invent real team member identities.
+   603→
+   604→## SECTION 14 — FOOTER
+   605→
+   606→Include:
+   607→- Butterfly X logo.
+   608→- InnovateX 6.0.
+   609→- Navigation.
+   610→- Contact information.
+   611→- Social media.
+   612→- Terms and conditions.
+   613→- Privacy policy.
+   614→- Copyright.
+   615→
+   616→Maintain the dark cinematic style.
+   617→
+   618→---
+   619→
+   620→# PART 06 — CINEMATIC INTRODUCTION: FULL EXPERIENCE
+   621→
+   622→The intro is a signature feature.
+   623→
+   624→It must feel like a professionally directed game-opening sequence.
+   625→
+   626→Target duration: approximately 16 seconds.
+   627→
+   628→Allow:
+   629→- Skip intro.
+   630→- Sound on/off.
+   631→- Reduced-motion mode.
+   632→- Direct transition to gameplay.
+   633→
+   634→Create a dedicated IntroController.
+   635→
+   636→Use a deterministic timeline so every animation occurs in the correct sequence.
+   637→
+   638→## SCENE 01 — THE SIGNAL
+   639→TIME: 0–3 SECONDS
+   640→
+   641→Visual:
+   642→- Almost-black screen.
+   643→- Blurred urban night environment.
+   644→- Defocused palm silhouettes.
+   645→- Red and blue light reflections.
+   646→- Subtle moving fog.
+   647→- Distant silhouettes.
+   648→- Very subtle camera movement.
+   649→
+   650→Animation:
+   651→- Fade from black.
+   652→- Red light sweep from left.
+   653→- Blue light sweep from right.
+   654→- Reflections travel across the background.
+   655→- Slight camera push-in.
+   656→
+   657→Sound:
+   658→- Low atmospheric rumble.
+   659→- Distant city ambience.
+   660→- Original cinematic bass impact.
+   661→
+   662→The lights should resemble cinematic emergency-style lighting, not depict an actual police operation.
+   663→
+   664→## SCENE 02 — BUTTERFLY ARRIVAL
+   665→TIME: 3–6 SECONDS
+   666→
+   667→A small glowing butterfly enters from outside the viewport.
+   668→
+   669→Its design must match the official X logo.
+   670→
+   671→Flight path:
+   672→- Begin outside the left or upper-left screen.
+   673→- Move diagonally into the centre.
+   674→- Use smooth easing.
+   675→- Add subtle banking and rotation.
+   676→- Add a glowing particle trail.
+   677→- Reduce velocity gradually.
+   678→
+   679→The wings must move independently.
+   680→
+   681→Create an actual rigged 3D butterfly, not just a rotating flat image.
+   682→
+   683→## SCENE 03 — WINGS OPEN
+   684→TIME: 6–9 SECONDS
+   685→
+   686→The butterfly stops at screen centre.
+   687→
+   688→Animation:
+   689→- Flight velocity reaches zero.
+   690→- Body stabilizes.
+   691→- Wings spread symmetrically.
+   692→- Wing surfaces emit pink, purple and blue light.
+   693→- Particles scatter outward.
+   694→- Small light fragments fade naturally.
+   695→
+   696→Align the final composition with the supplied butterfly X logo.
+   697→
+   698→The final logo silhouette must remain recognizable.
+   699→
+   700→## SCENE 04 — BRAND REVEAL
+   701→TIME: 9–11 SECONDS
+   702→
+   703→Display:
+   704→
+   705→INNOVATEX
+   706→
+   707→6.0
+   708→
+   709→THE NEXT FRONTIER
+   710→
+   711→Typography:
+   712→- Large bold uppercase.
+   713→- Premium geometric sans-serif.
+   714→- Controlled letter spacing.
+   715→- Pink-to-blue colour accents.
+   716→- Subtle metallic lighting.
+   717→
+   718→Animation:
+   719→- Logo settles.
+   720→- Text rises from a small offset.
+   721→- Opacity increases.
+   722→- Light sweeps across the letters.
+   723→- Camera makes a subtle push-in.
+   724→
+   725→## SCENE 05 — CLOUD JOURNEY
+   726→TIME: 11–14 SECONDS
+   727→
+   728→The camera moves towards the butterfly.
+   729→
+   730→Transition:
+   731→- Butterfly becomes a distant light source.
+   732→- Background dissolves into clouds.
+   733→- Camera travels through volumetric-style cloud layers.
+   734→- Bright sunlight appears through gaps.
+   735→- Camera moves upwards briefly.
+   736→- Then descends towards the world below.
+   737→
+   738→Use a cinematic camera path.
+   739→
+   740→Avoid sudden cuts.
+   741→
+   742→## SCENE 06 — WORLD REVEAL
+   743→TIME: 14–16 SECONDS
+   744→
+   745→Clouds open.
+   746→
+   747→Reveal:
+   748→- Odisha coastline.
+   749→- Road.
+   750→- Palm trees.
+   751→- Sunset.
+   752→- Stylized protagonist.
+   753→- Parked Coastal GT.
+   754→
+   755→Camera moves behind the character.
+   756→
+   757→The camera gradually becomes the gameplay follow camera.
+   758→
+   759→HUD elements fade in.
+   760→
+   761→Player controls activate only when the transition finishes.
+   762→
+   763→IMPORTANT:
+   764→
+   765→Do not allow the player to move during the cinematic.
+   766→
+   767→The intro must be fully skippable without leaving incomplete animation state or hidden controls.
+   768→
+   769→### INTRO TECHNICAL IMPLEMENTATION
+   770→
+   771→Use:
+   772→- GSAP for DOM animation.
+   773→- Three.js for 3D animation.
+   774→- AnimationMixer for butterfly movement.
+   775→- Dedicated cinematic camera.
+   776→- Particle effects.
+   777→- Shader-based glow where practical.
+   778→- AudioController.
+   779→- Timeline markers.
+   780→
+   781→Use original or licensed sound assets only.
+   782→
+   783→---
+   784→
+   785→# PART 07 — PROTAGONIST: COMPLETE CHARACTER SPECIFICATION
+   786→
+   787→Create the primary player character using the supplied illustration.
+   788→
+   789→The character is the face of the InnovateX world.
+   790→
+   791→## 7.1 Character identity
+   792→
+   793→Character type:
+   794→Stylized young Indian male protagonist.
+   795→
+   796→Target height:
+   797→Approximately 1.75 metres.
+   798→
+   799→Visual identity:
+   800→- Black swept hairstyle.
+   801→- Reflective sunglasses.
+   802→- Defined facial silhouette.
+   803→- Natural stylized body proportions.
+   804→- Navy embroidered kurta.
+   805→- Ivory dhoti.
+   806→- Red-white gamucha.
+   807→- Traditional sandals.
+   808→- Wrist accessories.
+   809→
+   810→Expression:
+   811→Confident, calm, adventurous and approachable.
+   812→
+   813→The character must look like the same person from all angles.
+   814→
+   815→## 7.2 Clothing detail
+   816→
+   817→KURTA:
+   818→- Deep navy base.
+   819→- Traditional Odisha-inspired geometric embroidery.
+   820→- Detailed collar.
+   821→- Long sleeves with rolled or fitted cuffs.
+   822→- Natural fabric folds.
+   823→- Slight movement while walking.
+   824→
+   825→DHOTI:
+   826→- Ivory white.
+   827→- Red woven border.
+   828→- Proper cloth folds.
+   829→- Natural knee and leg deformation.
+   830→- Consistent appearance during running and sitting.
+   831→
+   832→GAMUCHA:
+   833→- White base.
+   834→- Red traditional pattern.
+   835→- Placed over the shoulder.
+   836→- Slight secondary movement.
+   837→- Must not clip excessively into the body.
+   838→
+   839→SANDALS:
+   840→- Traditional brown footwear.
+   841→- Visible straps.
+   842→- Proper foot attachment.
+   843→
+   844→SUNGLASSES:
+   845→- Dark reflective lenses.
+   846→- Controlled environmental reflections.
+   847→- Must not obscure the facial silhouette.
+   848→
+   849→## 7.3 Character modelling requirements
+   850→
+   851→Create:
+   852→- Full humanoid mesh.
+   853→- Clean topology.
+   854→- UV mapping.
+   855→- PBR materials.
+   856→- Humanoid skeleton.
+   857→- Rigged clothing.
+   858→- Secondary cloth bones.
+   859→- LOD variants.
+   860→
+   861→Target primary model budget:
+   862→Approximately 25K–45K triangles, subject to actual visual and performance testing.
+   863→
+   864→Export as GLB.
+   865→
+   866→## 7.4 Character animation library
+   867→
+   868→Implement:
+   869→
+   870→IDLE:
+   871→- Natural breathing.
+   872→- Slight body weight shifting.
+   873→- Subtle head movement.
+   874→- Natural arm position.
+   875→- Gamucha movement.
+   876→
+   877→WALK:
+   878→- Proper leg movement.
+   879→- Opposite arm movement.
+   880→- Foot-ground contact.
+   881→- Smooth transitions.
+   882→
+   883→JOG:
+   884→- Faster movement.
+   885→- Natural torso inclination.
+   886→- More dynamic arm movement.
+   887→
+   888→SPRINT:
+   889→- Forward body inclination.
+   890→- Faster stride.
+   891→- More energetic movement.
+   892→- Controlled cloth motion.
+   893→
+   894→TURN:
+   895→- Smooth left/right turning.
+   896→- Character rotation follows movement direction.
+   897→
+   898→INTERACT:
+   899→- Character looks at the object.
+   900→- Small hand gesture.
+   901→- Natural stopping pose.
+   902→
+   903→LOOK AROUND:
+   904→- Head movement.
+   905→- Upper-body rotation.
+   906→- Short idle interaction.
+   907→
+   908→ENTER VEHICLE:
+   909→- Walk towards driver door.
+   910→- Face the vehicle.
+   911→- Open door.
+   912→- Lower body into the seat.
+   913→- Move hands to steering wheel.
+   914→- Close door.
+   915→
+   916→EXIT VEHICLE:
+   917→- Stop.
+   918→- Open driver door.
+   919→- Move out.
+   920→- Stand beside vehicle.
+   921→- Close door.
+   922→
+   923→All animations must blend without visible snapping.
+   924→
+   925→## 7.5 Character controller
+   926→
+   927→Use:
+   928→- Rapier capsule collider.
+   929→- Ground detection.
+   930→- Slope handling.
+   931→- Gravity.
+   932→- Collision detection.
+   933→- Step handling.
+   934→- Movement acceleration.
+   935→- Movement damping.
+   936→
+   937→Walking speed should feel natural.
+   938→
+   939→Sprinting must feel responsive.
+   940→
+   941→Prevent:
+   942→- Falling through roads.
+   943→- Sliding on flat surfaces.
+   944→- Getting trapped in walls.
+   945→- Walking through vehicles.
+   946→- Unexpected movement during interaction.
+   947→
+   948→Use a dedicated controller that separates physical movement from visual animation.
+   949→
+   950→---
+   951→
+   952→# PART 08 — VEHICLE: ORIGINAL COASTAL GT
+   953→
+   954→Create an original premium vehicle for the protagonist.
+   955→
+   956→Vehicle name:
+   957→COASTAL GT
+   958→
+   959→The vehicle should look like a modern retro-inspired grand touring coupe.
+   960→
+   961→It must not copy a real manufacturer's exact design or any existing GTA vehicle.
+   962→
+   963→## 8.1 Exterior design
+   964→
+   965→Colour:
+   966→Midnight blue.
+   967→
+   968→Accents:
+   969→- Cyan reflections.
+   970→- Subtle magenta light details.
+   971→- Metallic paint.
+   972→- Dark glass.
+   973→- Premium wheel design.
+   974→
+   975→Body:
+   976→- Low sporty stance.
+   977→- Long bonnet.
+   978→- Smooth aerodynamic roof.
+   979→- Four wheels.
+   980→- Rear light strip.
+   981→- Original grille.
+   982→- Distinctive headlights.
+   983→- Premium bumper.
+   984→
+   985→## 8.2 Vehicle details
+   986→
+   987→Model these parts separately:
+   988→
+   989→- Chassis.
+   990→- Body.
+   991→- Bonnet.
+   992→- Front bumper.
+   993→- Rear bumper.
+   994→- Four wheels.
+   995→- Front steering joints.
+   996→- Steering wheel.
+   997→- Driver seat.
+   998→- Passenger seat.
+   999→- Driver door.
+  1000→- Passenger door.
+  1001→- Windows.
+  1002→- Headlights.
+  1003→- Brake lights.
+  1004→- Indicators.
+  1005→- Mirrors.
+  1006→
+  1007→Use correct pivots for animated doors and wheels.
+  1008→
+  1009→## 8.3 Vehicle animation
+  1010→
+  1011→Implement:
+  1012→- Wheel rotation.
+  1013→- Front wheel steering.
+  1014→- Brake-light activation.
+  1015→- Indicator blinking.
+  1016→- Headlight toggle.
+  1017→- Suspension response.
+  1018→- Body pitch during acceleration and braking.
+  1019→- Subtle vehicle vibration at speed.
+  1020→- Steering wheel rotation.
+  1021→
+  1022→## 8.4 Vehicle driving physics
+  1023→
+  1024→Use a stable arcade driving model.
+  1025→
+  1026→Prefer a Rapier-compatible raycast vehicle implementation after verifying the installed API.
+  1027→
+  1028→Fallback:
+  1029→- Single rigidbody chassis.
+  1030→- Custom wheel and steering simulation.
+  1031→- Ground detection.
+  1032→- Collision response.
+  1033→- Controlled acceleration and braking.
+  1034→
+  1035→Controls:
+  1036→
+  1037→W = Accelerate.
+  1038→
+  1039→S = Brake / Reverse.
+  1040→
+  1041→A = Steer left.
+  1042→
+  1043→D = Steer right.
+  1044→
+  1045→SPACE = Handbrake.
+  1046→
+  1047→E = Exit.
+  1048→
+  1049→Add:
+  1050→- Speed display.
+  1051→- Gear indication if practical.
+  1052→- Vehicle camera.
+  1053→- Collision detection.
+  1054→- Road boundaries.
+  1055→- Responsive handling.
+  1056→
+  1057→The vehicle must feel fun and predictable.
+  1058→
+  1059→Do not attempt expensive professional motorsport simulation.
+  1060→
+  1061→## 8.5 Vehicle camera
+  1062→
+  1063→Use:
+  1064→- Rear third-person follow camera.
+  1065→- Slight elevated angle.
+  1066→- Smooth camera damping.
+  1067→- Look-ahead.
+  1068→- Speed-based camera response.
+  1069→- Collision-aware camera distance.
+  1070→
+  1071→The camera must not pass through buildings or terrain.
+  1072→
+  1073→---
+  1074→
+  1075→# PART 09 — CHARACTER AND VEHICLE INTERACTION
+  1076→
+  1077→This is a critical gameplay feature.
+  1078→
+  1079→Create one interaction controller.
+  1080→
+  1081→When the player approaches the Coastal GT:
+  1082→
+  1083→Display:
+  1084→
+  1085→E — ENTER VEHICLE
+  1086→
+  1087→On interaction:
+  1088→
+  1089→1. Disable walking controls.
+  1090→2. Rotate the protagonist towards the driver door.
+  1091→3. Move towards the door.
+  1092→4. Open the driver door.
+  1093→5. Play the entry animation.
+  1094→6. Attach the character to the driver seat.
+  1095→7. Move hands towards steering wheel.
+  1096→8. Close the door.
+  1097→9. Transition the camera.
+  1098→10. Enable vehicle control.
+  1099→11. Set game state to DRIVING.
+  1100→
+  1101→Exit:
+  1102→
+  1103→1. Check vehicle speed.
+  1104→2. Require safe stopping.
+  1105→3. Disable vehicle input.
+  1106→4. Open driver door.
+  1107→5. Detach character from seat.
+  1108→6. Play exit animation.
+  1109→7. Place character beside vehicle.
+  1110→8. Close the door.
+  1111→9. Transition to walking camera.
+  1112→10. Restore character controls.
+  1113→
+  1114→Ensure the character cannot exit while the vehicle is moving at an unsafe speed.
+  1115→
+  1116→No simultaneous driving and walking inputs.
+  1117→
+  1118→---
+  1119→
+  1120→# PART 10 — ODISHA OPEN-WORLD ENVIRONMENT
+  1121→
+  1122→## 10.1 World concept
+  1123→
+  1124→World title:
+  1125→
+  1126→ODISHA — THE NEXT FRONTIER
+  1127→
+  1128→Build a hybrid open world.
+  1129→
+  1130→The player should be able to travel by:
+  1131→- Walking.
+  1132→- Driving.
+  1133→
+  1134→The world consists of:
+  1135→
+  1136→1. Connected main roads.
+  1137→2. Scenic coastal sections.
+  1138→3. Detailed heritage districts.
+  1139→4. Modern urban environments.
+  1140→5. A detailed GIET campus destination.
+  1141→
+  1142→Do not build a geographically exact full state map.
+  1143→
+  1144→Create a gameplay-scaled representation inspired by real Odisha locations.
+  1145→
+  1146→The geography may be compressed, but the environment must preserve recognizable landmark identity.
+  1147→
+  1148→## 10.2 World regions
+  1149→
+  1150→### REGION 01 — COASTAL HIGHWAY
+  1151→
+  1152→This is the initial playable spawn region.
+  1153→
+  1154→Visual atmosphere:
+  1155→- Wide coastal road.
+  1156→- Ocean on one side.
+  1157→- Tropical palms.
+  1158→- Warm sunset.
+  1159→- Roadside vegetation.
+  1160→- Distant coastal structures.
+  1161→- Small roadside buildings.
+  1162→- Natural road markings.
+  1163→- Street lights.
+  1164→- Cinematic sky.
+  1165→
+  1166→Details:
+  1167→- Ocean waves.
+  1168→- Reflections.
+  1169→- Moving palm leaves.
+  1170→- Roadside signs.
+  1171→- Birds.
+  1172→- Occasional parked vehicles.
+  1173→- Coastal road barriers.
+  1174→- Small viewpoints.
+  1175→
+  1176→Gameplay:
+  1177→- Spawn protagonist.
+  1178→- Introduce movement.
+  1179→- Show Coastal GT.
+  1180→- Allow walking.
+  1181→- Allow driving.
+  1182→- Display first navigation objective.
+  1183→
+  1184→First objective:
+  1185→
+  1186→EXPLORE THE COAST.
+  1187→
+  1188→The player can follow the road or explore nearby roadside areas.
+  1189→
+  1190→### REGION 02 — PURI HERITAGE DISTRICT
+  1191→
+  1192→Create a recognizable exterior environment inspired by Puri.
+  1193→
+  1194→Main attraction:
+  1195→Jagannath Temple.
+  1196→
+  1197→Architectural characteristics:
+  1198→- Tall traditional temple silhouette.
+  1199→- Kalinga-style architectural character.
+  1200→- Towering shikhara.
+  1201→- Appropriate exterior compound.
+  1202→- Stone textures.
+  1203→- Traditional surroundings.
+  1204→- Local street environment.
+  1205→
+  1206→Additional environmental details:
+  1207→- Roadside shops.
+  1208→- Traditional signboards.
+  1209→- Local streets.
+  1210→- Decorative flags where appropriate.
+  1211→- Natural crowd ambience if crowd assets are available.
+  1212→- Local architectural details.
+  1213→
+  1214→Lighting:
+  1215→Warm golden heritage atmosphere.
+  1216→
+  1217→Gameplay attractions:
+  1218→- Landmark discovery marker.
+  1219→- Information board.
+  1220→- Screenshot viewpoint.
+  1221→- Photo mode.
+  1222→- Fast-travel marker.
+  1223→
+  1224→Cultural respect:
+  1225→Do not create disrespectful interactions.
+  1226→Do not treat sacred rituals as entertainment mechanics.
+  1227→Do not make entering restricted temple areas a gameplay objective.
+  1228→Prioritize exterior architecture and public surroundings.
+  1229→
+  1230→When the player approaches the landmark, display:
+  1231→
+  1232→JAGANNATH TEMPLE
+  1233→PURI — ODISHA
+  1234→
+  1235→Offer an optional information overlay.
+  1236→
+  1237→### REGION 03 — COASTAL CONNECTOR
+  1238→
+  1239→Build the transition between the coastal region and the urban heritage environment.
+  1240→
+  1241→Environment:
+  1242→- Long connected road.
+  1243→- Green landscape.
+  1244→- Palm trees.
+  1245→- Local vegetation.
+  1246→- Roadside structures.
+  1247→- Small bridges where appropriate.
+  1248→- Distant water views.
+  1249→- Road signs.
+  1250→
+  1251→Add natural transitions in terrain and lighting.
+  1252→
+  1253→Gameplay:
+  1254→- Driving exploration.
+  1255→- Road navigation.
+  1256→- Optional photo viewpoints.
+  1257→- Landmark direction signs.
+  1258→
+  1259→### REGION 04 — BHUBANESWAR HERITAGE DISTRICT
+  1260→
+  1261→Main attraction:
+  1262→Lingaraj Temple.
+  1263→
+  1264→Create a recognizable temple exterior inspired by its historic Kalinga architecture.
+  1265→
+  1266→Include:
+  1267→- Main temple silhouette.
+  1268→- Stone textures.
+  1269→- Carved architectural details.
+  1270→- Traditional boundary walls.
+  1271→- Public surroundings.
+  1272→- Old Town-inspired street environment.
+  1273→- Local architectural context.
+  1274→
+  1275→Lighting:
+  1276→Warm evening sunlight.
+  1277→
+  1278→Additional attractions:
+  1279→- Heritage information point.
+  1280→- Architecture discovery marker.
+  1281→- Photo viewpoint.
+  1282→- District map marker.
+  1283→
+  1284→When approaching:
+  1285→
+  1286→LINGARAJ TEMPLE
+  1287→BHUBANESWAR — ODISHA
+  1288→
+  1289→Respect sacred areas and access restrictions.
+  1290→
+  1291→Do not invent public access to restricted interiors.
+  1292→
+  1293→### REGION 05 — KHORDHA CONNECTOR
+  1294→
+  1295→Build a green transition region towards the college.
+  1296→
+  1297→Environment:
+  1298→- Roads.
+  1299→- Trees.
+  1300→- Local roadside details.
+  1301→- Modernizing urban environment.
+  1302→- Small buildings.
+  1303→- Roadside lights.
+  1304→- Natural vegetation.
+  1305→
+  1306→This area should visually transition from heritage city environments to a modern campus setting.
+  1307→
+  1308→### REGION 06 — GIET INNOVATION CAMPUS
+  1309→
+  1310→This is the main destination.
+  1311→
+  1312→Create a detailed campus-inspired environment.
+  1313→
+  1314→The campus must feel like a real place transformed into a premium game environment.
+  1315→
+  1316→Build:
+  1317→
+  1318→CAMPUS ENTRANCE:
+  1319→- Main gate.
+  1320→- GIET signboard.
+  1321→- Road entrance.
+  1322→- Landscaping.
+  1323→- Security booth where appropriate.
+  1324→- Trees.
+  1325→- Campus lights.
+  1326→
+  1327→CAMPUS ROAD:
+  1328→- Connected internal roads.
+  1329→- Pedestrian areas.
+  1330→- Trees.
+  1331→- Benches.
+  1332→- Parking area.
+  1333→- Buildings.
+  1334→- Direction boards.
+  1335→
+  1336→ACADEMIC ENVIRONMENT:
+  1337→- Academic buildings.
+  1338→- Glass facades where appropriate.
+  1339→- College architecture.
+  1340→- Windows.
+  1341→- Staircases.
+  1342→- Courtyards.
+  1343→- Outdoor areas.
+  1344→
+  1345→INNOVATEX EVENT AREA:
+  1346→- Large event banners.
+  1347→- Butterfly X branding.
+  1348→- Welcome signage.
+  1349→- Registration headquarters.
+  1350→- Innovation arena.
+  1351→- Sponsor display area.
+  1352→- Project exhibition area.
+  1353→- Announcement screens.
+  1354→- Event lighting.
+  1355→
+  1356→Create a visual distinction between ordinary campus areas and the InnovateX event zone.
+  1357→
+  1358→### GIET REGISTRATION HEADQUARTERS
+  1359→
+  1360→This is the final primary gameplay destination.
+  1361→
+  1362→Create a visually prominent registration building.
+  1363→
+  1364→Exterior:
+  1365→- InnovateX 6.0 banner.
+  1366→- Butterfly X logo.
+  1367→- Pink and blue illumination.
+  1368→- Modern glass architecture.
+  1369→- Registration signage.
+  1370→- Digital event display.
+  1371→
+  1372→Interaction:
+  1373→When the player approaches, display:
+  1374→
+  1375→E — ENTER REGISTRATION HQ
+  1376→
+  1377→On interaction:
+  1378→- Camera moves towards the entrance.
+  1379→- Screen transition occurs.
+  1380→- Registration interface opens at /register.
+  1381→
+  1382→Never force the user to physically travel through the world to access registration.
+  1383→
+  1384→---
+  1385→
+  1386→# PART 11 — ADDITIONAL EXPLORATION ATTRACTIONS
+  1387→
+  1388→The world should feel alive without becoming overloaded.
+  1389→
+  1390→Add these optional features.
+  1391→
+  1392→## 11.1 Landmark discovery
+  1393→
+  1394→When approaching a landmark:
+  1395→- Show landmark title.
+  1396→- Show location.
+  1397→- Display a discovery animation.
+  1398→- Add a map marker.
+  1399→- Unlock its information card.
+  1400→
+  1401→## 11.2 Photo mode
+  1402→
+  1403→Allow:
+  1404→- Camera positioning.
+  1405→- Zoom.
+  1406→- Camera orbit.
+  1407→- Hide HUD.
+  1408→- Capture browser screenshot where supported.
+  1409→
+  1410→Do not promise server-side image storage.
+  1411→
+  1412→## 11.3 Environmental interactions
+  1413→
+  1414→Examples:
+  1415→- Information boards.
+  1416→- Campus signboards.
+  1417→- Event screens.
+  1418→- Registration counters.
+  1419→- Sponsor displays.
+  1420→- Decorative objects.
+  1421→
+  1422→Do not make every object interactable.
+  1423→
+  1424→## 11.4 Fast travel
+  1425→
+  1426→World map should allow:
+  1427→- Puri.
+  1428→- Bhubaneswar.
+  1429→- GIET campus.
+  1430→- Coastal Highway.
+  1431→
+  1432→Fast travel should use configured spawn points.
+  1433→
+  1434→Preserve game state safely.
+  1435→
+  1436→## 11.5 Ambient world activity
+  1437→
+  1438→Add:
+  1439→- Moving birds.
+  1440→- Wind-driven vegetation.
+  1441→- Road lighting.
+  1442→- Distant vehicle movement if available.
+  1443→- Water motion.
+  1444→- Environmental sound.
+  1445→- Subtle particles.
+  1446→
+  1447→Crowd and traffic systems should be optional performance features.
+  1448→
+  1449→---
+  1450→
+  1451→# PART 12 — WORLD MAP, MINIMAP AND HUD
+  1452→
+  1453→## 12.1 Main HUD
+  1454→
+  1455→When gameplay begins, reveal:
+  1456→
+  1457→TOP LEFT:
+  1458→- InnovateX X logo.
+  1459→- Current region.
+  1460→- Current landmark.
+  1461→
+  1462→TOP RIGHT:
+  1463→- World map.
+  1464→- Pause.
+  1465→- Settings.
+  1466→- Sound.
+  1467→
+  1468→BOTTOM LEFT:
+  1469→- Minimap.
+  1470→- Player position.
+  1471→- Vehicle marker.
+  1472→- Roads.
+  1473→- Landmark markers.
+  1474→
+  1475→BOTTOM CENTRE:
+  1476→- Interaction prompts.
+  1477→- Objective text.
+  1478→
+  1479→BOTTOM RIGHT:
+  1480→- Contextual controls.
+  1481→- Event shortcut.
+  1482→- Registration shortcut.
+  1483→
+  1484→## 12.2 Minimap
+  1485→
+  1486→Create a top-down 2D map.
+  1487→
+  1488→Support:
+  1489→- Player location.
+  1490→- Vehicle location.
+  1491→- Roads.
+  1492→- Nearby landmarks.
+  1493→- Current district.
+  1494→- Navigation direction.
+  1495→
+  1496→The minimap must be derived from the actual world coordinate system.
+  1497→
+  1498→Do not create unrelated decorative coordinates.
+  1499→
+  1500→## 12.3 Full world map
+  1501→
+  1502→Create a full-screen map overlay.
+  1503→
+  1504→Include:
+  1505→- Region boundaries.
+  1506→- Landmark markers.
+  1507→- Road network.
+  1508→- Player position.
+  1509→- Fast-travel locations.
+  1510→- GIET registration destination.
+  1511→
+  1512→Use a visually attractive illustrated game-map style.
+  1513→
+  1514→Allow the user to close the map without losing world state.
+  1515→
+  1516→## 12.4 Contextual objective system
+  1517→
+  1518→Example objectives:
+  1519→
+  1520→EXPLORE THE COAST.
+  1521→
+  1522→DISCOVER PURI.
+  1523→
+  1524→VISIT THE HERITAGE DISTRICT.
+  1525→
+  1526→REACH GIET CAMPUS.
+  1527→
+  1528→ENTER REGISTRATION HQ.
+  1529→
+  1530→Objectives must be informational and optional.
+  1531→
+  1532→The user must remain free to explore.
+  1533→
+  1534→---
+  1535→
+  1536→# PART 13 — GAMEPLAY INPUT SYSTEM
+  1537→
+  1538→Desktop:
+  1539→
+  1540→W / A / S / D — Move.
+  1541→
+  1542→SHIFT — Sprint.
+  1543→
+  1544→Mouse — Camera.
+  1545→
+  1546→E — Interact.
+  1547→
+  1548→M — Map.
+  1549→
+  1550→ESC — Pause.
+  1551→
+  1552→F — Optional interaction or alternate vehicle control only if configured consistently.
+  1553→
+  1554→Driving:
+  1555→
+  1556→W — Accelerate.
+  1557→
+  1558→S — Brake / Reverse.
+  1559→
+  1560→A / D — Steering.
+  1561→
+  1562→SPACE — Handbrake.
+  1563→
+  1564→E — Exit.
+  1565→
+  1566→Support:
+  1567→- Pointer lock.
+  1568→- Mouse sensitivity.
+  1569→- Camera sensitivity.
+  1570→- Rebindable controls if practical.
+  1571→- Input conflict prevention.
+  1572→- Keyboard focus handling.
+  1573→
+  1574→Mobile:
+  1575→- Virtual movement joystick.
+  1576→- Virtual camera control.
+  1577→- Sprint button.
+  1578→- Interact button.
+  1579→- Vehicle steering.
+  1580→- Accelerator.
+  1581→- Brake.
+  1582→- Map button.
+  1583→
+  1584→Mobile layout must not overlap with browser navigation or critical HUD information.
+  1585→
+  1586→---
+  1587→
+  1588→# PART 14 — GAME STATE MACHINE
+  1589→
+  1590→Implement one central game state machine.
+  1591→
+  1592→States:
+  1593→
+  1594→- INTRO
+  1595→- LOADING
+  1596→- MENU
+  1597→- ON_FOOT
+  1598→- INTERACTING
+  1599→- ENTERING_VEHICLE
+  1600→- DRIVING
+  1601→- EXITING_VEHICLE
+  1602→- PAUSED
+  1603→
+  1604→State rules:
+  1605→
+  1606→INTRO:
+  1607→No movement.
+  1608→
+  1609→LOADING:
+  1610→No gameplay controls.
+  1611→
+  1612→ON_FOOT:
+  1613→Player controls enabled.
+  1614→
+  1615→INTERACTING:
+  1616→Movement disabled when required.
+  1617→
+  1618→ENTERING_VEHICLE:
+  1619→Player and vehicle inputs disabled.
+  1620→
+  1621→DRIVING:
+  1622→Vehicle controls enabled.
+  1623→
+  1624→EXITING_VEHICLE:
+  1625→Inputs disabled.
+  1626→
+  1627→PAUSED:
+  1628→All simulation controls disabled.
+  1629→
+  1630→Use Zustand for central state.
+  1631→
+  1632→Fast-changing physics and animation data must not cause full React application rerenders every frame.
+  1633→
+  1634→Define typed state transitions.
+  1635→
+  1636→Do not allow invalid transitions.
+  1637→
+  1638→---
+  1639→
+  1640→# PART 15 — REGISTRATION AND PARTICIPANT EXPERIENCE
+  1641→
+  1642→Create a complete internal frontend registration experience.
+  1643→
+  1644→The initial milestone uses mock services.
+  1645→
+  1646→Design registration so that it can later be connected to Supabase without rewriting the UI.
+  1647→
+  1648→Registration flow:
+  1649→
+  1650→STEP 01 — ACCOUNT
+  1651→- Name.
+  1652→- Email.
+  1653→- Password.
+  1654→- Confirm password.
+  1655→- Phone number.
+  1656→
+  1657→STEP 02 — COLLEGE DETAILS
+  1658→- College name.
+  1659→- Department.
+  1660→- Course.
+  1661→- Year or semester.
+  1662→
+  1663→STEP 03 — TEAM DETAILS
+  1664→- Team name.
+  1665→- Team members.
+  1666→- Member contact information.
+  1667→- Team leader.
+  1668→
+  1669→STEP 04 — HACKATHON DETAILS
+  1670→- Track selection.
+  1671→- Problem statement selection if configured.
+  1672→- Required additional information.
+  1673→
+  1674→STEP 05 — REVIEW
+  1675→- Show all submitted information.
+  1676→- Allow edits.
+  1677→- Validate fields.
+  1678→
+  1679→STEP 06 — CONFIRMATION
+  1680→- Demo registration success.
+  1681→- Mock registration reference.
+  1682→- Participant dashboard access.
+  1683→
+  1684→IMPORTANT:
+  1685→- Do not invent team-size limits.
+  1686→- Do not invent fees.
+  1687→- Do not claim OTP verification works.
+  1688→- Mark mock authentication clearly.
+  1689→- Validate email and phone formats.
+  1690→- Prevent duplicate mock registrations.
+  1691→- Display proper loading and error states.
+  1692→
+  1693→## Participant dashboard
+  1694→
+  1695→Create:
+  1696→- Profile.
+  1697→- Team.
+  1698→- Registration status.
+  1699→- Track.
+  1700→- Announcements.
+  1701→- Schedule.
+  1702→- Submission information.
+  1703→- Important updates.
+  1704→
+  1705→Use consistent status labels:
+  1706→- Draft.
+  1707→- Submitted.
+  1708→- Under Review.
+  1709→- Approved.
+  1710→- Rejected.
+  1711→
+  1712→These statuses must be driven by mock data and configurable workflow rules.
+  1713→
+  1714→---
+  1715→
+  1716→# PART 16 — ADMIN DASHBOARD
+  1717→
+  1718→Build a separate professional admin application.
+  1719→
+  1720→Visual style:
+  1721→- Deep navy.
+  1722→- Clean dark surfaces.
+  1723→- Purple and blue accents.
+  1724→- Professional typography.
+  1725→- Data-focused layout.
+  1726→- Responsive sidebar.
+  1727→
+  1728→## Dashboard overview
+  1729→
+  1730→Cards:
+  1731→- Total registrations.
+  1732→- Total teams.
+  1733→- Pending registrations.
+  1734→- Approved teams.
+  1735→- Active announcements.
+  1736→- Upcoming activities.
+  1737→
+  1738→Do not display fake real event statistics as if they were genuine. Clearly identify seeded demo data.
+  1739→
+  1740→## Registration management
+  1741→
+  1742→Features:
+  1743→- Search.
+  1744→- Filters.
+  1745→- Registration details.
+  1746→- Team information.
+  1747→- Track.
+  1748→- Status.
+  1749→- Review.
+  1750→- Approve.
+  1751→- Reject.
+  1752→- Export mock data.
+  1753→
+  1754→## Team management
+  1755→
+  1756→Features:
+  1757→- Team list.
+  1758→- Team leader.
+  1759→- Members.
+  1760→- Track.
+  1761→- Registration status.
+  1762→
+  1763→## Announcement management
+  1764→
+  1765→Features:
+  1766→- Create.
+  1767→- Edit.
+  1768→- Preview.
+  1769→- Publish in mock environment.
+  1770→- Archive.
+  1771→- Priority.
+  1772→- Publication date.
+  1773→
+  1774→## Event schedule management
+  1775→
+  1776→Features:
+  1777→- Create activity.
+  1778→- Edit.
+  1779→- Change timing.
+  1780→- Location.
+  1781→- Description.
+  1782→- Publish preview.
+  1783→
+  1784→## Track management
+  1785→
+  1786→Features:
+  1787→- Add track.
+  1788→- Edit track.
+  1789→- Activate/deactivate.
+  1790→- Manage problem statement content.
+  1791→
+  1792→## Sponsor management
+  1793→
+  1794→Features:
+  1795→- Sponsor name.
+  1796→- Logo.
+  1797→- Category.
+  1798→- Website.
+  1799→- Description.
+  1800→
+  1801→## Content management
+  1802→
+  1803→Allow admin content previews for:
+  1804→- Homepage hero.
+  1805→- Event overview.
+  1806→- About section.
+  1807→- College details.
+  1808→- Odisha heritage.
+  1809→- Gallery.
+  1810→
+  1811→## Settings
+  1812→
+  1813→Include:
+  1814→- Event configuration.
+  1815→- Registration configuration.
+  1816→- Theme settings.
+  1817→- Mock data reset.
+  1818→- Application information.
+  1819→
+  1820→The frontend must separate admin UI permissions from future backend authorization.
+  1821→
+  1822→---
+  1823→
+  1824→# PART 17 — TECHNICAL ARCHITECTURE
+  1825→
+  1826→Use a maintainable React architecture.
+  1827→
+  1828→Preferred stack:
+  1829→
+  1830→- React.
+  1831→- TypeScript.
+  1832→- Vite.
+  1833→- Three.js.
+  1834→- React Three Fiber.
+  1835→- Drei.
+  1836→- @react-three/rapier.
+  1837→- Rapier JavaScript.
+  1838→- GSAP.
+  1839→- @gsap/react.
+  1840→- Zustand.
+  1841→- React Router.
+  1842→- Tailwind CSS.
+  1843→- React Hook Form.
+  1844→- Zod.
+  1845→- Lucide React.
+  1846→
+  1847→Before installing dependencies:
+  1848→1. Inspect package.json.
+  1849→2. Check existing framework versions.
+  1850→3. Choose compatible React and Fiber versions.
+  1851→4. Check Rapier compatibility.
+  1852→5. Install stable compatible dependencies.
+  1853→6. Avoid duplicate libraries.
+  1854→
+  1855→Do not upgrade everything unnecessarily.
+  1856→
+  1857→## Recommended architecture
+  1858→
+  1859→src/
+  1860→  app/
+  1861→    App.tsx
+  1862→    router.tsx
+  1863→    providers.tsx
+  1864→
+  1865→  pages/
+  1866→    HomePage.tsx
+  1867→    EventPage.tsx
+  1868→    AboutPage.tsx
+  1869→    RegistrationPage.tsx
+  1870→    ParticipantPage.tsx
+  1871→    WorldPage.tsx
+  1872→
+  1873→  intro/
+  1874→    IntroController.ts
+  1875→    IntroScene.tsx
+  1876→    PoliceLightEffect.tsx
+  1877→    Butterfly.tsx
+  1878→    BrandReveal.tsx
+  1879→    CloudTransition.tsx
+  1880→    IntroTimeline.ts
+  1881→
+  1882→  game/
+  1883→    GameCanvas.tsx
+  1884→    GameManager.tsx
+  1885→    GameStateMachine.ts
+  1886→
+  1887→    character/
+  1888→      Player.tsx
+  1889→      CharacterRig.ts
+  1890→      CharacterController.ts
+  1891→      CharacterAnimator.ts
+  1892→      AnimationLibrary.ts
+  1893→
+  1894→    vehicles/
+  1895→      CoastalGT.tsx
+  1896→      VehicleController.ts
+  1897→      VehiclePhysics.ts
+  1898→      VehicleAnimator.ts
+  1899→      VehicleInteraction.ts
+  1900→
+  1901→    camera/
+  1902→      IntroCamera.ts
+  1903→      FollowCamera.ts
+  1904→      DrivingCamera.ts
+  1905→      CameraCollision.ts
+  1906→
+  1907→    world/
+  1908→      WorldManager.ts
+  1909→      DistrictLoader.ts
+  1910→      ChunkManager.ts
+  1911→      RoadNetwork.ts
+  1912→      WorldCoordinates.ts
+  1913→      WorldConfiguration.ts
+  1914→
+  1915→      districts/
+  1916→        coastal/
+  1917→        puri/
+  1918→        bhubaneswar/
+  1919→        khordha/
+  1920→        giet/
+  1921→
+  1922→    interaction/
+  1923→      InteractionManager.ts
+  1924→      Hotspot.tsx
+  1925→      Portal.tsx
+  1926→
+  1927→    hud/
+  1928→      GameHUD.tsx
+  1929→      Minimap.tsx
+  1930→      WorldMap.tsx
+  1931→      InteractionPrompt.tsx
+  1932→      ObjectiveDisplay.tsx
+  1933→      TouchControls.tsx
+  1934→
+  1935→    audio/
+  1936→      AudioController.ts
+  1937→      AmbientAudio.ts
+  1938→
+  1939→  features/
+  1940→    registration/
+  1941→    participant/
+  1942→    admin/
+  1943→    announcements/
+  1944→    event-content/
+  1945→    schedule/
+  1946→
+  1947→  components/
+  1948→    ui/
+  1949→    cards/
+  1950→    navigation/
+  1951→    layout/
+  1952→
+  1953→  services/
+  1954→    interfaces/
+  1955→    mock/
+  1956→    repositories/
+  1957→
+  1958→  store/
+  1959→    gameStore.ts
+  1960→    registrationStore.ts
+  1961→    adminStore.ts
+  1962→
+  1963→  types/
+  1964→  config/
+  1965→  styles/
+  1966→
+  1967→Keep the game engine independent of ordinary React page content.
+  1968→
+  1969→Use reusable systems rather than one giant component.
+  1970→
+  1971→---
+  1972→
+  1973→# PART 18 — WORLD CONFIGURATION AND DATA STRUCTURE
+  1974→
+  1975→Create data-driven district definitions.
+  1976→
+  1977→Example:
+  1978→
+  1979→interface DistrictConfig {
+  1980→  id: string;
+  1981→  name: string;
+  1982→  description: string;
+  1983→  spawnPoint: [number, number, number];
+  1984→  bounds: {
+  1985→    min: [number, number, number];
+  1986→    max: [number, number, number];
+  1987→  };
+  1988→  connectedDistricts: string[];
+  1989→  assetManifest: string[];
+  1990→  hotspots: WorldHotspot[];
+  1991→}
+  1992→
+  1993→Create typed landmark definitions.
+  1994→
+  1995→interface WorldHotspot {
+  1996→  id: string;
+  1997→  title: string;
+  1998→  description: string;
+  1999→  position: [number, number, number];
+  2000→  interactionRadius: number;
+
+[showing lines 1-2000 of 2640; use offset=2001 with limit to continue reading]

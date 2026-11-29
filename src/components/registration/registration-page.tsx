@@ -1,0 +1,1100 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Info,
+  Loader2,
+  Pencil,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { tracks } from "@/lib/content/event-data";
+import type {
+  CreateRegistrationPayload,
+  RegistrationRecord,
+} from "@/lib/contracts";
+import { navigate } from "@/lib/router";
+import { cn } from "@/lib/utils";
+import {
+  RegistrationSidebar,
+  WizardMobileBanner,
+} from "@/components/registration/registration-sidebar";
+
+/* ------------------------------------------------------------------ */
+/* Types + zod schemas                                                 */
+/* ------------------------------------------------------------------ */
+
+interface MemberRow {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+interface RegistrationFormData {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+  college: string;
+  department: string;
+  course: string;
+  year: string;
+  teamName: string;
+  members: MemberRow[];
+  trackId: string;
+  problemStatement: string;
+  customIdea: string;
+  consent: boolean;
+}
+
+const EMPTY_MEMBER: MemberRow = { name: "", email: "", phone: "" };
+
+const initialFormData: RegistrationFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  password: "",
+  confirmPassword: "",
+  college: "",
+  department: "",
+  course: "",
+  year: "",
+  teamName: "",
+  members: [{ ...EMPTY_MEMBER }],
+  trackId: "",
+  problemStatement: "",
+  customIdea: "",
+  consent: false,
+};
+
+const PHONE_SCHEMA = z
+  .string()
+  .trim()
+  .min(8, "Phone must be 8-16 digits")
+  .max(16, "Phone must be 8-16 digits")
+  .regex(/^[+]?[\d\s-]+$/, "Enter a valid phone number")
+  .refine((value) => {
+    const digits = value.replace(/\D/g, "");
+    return digits.length >= 8 && digits.length <= 16;
+  }, "Phone must contain 8-16 digits");
+
+const OPEN_PROBLEM = "__open__";
+
+const step1Schema = z
+  .object({
+    name: z.string().trim().min(2, "Enter your full name"),
+    email: z.email("Enter a valid email address"),
+    phone: PHONE_SCHEMA,
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+const step2Schema = z.object({
+  college: z.string().trim().min(2, "Enter your college name"),
+  department: z.string().trim().min(2, "Enter your department"),
+  course: z.string().trim().min(2, "Enter your course"),
+  year: z.string().min(1, "Select your year / semester"),
+});
+
+const memberSchema = z.object({
+  name: z.string().trim().min(2, "Enter the member's full name"),
+  email: z.email("Enter a valid email"),
+  phone: PHONE_SCHEMA,
+});
+
+const step3Schema = z.object({
+  teamName: z.string().trim().min(2, "Enter your team name"),
+  members: z.array(memberSchema).min(1, "At least 1 member is required"),
+});
+
+const step4Schema = z
+  .object({
+    trackId: z
+      .string()
+      .min(1, "Select a track")
+      .refine((id) => tracks.some((track) => track.id === id), "Select a track"),
+    problemStatement: z.string().min(1, "Select a problem statement"),
+    customIdea: z.string(),
+  })
+  .refine((data) => data.problemStatement !== OPEN_PROBLEM || data.customIdea.trim().length >= 10, {
+    message: "Describe your idea (at least 10 characters)",
+    path: ["customIdea"],
+  });
+
+const step5Schema = z.object({
+  consent: z.boolean().refine((value) => value === true, {
+    message: "Please confirm the information above is accurate",
+  }),
+});
+
+const stepSchemas = [step1Schema, step2Schema, step3Schema, step4Schema, step5Schema];
+
+const YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year"];
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+function flattenErrorIssues(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.map(String).join(".");
+    if (!(key in out)) out[key] = issue.message;
+  }
+  return out;
+}
+
+type ParseOutcome = { success: true } | { success: false; error: z.ZodError };
+
+function validationErrors(result: ParseOutcome): Record<string, string> {
+  return result.success ? {} : flattenErrorIssues(result.error);
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={`${id}-error`} aria-live="polite" className="text-xs text-destructive">
+      {message}
+    </p>
+  );
+}
+
+function StepHeader({ n, title, description }: { n: number; title: string; description: string }) {
+  return (
+    <div className="mb-6">
+      <p className="font-hud text-[11px] tracking-[0.35em] text-neon-pink uppercase">
+        Step {String(n).padStart(2, "0")} / 06
+      </p>
+      <h1 className="mt-1 font-display text-2xl font-bold text-ivory md:text-3xl">{title}</h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+function ReviewRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-1.5 text-sm">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="break-words text-right text-ivory">{value || "—"}</span>
+    </div>
+  );
+}
+
+function ReviewSection({
+  title,
+  step,
+  onEdit,
+  children,
+}: {
+  title: string;
+  step: number;
+  onEdit: (step: number) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border/60 bg-navy/40 p-4">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 className="font-hud text-xs tracking-[0.25em] text-cyan-brand uppercase">{title}</h3>
+        <Button variant="ghost" size="sm" onClick={() => onEdit(step)}>
+          <Pencil className="size-3.5" aria-hidden="true" />
+          Edit
+        </Button>
+      </div>
+      <div className="divide-y divide-border/40">{children}</div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Registration wizard                                                 */
+/* ------------------------------------------------------------------ */
+
+export function RegistrationPage() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState<RegistrationFormData>(initialFormData);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [attempted, setAttempted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [duplicateEmail, setDuplicateEmail] = useState(false);
+  const [registration, setRegistration] = useState<RegistrationRecord | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentStep, registration]);
+
+  const patch = (values: Partial<RegistrationFormData>) =>
+    setFormData((prev) => ({ ...prev, ...values }));
+
+  const markTouched = (key: string) =>
+    setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+
+  const updateMember = (index: number, field: keyof MemberRow, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      members: prev.members.map((member, i) =>
+        i === index ? { ...member, [field]: value } : member
+      ),
+    }));
+  };
+
+  const addMember = () =>
+    setFormData((prev) => ({ ...prev, members: [...prev.members, { ...EMPTY_MEMBER }] }));
+
+  const removeMember = (index: number) =>
+    setFormData((prev) => ({
+      ...prev,
+      members: prev.members.filter((_, i) => i !== index),
+    }));
+
+  const stepChecks = stepSchemas.map((schema) => {
+    const result = schema.safeParse(formData);
+    return { valid: result.success, errors: validationErrors(result) };
+  });
+
+  const priorStepsValid = stepChecks.slice(0, 4).every((check) => check.valid);
+  const stepValid =
+    currentStep === 5
+      ? stepChecks[4].valid && priorStepsValid
+      : currentStep === 6
+        ? true
+        : stepChecks[currentStep - 1].valid;
+
+  const currentErrors = currentStep >= 1 && currentStep <= 5 ? stepChecks[currentStep - 1].errors : {};
+
+  const showError = (key: string): string | undefined => {
+    const message = currentErrors[key];
+    if (!message) return undefined;
+    return touched[key] || attempted ? message : undefined;
+  };
+
+  const goBack = () => {
+    if (currentStep === 1) {
+      navigate("home");
+      return;
+    }
+    setAttempted(false);
+    setCurrentStep((step) => step - 1);
+  };
+
+  const goNext = () => {
+    if (!stepValid) {
+      setAttempted(true);
+      return;
+    }
+    setAttempted(false);
+    if (currentStep === 2) {
+      // The first member is always the leader — prefill with the account holder.
+      setFormData((prev) => {
+        const members = prev.members.length > 0 ? [...prev.members] : [{ ...EMPTY_MEMBER }];
+        members[0] = { name: prev.name.trim(), email: prev.email.trim(), phone: prev.phone.trim() };
+        return { ...prev, members };
+      });
+    }
+    setCurrentStep((step) => Math.min(6, step + 1));
+  };
+
+  const jumpToStep = (step: number) => {
+    setAttempted(false);
+    setCurrentStep(step);
+  };
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    setDuplicateEmail(false);
+    try {
+      const payload: CreateRegistrationPayload = {
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        college: formData.college.trim(),
+        department: formData.department.trim(),
+        course: formData.course.trim(),
+        year: formData.year,
+        teamName: formData.teamName.trim(),
+        trackId: formData.trackId,
+        problemStatement:
+          formData.problemStatement === OPEN_PROBLEM
+            ? formData.customIdea.trim()
+            : formData.problemStatement,
+        members: formData.members.map((member, index) => ({
+          name: member.name.trim(),
+          email: member.email.trim().toLowerCase(),
+          phone: member.phone.trim(),
+          isLeader: index === 0,
+        })),
+      };
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await response.json().catch(() => null);
+      if (response.status === 409) {
+        setDuplicateEmail(true);
+        return;
+      }
+      if (!response.ok || !json?.ok) {
+        throw new Error(json?.error || "Registration failed. Please try again.");
+      }
+      const record = json.registration as RegistrationRecord;
+      localStorage.setItem("ix6_email", record.email);
+      localStorage.setItem("ix6_reference", record.reference);
+      setRegistration(record);
+      toast.success("Registration submitted");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Registration failed. Please try again.");
+      toast.error("Registration failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const selectedTrack = tracks.find((track) => track.id === formData.trackId);
+  const activeTracks = tracks.filter((track) => track.active);
+
+  /* ---------------------------- Success --------------------------- */
+
+  if (registration) {
+    return (
+      <div className="relative flex min-h-screen flex-col bg-midnight">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-24 left-1/2 size-[460px] -translate-x-1/2 rounded-full bg-electric-purple/20 blur-[150px]" />
+          <div className="absolute bottom-0 right-1/4 size-[380px] rounded-full bg-neon-pink/10 blur-[160px]" />
+        </div>
+        <main className="relative flex flex-1 items-center justify-center p-4 py-10 md:p-8">
+          <Card className="glass-panel w-full max-w-xl rounded-2xl border-border/60 text-center">
+            <CardHeader className="items-center">
+              <ButterflyMark size={72} glow className="mx-auto" />
+              <CardTitle className="mt-2 font-display text-3xl font-bold">
+                <span className="text-gradient-brand">REGISTRATION SUBMITTED</span>
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Welcome to INNOVATEX 6.0 — THE NEXT FRONTIER. Keep your reference code handy.
+              </p>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center gap-5">
+              <div className="space-y-2">
+                <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+                  Reference Code
+                </p>
+                <p className="glass-chip rounded-xl px-6 py-3 font-hud text-2xl font-semibold tracking-[0.3em] text-ivory">
+                  {registration.reference}
+                </p>
+              </div>
+              <Badge
+                variant="outline"
+                className="border-sunset-orange/40 bg-sunset-orange/10 font-hud tracking-[0.2em] text-sunset-orange"
+              >
+                {registration.status}
+              </Badge>
+              <p className="max-w-md text-xs text-muted-foreground">
+                Demo notice — registration data is stored in the event database for this preview;
+                official confirmation comes from the organizers.
+              </p>
+              <Separator className="bg-border/60" />
+              <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+                <Button size="lg" onClick={() => navigate("participant")} className="glow-purple">
+                  Open Participant Dashboard
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+                <Button size="lg" variant="outline" onClick={() => navigate("home")}>
+                  Back to Home
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  const footer = (
+    <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+      <Button variant="outline" onClick={goBack}>
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Back
+      </Button>
+      <Button
+        onClick={goNext}
+        aria-disabled={!stepValid}
+        className={cn("min-w-32", !stepValid && "opacity-50")}
+      >
+        {currentStep === 5 ? "Continue to Confirmation" : "Continue"}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="relative flex min-h-screen flex-col bg-midnight">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 right-0 size-[420px] rounded-full bg-electric-purple/10 blur-[160px]" />
+        <div className="absolute bottom-0 left-1/4 size-[360px] rounded-full bg-neon-pink/10 blur-[170px]" />
+      </div>
+
+      <WizardMobileBanner current={currentStep} />
+
+      <div className="relative flex flex-1">
+        <RegistrationSidebar current={currentStep} />
+
+        <main className="flex flex-1 justify-center px-4 py-6 md:px-8 md:py-10">
+          <div className="w-full max-w-2xl">
+            <section className="glass-panel rounded-2xl p-6 md:p-8" aria-label="Registration form">
+              {currentStep === 1 && (
+                <>
+                  <StepHeader
+                    n={1}
+                    title="Create Your Account"
+                    description="Every legend starts with an identity. Set up your rally driver profile."
+                  />
+                  <p className="mb-5 flex items-start gap-2 rounded-lg border border-border/60 bg-navy/50 px-3 py-2 text-xs text-muted-foreground">
+                    <Info className="mt-0.5 size-3.5 shrink-0 text-cyan-brand" aria-hidden="true" />
+                    Demo only — accounts are mock in this preview. No real authentication is
+                    performed.
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-1.5 sm:col-span-2">
+                      <Label htmlFor="reg-name">Full Name</Label>
+                      <Input
+                        id="reg-name"
+                        autoComplete="name"
+                        placeholder="e.g. Akash Mohanty"
+                        value={formData.name}
+                        onChange={(e) => patch({ name: e.target.value })}
+                        onBlur={() => markTouched("name")}
+                        aria-invalid={!!showError("name")}
+                        aria-describedby={showError("name") ? "reg-name-error" : undefined}
+                      />
+                      <FieldError id="reg-name" message={showError("name")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-email">Email</Label>
+                      <Input
+                        id="reg-email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@college.edu"
+                        value={formData.email}
+                        onChange={(e) => patch({ email: e.target.value })}
+                        onBlur={() => markTouched("email")}
+                        aria-invalid={!!showError("email")}
+                        aria-describedby={showError("email") ? "reg-email-error" : undefined}
+                      />
+                      <FieldError id="reg-email" message={showError("email")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-phone">Phone</Label>
+                      <Input
+                        id="reg-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        placeholder="98765 43210"
+                        value={formData.phone}
+                        onChange={(e) => patch({ phone: e.target.value })}
+                        onBlur={() => markTouched("phone")}
+                        aria-invalid={!!showError("phone")}
+                        aria-describedby={showError("phone") ? "reg-phone-error" : undefined}
+                      />
+                      <FieldError id="reg-phone" message={showError("phone")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-password">Password</Label>
+                      <Input
+                        id="reg-password"
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="Min. 6 characters"
+                        value={formData.password}
+                        onChange={(e) => patch({ password: e.target.value })}
+                        onBlur={() => markTouched("password")}
+                        aria-invalid={!!showError("password")}
+                        aria-describedby={showError("password") ? "reg-password-error" : undefined}
+                      />
+                      <FieldError id="reg-password" message={showError("password")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-confirm">Confirm Password</Label>
+                      <Input
+                        id="reg-confirm"
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="Repeat password"
+                        value={formData.confirmPassword}
+                        onChange={(e) => patch({ confirmPassword: e.target.value })}
+                        onBlur={() => markTouched("confirmPassword")}
+                        aria-invalid={!!showError("confirmPassword")}
+                        aria-describedby={
+                          showError("confirmPassword") ? "reg-confirm-error" : undefined
+                        }
+                      />
+                      <FieldError id="reg-confirm" message={showError("confirmPassword")} />
+                    </div>
+                  </div>
+                  {footer}
+                </>
+              )}
+
+              {currentStep === 2 && (
+                <>
+                  <StepHeader
+                    n={2}
+                    title="College Details"
+                    description="Tell us where you train — your campus, branch and year."
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-1.5 sm:col-span-2">
+                      <Label htmlFor="reg-college">College Name</Label>
+                      <Input
+                        id="reg-college"
+                        autoComplete="organization"
+                        placeholder="e.g. GIET"
+                        value={formData.college}
+                        onChange={(e) => patch({ college: e.target.value })}
+                        onBlur={() => markTouched("college")}
+                        aria-invalid={!!showError("college")}
+                        aria-describedby={showError("college") ? "reg-college-error" : undefined}
+                      />
+                      <FieldError id="reg-college" message={showError("college")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-department">Department</Label>
+                      <Input
+                        id="reg-department"
+                        placeholder="e.g. Computer Science"
+                        value={formData.department}
+                        onChange={(e) => patch({ department: e.target.value })}
+                        onBlur={() => markTouched("department")}
+                        aria-invalid={!!showError("department")}
+                        aria-describedby={
+                          showError("department") ? "reg-department-error" : undefined
+                        }
+                      />
+                      <FieldError id="reg-department" message={showError("department")} />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-course">Course</Label>
+                      <Input
+                        id="reg-course"
+                        placeholder="e.g. B.Tech"
+                        value={formData.course}
+                        onChange={(e) => patch({ course: e.target.value })}
+                        onBlur={() => markTouched("course")}
+                        aria-invalid={!!showError("course")}
+                        aria-describedby={showError("course") ? "reg-course-error" : undefined}
+                      />
+                      <FieldError id="reg-course" message={showError("course")} />
+                    </div>
+                    <div className="grid gap-1.5 sm:col-span-2">
+                      <Label htmlFor="reg-year">Year / Semester</Label>
+                      <Select
+                        value={formData.year}
+                        onValueChange={(value) => patch({ year: value })}
+                      >
+                        <SelectTrigger
+                          id="reg-year"
+                          className="w-full"
+                          onBlur={() => markTouched("year")}
+                          aria-invalid={!!showError("year")}
+                          aria-describedby={showError("year") ? "reg-year-error" : undefined}
+                        >
+                          <SelectValue placeholder="Select your year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {YEAR_OPTIONS.map((year) => (
+                            <SelectItem key={year} value={year}>
+                              {year}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldError id="reg-year" message={showError("year")} />
+                    </div>
+                  </div>
+                  {footer}
+                </>
+              )}
+
+              {currentStep === 3 && (
+                <>
+                  <StepHeader
+                    n={3}
+                    title="Team Details"
+                    description="Assemble your crew. The account holder is always the team leader."
+                  />
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="reg-team-name">Team Name</Label>
+                    <Input
+                      id="reg-team-name"
+                      placeholder="e.g. Coastal Chargers"
+                      value={formData.teamName}
+                      onChange={(e) => patch({ teamName: e.target.value })}
+                      onBlur={() => markTouched("teamName")}
+                      aria-invalid={!!showError("teamName")}
+                      aria-describedby={showError("teamName") ? "reg-team-name-error" : undefined}
+                    />
+                    <FieldError id="reg-team-name" message={showError("teamName")} />
+                  </div>
+
+                  <div className="mt-6 space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+                        Members ({formData.members.length})
+                      </p>
+                      <Button variant="outline" size="sm" onClick={addMember}>
+                        <UserPlus className="size-3.5" aria-hidden="true" />
+                        Add Member
+                      </Button>
+                    </div>
+
+                    {formData.members.map((member, index) => {
+                      const isLeader = index === 0;
+                      const keyBase = `members.${index}`;
+                      return (
+                        <div
+                          key={index}
+                          className="rounded-xl border border-border/60 bg-navy/40 p-4"
+                        >
+                          <div className="mb-3 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                              <span className="font-hud text-xs tracking-[0.2em] text-muted-foreground uppercase">
+                                Member {String(index + 1).padStart(2, "0")}
+                              </span>
+                              {isLeader && (
+                                <Badge
+                                  variant="outline"
+                                  className="border-neon-pink/40 bg-neon-pink/10 font-hud tracking-[0.2em] text-neon-pink"
+                                >
+                                  <ShieldCheck className="size-3" aria-hidden="true" />
+                                  Team Leader
+                                </Badge>
+                              )}
+                            </div>
+                            {!isLeader && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeMember(index)}
+                                aria-label={`Remove member ${index + 1}`}
+                                className="text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2 className="size-4" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="grid gap-1.5">
+                              <Label htmlFor={`reg-member-${index}-name`} className="text-xs">
+                                Name
+                              </Label>
+                              <Input
+                                id={`reg-member-${index}-name`}
+                                placeholder="Full name"
+                                value={member.name}
+                                onChange={(e) => updateMember(index, "name", e.target.value)}
+                                onBlur={() => markTouched(`${keyBase}.name`)}
+                                aria-invalid={!!showError(`${keyBase}.name`)}
+                                aria-describedby={
+                                  showError(`${keyBase}.name`)
+                                    ? `reg-member-${index}-name-error`
+                                    : undefined
+                                }
+                              />
+                              <FieldError
+                                id={`reg-member-${index}-name`}
+                                message={showError(`${keyBase}.name`)}
+                              />
+                            </div>
+                            <div className="grid gap-1.5">
+                              <Label htmlFor={`reg-member-${index}-email`} className="text-xs">
+                                Email
+                              </Label>
+                              <Input
+                                id={`reg-member-${index}-email`}
+                                type="email"
+                                placeholder="member@email.com"
+                                value={member.email}
+                                onChange={(e) => updateMember(index, "email", e.target.value)}
+                                onBlur={() => markTouched(`${keyBase}.email`)}
+                                aria-invalid={!!showError(`${keyBase}.email`)}
+                                aria-describedby={
+                                  showError(`${keyBase}.email`)
+                                    ? `reg-member-${index}-email-error`
+                                    : undefined
+                                }
+                              />
+                              <FieldError
+                                id={`reg-member-${index}-email`}
+                                message={showError(`${keyBase}.email`)}
+                              />
+                            </div>
+                            <div className="grid gap-1.5">
+                              <Label htmlFor={`reg-member-${index}-phone`} className="text-xs">
+                                Phone
+                              </Label>
+                              <Input
+                                id={`reg-member-${index}-phone`}
+                                type="tel"
+                                inputMode="tel"
+                                placeholder="98765 43210"
+                                value={member.phone}
+                                onChange={(e) => updateMember(index, "phone", e.target.value)}
+                                onBlur={() => markTouched(`${keyBase}.phone`)}
+                                aria-invalid={!!showError(`${keyBase}.phone`)}
+                                aria-describedby={
+                                  showError(`${keyBase}.phone`)
+                                    ? `reg-member-${index}-phone-error`
+                                    : undefined
+                                }
+                              />
+                              <FieldError
+                                id={`reg-member-${index}-phone`}
+                                message={showError(`${keyBase}.phone`)}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {attempted && showError("members") && (
+                      <FieldError id="reg-members" message={showError("members")} />
+                    )}
+                  </div>
+                  {footer}
+                </>
+              )}
+
+              {currentStep === 4 && (
+                <>
+                  <StepHeader
+                    n={4}
+                    title="Hackathon Details"
+                    description="Pick your battleground — a track and the problem you want to solve."
+                  />
+                  <p className="mb-3 font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+                    Choose a Track
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label="Hackathon tracks"
+                    className="grid gap-3 sm:grid-cols-2"
+                  >
+                    {activeTracks.map((track) => {
+                      const selected = formData.trackId === track.id;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => {
+                            patch({ trackId: track.id, problemStatement: "", customIdea: "" });
+                            markTouched("trackId");
+                          }}
+                          className={cn(
+                            "rounded-xl border p-4 text-left transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                            selected
+                              ? "bg-navy-light/60"
+                              : "border-border/60 bg-navy/30 hover:border-border"
+                          )}
+                          style={
+                            selected
+                              ? {
+                                  borderColor: track.accent,
+                                  boxShadow: `0 0 22px ${track.accent}40`,
+                                }
+                              : undefined
+                          }
+                        >
+                          <span className="mb-2 flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="inline-block size-2 rounded-full"
+                              style={{ background: track.accent }}
+                            />
+                            <span className="font-display text-sm font-semibold text-ivory">
+                              {track.title}
+                            </span>
+                          </span>
+                          <span className="block text-xs leading-relaxed text-muted-foreground">
+                            {track.description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <FieldError id="reg-track" message={showError("trackId")} />
+
+                  <div className="mt-6 grid gap-1.5">
+                    <Label htmlFor="reg-problem">Problem Statement</Label>
+                    <Select
+                      value={formData.problemStatement}
+                      onValueChange={(value) => patch({ problemStatement: value })}
+                      disabled={!selectedTrack}
+                    >
+                      <SelectTrigger
+                        id="reg-problem"
+                        className="w-full"
+                        onBlur={() => markTouched("problemStatement")}
+                        aria-invalid={!!showError("problemStatement")}
+                        aria-describedby={
+                          showError("problemStatement") ? "reg-problem-error" : undefined
+                        }
+                      >
+                        <SelectValue
+                          placeholder={selectedTrack ? "Select a problem statement" : "Choose a track first"}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectedTrack?.problemStatements.map((statement) => (
+                          <SelectItem key={statement} value={statement}>
+                            {statement}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value={OPEN_PROBLEM}>
+                          {"Open — I'll bring my own idea"}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FieldError id="reg-problem" message={showError("problemStatement")} />
+                  </div>
+
+                  {formData.problemStatement === OPEN_PROBLEM && (
+                    <div className="mt-4 grid gap-1.5">
+                      <Label htmlFor="reg-custom-idea">Your Idea</Label>
+                      <Textarea
+                        id="reg-custom-idea"
+                        rows={3}
+                        placeholder="Sketch the problem you want to tackle and why it matters..."
+                        value={formData.customIdea}
+                        onChange={(e) => patch({ customIdea: e.target.value })}
+                        onBlur={() => markTouched("customIdea")}
+                        aria-invalid={!!showError("customIdea")}
+                        aria-describedby={showError("customIdea") ? "reg-custom-idea-error" : undefined}
+                      />
+                      <FieldError id="reg-custom-idea" message={showError("customIdea")} />
+                    </div>
+                  )}
+                  {footer}
+                </>
+              )}
+
+              {currentStep === 5 && (
+                <>
+                  <StepHeader
+                    n={5}
+                    title="Review Your Entry"
+                    description="One last look at your dossier before you hit the road."
+                  />
+                  <div className="space-y-4">
+                    <ReviewSection title="Account" step={1} onEdit={jumpToStep}>
+                      <ReviewRow label="Full name" value={formData.name} />
+                      <ReviewRow label="Email" value={formData.email} />
+                      <ReviewRow label="Phone" value={formData.phone} />
+                    </ReviewSection>
+
+                    <ReviewSection title="College Details" step={2} onEdit={jumpToStep}>
+                      <ReviewRow label="College" value={formData.college} />
+                      <ReviewRow label="Department" value={formData.department} />
+                      <ReviewRow label="Course" value={formData.course} />
+                      <ReviewRow label="Year / Semester" value={formData.year} />
+                    </ReviewSection>
+
+                    <ReviewSection title="Team" step={3} onEdit={jumpToStep}>
+                      <ReviewRow label="Team name" value={formData.teamName} />
+                      <ul className="mt-1 space-y-1.5">
+                        {formData.members.map((member, index) => (
+                          <li
+                            key={index}
+                            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
+                          >
+                            <span className="text-ivory">{member.name || "—"}</span>
+                            <span className="text-xs text-muted-foreground">({member.email || "no email"})</span>
+                            {index === 0 && (
+                              <Badge
+                                variant="outline"
+                                className="border-neon-pink/40 bg-neon-pink/10 font-hud text-[10px] tracking-[0.2em] text-neon-pink"
+                              >
+                                Team Leader
+                              </Badge>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </ReviewSection>
+
+                    <ReviewSection title="Hackathon" step={4} onEdit={jumpToStep}>
+                      <ReviewRow label="Track" value={selectedTrack?.title ?? "—"} />
+                      <ReviewRow
+                        label="Problem statement"
+                        value={
+                          formData.problemStatement === OPEN_PROBLEM
+                            ? `Open idea: ${formData.customIdea}`
+                            : formData.problemStatement
+                        }
+                      />
+                    </ReviewSection>
+                  </div>
+
+                  <div
+                    className={cn(
+                      "mt-5 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs",
+                      priorStepsValid
+                        ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-400"
+                        : "border-destructive/40 bg-destructive/5 text-destructive"
+                    )}
+                  >
+                    {priorStepsValid ? (
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    {priorStepsValid
+                      ? "All sections validated — you are clear to proceed."
+                      : "Some sections still need attention. Use the Edit buttons above to fix them."}
+                  </div>
+
+                  <div className="mt-4 flex items-start gap-3">
+                    <Checkbox
+                      id="reg-consent"
+                      checked={formData.consent}
+                      onCheckedChange={(checked) => patch({ consent: checked === true })}
+                      aria-invalid={!!showError("consent")}
+                      aria-describedby={showError("consent") ? "reg-consent-error" : undefined}
+                      className="mt-0.5"
+                    />
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="reg-consent" className="text-sm font-normal">
+                        I confirm the above information is accurate.
+                      </Label>
+                      <FieldError id="reg-consent" message={showError("consent")} />
+                    </div>
+                  </div>
+                  {footer}
+                </>
+              )}
+
+              {currentStep === 6 && (
+                <>
+                  <StepHeader
+                    n={6}
+                    title="Confirm Registration"
+                    description="Final checkpoint — submit your crew to INNOVATEX 6.0."
+                  />
+                  <div className="rounded-xl border border-border/60 bg-navy/40 p-5">
+                    <div className="flex items-center gap-4">
+                      <ButterflyMark size={52} glow />
+                      <div>
+                        <p className="font-display text-lg font-semibold text-ivory">
+                          {formData.teamName}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {formData.members.length} member
+                          {formData.members.length === 1 ? "" : "s"} ·{" "}
+                          <span style={{ color: selectedTrack?.accent }}>
+                            {selectedTrack?.title}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <p className="mt-4 text-xs text-muted-foreground">
+                      Demo notice — registration data is stored in the event database for this
+                      preview; official confirmation comes from the organizers.
+                    </p>
+                  </div>
+
+                  {duplicateEmail && (
+                    <div
+                      role="alert"
+                      className="mt-4 flex flex-col gap-2 rounded-lg border border-sunset-orange/40 bg-sunset-orange/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <p className="text-sunset-orange">
+                        This email is already registered — go to Participant Login.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-sunset-orange/40 text-sunset-orange hover:text-sunset-orange"
+                        onClick={() => navigate("login")}
+                      >
+                        Participant Login
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <div role="alert" className="mt-4">
+                      <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        {submitError}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+                    <Button variant="outline" onClick={goBack}>
+                      <ArrowLeft className="size-4" aria-hidden="true" />
+                      Back
+                    </Button>
+                    <Button
+                      size="lg"
+                      onClick={handleSubmit}
+                      disabled={submitting}
+                      className="min-w-40 bg-gradient-to-r from-neon-pink via-electric-purple to-electric-blue text-white hover:opacity-90"
+                    >
+                      {submitting ? (
+                        <>
+                          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                          Submitting…
+                        </>
+                      ) : (
+                        "Submit Registration"
+                      )}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </section>
+
+            <p className="mt-4 text-center text-xs text-muted-foreground">
+              Demo notice — registration data is stored in the event database for this preview;
+              official confirmation comes from the organizers.
+            </p>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
