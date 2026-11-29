@@ -16,7 +16,7 @@ export function Sponsors() {
     <Section id="sponsors" labelledBy="sponsors-title" className="overflow-hidden">
       <SectionContainer>
         <SlideIn direction="up">
-          <Eyebrow index="08" label="Partners" />
+          <Eyebrow index="07" label="Partners" />
           <h2
             id="sponsors-title"
             className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"
@@ -25,6 +25,9 @@ export function Sponsors() {
             <br />
             <span className="text-gradient-brand">INSTITUTE.</span>
           </h2>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/60">
+            Institutions, councils and communities that make InnovateX 6.0 possible.
+          </p>
         </SlideIn>
       </SectionContainer>
 

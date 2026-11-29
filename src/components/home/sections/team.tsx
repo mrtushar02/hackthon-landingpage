@@ -3,6 +3,9 @@
 import { organizers, patrons } from "@/lib/content/event-data";
 import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
 
+/** Role accent palette — cycles across organizer cards. */
+const ROLE_ACCENTS = ["#ff9b58", "#e15aa8", "#7fd4e0", "#8d47e8", "#7ef29d"];
+
 function initials(name: string) {
   return name
     .split(" ")
@@ -22,7 +25,7 @@ export function Team() {
 
       <SectionContainer className="relative z-10">
         <SlideIn direction="up">
-          <Eyebrow index="09" label="The Crew" />
+          <Eyebrow index="08" label="The Crew" />
           <h2
             id="team-title"
             className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl"
@@ -49,7 +52,10 @@ export function Team() {
                 <h3 className="mt-3.5 font-display text-[15px] font-bold leading-snug tracking-tight text-ivory">
                   {person.name}
                 </h3>
-                <p className="mt-1 font-hud text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-brand/80">
+                <p
+                  className="mt-1 font-hud text-[10px] font-semibold uppercase tracking-[0.2em]"
+                  style={{ color: ROLE_ACCENTS[i % ROLE_ACCENTS.length] }}
+                >
                   {person.role}
                 </p>
                 <a

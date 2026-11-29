@@ -8,8 +8,9 @@ import { scrollToSection } from "../shared";
 
 const EXPLORE_LINKS = [
   { id: "world", label: "World" },
+  { id: "schedule", label: "Run of Show" },
   { id: "tracks", label: "Tracks" },
-  { id: "announcements", label: "Intel" },
+  { id: "guidelines", label: "Guidelines" },
   { id: "prizes", label: "Rewards" },
   { id: "giet", label: "GIET" },
 ];

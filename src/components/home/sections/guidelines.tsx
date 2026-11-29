@@ -1,0 +1,176 @@
+"use client";
+
+import {
+  CloudUpload,
+  Code2,
+  Lightbulb,
+  LifeBuoy,
+  Scale,
+  ShieldCheck,
+  Timer,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  guidelines,
+  helpfulResources,
+  submissionProcess,
+  type GuidelineCard,
+} from "@/lib/content/event-data";
+import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
+
+const GUIDELINE_ICONS: Record<string, LucideIcon> = {
+  users: Users,
+  code: Code2,
+  timer: Timer,
+  scale: Scale,
+  shield: ShieldCheck,
+  lightbulb: Lightbulb,
+};
+
+function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) {
+  const Icon = GUIDELINE_ICONS[card.icon] ?? ShieldCheck;
+  const fromLeft = index % 2 === 0;
+  return (
+    <SlideIn
+      direction={fromLeft ? "left" : "right"}
+      delay={0.05 * index}
+      distance={72}
+      tilt={fromLeft ? -1.2 : 1.2}
+      className="h-full"
+    >
+      <article className="glass glass-sheen group flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-ivory/[0.06]">
+        <div className="flex items-center gap-3.5">
+          <span
+            className="glass-chip flex size-11 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-105"
+            style={{ color: card.accent }}
+          >
+            <Icon className="size-5" aria-hidden />
+          </span>
+          <h3 className="font-display text-lg font-black tracking-tight text-ivory">
+            {card.title}
+          </h3>
+        </div>
+        <ul className="mt-5 space-y-3">
+          {card.items.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65">
+              <span
+                aria-hidden
+                className="mt-[0.45rem] size-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: card.accent }}
+              />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <span
+          aria-hidden
+          className="mt-auto block pt-5"
+        >
+          <span
+            className="block h-0.5 w-10 origin-left rounded-full transition-transform duration-500 group-hover:scale-x-[2.2]"
+            style={{ backgroundColor: card.accent }}
+          />
+        </span>
+      </article>
+    </SlideIn>
+  );
+}
+
+/**
+ * 05 / GUIDELINES — "The official playbook."
+ * Rules of the game, judging split, conduct and success tips, plus the
+ * submission pipeline — cards zig-zag in from the left and right over a
+ * faint Odisha backdrop.
+ */
+export function Guidelines() {
+  return (
+    <Section id="guidelines" labelledBy="guidelines-title" className="overflow-hidden">
+      <SectionBackdrop src="/images/about-odisha.webp" opacity={0.18} />
+
+      <SectionContainer className="relative z-10">
+        <div className="grid items-end gap-6 lg:grid-cols-12">
+          <SlideIn direction="left" className="lg:col-span-7">
+            <Eyebrow index="05" label="Guidelines" />
+            <h2
+              id="guidelines-title"
+              className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
+            >
+              THE OFFICIAL
+              <br />
+              <span className="text-gradient-pink-blue">PLAYBOOK.</span>
+            </h2>
+          </SlideIn>
+          <SlideIn direction="right" delay={0.1} className="lg:col-span-5">
+            <p className="max-w-sm text-base leading-relaxed text-ivory/65 lg:ml-auto">
+              Everything you need to know to make the most of InnovateX 6.0.
+            </p>
+          </SlideIn>
+        </div>
+
+        {/* Playbook cards */}
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {guidelines.map((card, i) => (
+            <GuidelineTile key={card.id} card={card} index={i} />
+          ))}
+        </div>
+
+        {/* Submission & resources */}
+        <SlideIn direction="up" delay={0.1}>
+          <div className="glass-lg mt-12 grid gap-10 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-2">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="glass-chip flex size-10 items-center justify-center rounded-2xl text-sunset-orange">
+                  <CloudUpload className="size-5" aria-hidden />
+                </span>
+                <h3 className="font-display text-xl font-black tracking-tight text-ivory">
+                  Submission Process
+                </h3>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {submissionProcess.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65"
+                  >
+                    <span
+                      aria-hidden
+                      className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-sunset-orange"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t border-ivory/10 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              <div className="flex items-center gap-3">
+                <span className="glass-chip flex size-10 items-center justify-center rounded-2xl text-neon-pink">
+                  <LifeBuoy className="size-5" aria-hidden />
+                </span>
+                <h3 className="font-display text-xl font-black tracking-tight text-ivory">
+                  Helpful Resources
+                </h3>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {helpfulResources.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65"
+                  >
+                    <span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-neon-pink" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="flex items-center gap-2 font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory/40 lg:col-span-2">
+              <Wrench className="size-3.5" aria-hidden />
+              Final submission details are announced at the opening ceremony.
+            </p>
+          </div>
+        </SlideIn>
+      </SectionContainer>
+    </Section>
+  );
+}

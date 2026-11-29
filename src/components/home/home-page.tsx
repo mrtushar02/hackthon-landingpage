@@ -1,17 +1,16 @@
 "use client";
 
-import { Announcements } from "./sections/announcements";
 import { EventWhy } from "./sections/event";
 import { FinalCta } from "./sections/final-cta";
 import { SiteFooter } from "./sections/footer";
+import { Guidelines } from "./sections/guidelines";
 import { Giet } from "./sections/giet";
 import { Hero } from "./sections/hero";
 import { Journey } from "./sections/journey";
-import { MapSection } from "./sections/map";
 import { Marquee } from "./sections/marquee";
 import { NavBar } from "./sections/nav";
 import { Prizes } from "./sections/prizes";
-import { Schedule } from "./sections/schedule";
+import { RunOfShow } from "./sections/run-of-show";
 import { ScrollProgress } from "./sections/scroll-progress";
 import { Sponsors } from "./sections/sponsors";
 import { Team } from "./sections/team";
@@ -20,8 +19,8 @@ import { Tracks } from "./sections/tracks";
 /**
  * INNOVATEX 6.0 — public homepage.
  * GTA6 Vice-sunset identity in pure liquid glass: cinematic hero (untouched),
- * sunset marquee, numbered story chapters (01–10) with scroll-driven motion,
- * 3D tilt glass cards, and a minimal reference-style footer.
+ * sunset marquee, numbered story chapters (01–09) with scroll-driven motion,
+ * rolling Counter stats, run-of-show timeline and the guidelines playbook.
  */
 export function HomePage() {
   return (
@@ -33,11 +32,10 @@ export function HomePage() {
         <Marquee />
         <EventWhy />
         <Journey />
-        <MapSection />
+        <RunOfShow />
         <Tracks />
-        <Announcements />
+        <Guidelines />
         <Prizes />
-        <Schedule />
         <Sponsors />
         <Team />
         <Giet />

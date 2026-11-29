@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Award, Medal, Trophy, type LucideIcon } from "lucide-react";
-import { eventConfig, judgingCriteria, prizes } from "@/lib/content/event-data";
+import { judgingCriteria, prizes } from "@/lib/content/event-data";
+import { Counter } from "@/components/ui/counter";
 import { EASE, Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn } from "../shared";
 
 const PRIZE_ICONS: LucideIcon[] = [Trophy, Medal, Award];
@@ -28,9 +29,21 @@ export function Prizes() {
           >
             TAKE THE <span className="text-gradient-pink-blue">CROWN.</span>
           </h2>
-          <p className="mx-auto mt-5 font-hud text-sm font-semibold uppercase tracking-[0.3em] text-ivory/55">
-            Prize pool {eventConfig.prizePool}
+          <p className="mt-5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/55">
+            TOTAL PRIZE POOL
           </p>
+          <div className="mt-3 text-gradient-pink-blue">
+            <Counter
+              value={200000}
+              locale="en-IN"
+              prefix="₹"
+              fontSize="clamp(2.6rem, 6vw, 4rem)"
+              fontWeight={800}
+              duration={1.1}
+              stagger={0.05}
+              bounce={0.22}
+            />
+          </div>
         </SlideIn>
 
         {/* Podium */}

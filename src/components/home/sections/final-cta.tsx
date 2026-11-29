@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { navigate } from "@/lib/router";
-import { PillGlass, PillPrimary, SlideIn } from "../shared";
+import { PillPrimary, SlideIn } from "../shared";
 
 /**
  * FINAL CTA — full-width cinematic panel over the Puri skyline with
@@ -57,7 +57,6 @@ export function FinalCta() {
         </h2>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
           <PillPrimary onClick={() => navigate("register")}>Register now</PillPrimary>
-          <PillGlass onClick={() => navigate("world")}>Explore the world</PillGlass>
         </div>
       </SlideIn>
     </section>

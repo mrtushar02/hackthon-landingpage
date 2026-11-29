@@ -11,13 +11,13 @@ import {
 } from "framer-motion";
 import {
   journeyRegions,
-  worldStats,
+  worldCounters,
   zonePins,
   type JourneyRegion,
   type ZonePin,
 } from "@/lib/content/event-data";
-import { navigate } from "@/lib/router";
-import { Eyebrow, PillPrimary } from "@/components/home/shared";
+import { Counter } from "@/components/ui/counter";
+import { Eyebrow } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 
 const TOTAL = journeyRegions.length + 1;
@@ -98,19 +98,22 @@ function IntroPanel({ progress, active }: IntroPanelProps) {
             Ocean roads to ancient silhouettes — every stop ends at the heart of InnovateX.
           </p>
           <div className="mt-10 flex justify-center gap-10 sm:gap-14">
-            {worldStats.map((stat) => (
+            {worldCounters.map((stat) => (
               <div key={stat.id}>
-                <p className="font-display text-4xl font-black text-ivory sm:text-5xl">
-                  {stat.value}
-                </p>
-                <p className="mt-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/50">
+                <Counter
+                  value={stat.value}
+                  fontSize="clamp(2.4rem, 5vw, 3.1rem)"
+                  fontWeight={800}
+                  textColor="#f4f1ea"
+                  duration={1}
+                  stagger={0.07}
+                  bounce={0.24}
+                />
+                <p className="mt-2 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/50">
                   {stat.label}
                 </p>
               </div>
             ))}
-          </div>
-          <div className="mt-10" inert={!active}>
-            <PillPrimary onClick={() => navigate("world")}>Start exploring</PillPrimary>
           </div>
         </div>
       </div>

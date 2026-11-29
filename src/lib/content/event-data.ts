@@ -97,13 +97,13 @@ export interface ZonePin {
   label: string;
 }
 
-/** One of the four stops on the "Four stops. One journey." map grid. */
-export interface Destination {
+/** One card of the "05 / Guidelines" playbook section. */
+export interface GuidelineCard {
   id: string;
-  name: string;
-  line: string;
-  image: string;
-  tall?: boolean;
+  title: string;
+  icon: string; // lucide icon name hint
+  accent: string; // css color
+  items: string[];
 }
 
 export const eventConfig = {
@@ -230,60 +230,60 @@ export const schedule: ScheduleItem[] = [
   {
     id: "s1",
     day: "Open now",
-    startTime: "TBA",
-    endTime: "TBA",
+    startTime: "09:00 AM",
+    endTime: "—",
     activity: "Registration Open",
-    description: "Secure your team slot — teams of 2–5, ₹500 per team.",
+    description: "Teams of 2–5 · ₹500 per team — lock your slot before the window closes on 11 March.",
     location: "innovateX Registration Desk",
     status: "LIVE",
   },
   {
     id: "s2",
-    day: "11 March 2026",
-    startTime: "TBA",
-    endTime: "TBA",
-    activity: "Registration Closes",
-    description: "Last window to lock in your team and track.",
-    location: "innovateX Registration Desk",
+    day: "Thu, 12 March 2026",
+    startTime: "07:00 PM",
+    endTime: "—",
+    activity: "Problem Statement Release",
+    description: "Official challenge statements revealed for every track.",
+    location: "Online · All tracks",
     status: "SCHEDULED",
   },
   {
     id: "s3",
-    day: "13 March 2026",
-    startTime: "TBA",
-    endTime: "TBA",
-    activity: "Check-in & Opening",
-    description: "Team check-in, keynote and official kickoff.",
-    location: "GIET Baniatangi",
-    status: "SCHEDULED",
-  },
-  {
-    id: "s4",
-    day: "13 March 2026",
-    startTime: "TBA",
-    endTime: "TBA",
-    activity: "Problem Statement Release",
-    description: "Official challenge statements revealed per track.",
+    day: "Fri, 13 March 2026",
+    startTime: "09:00 AM",
+    endTime: "10:00 AM",
+    activity: "Opening Ceremony & Team Formations",
+    description: "Check-in, keynote and the official kickoff.",
     location: "Main Stage",
     status: "SCHEDULED",
   },
   {
-    id: "s5",
-    day: "13–14 March 2026",
-    startTime: "TBA",
-    endTime: "TBA",
-    activity: "30-Hour Build Window",
-    description: "Heads-down build time with regular mentor check-ins.",
+    id: "s4",
+    day: "Fri, 13 March 2026",
+    startTime: "10:00 AM",
+    endTime: "—",
+    activity: "Innovation Begins!",
+    description: "The 30-hour build window opens. Heads down and build.",
     location: "Build Halls",
     status: "SCHEDULED",
   },
   {
+    id: "s5",
+    day: "Friday Night",
+    startTime: "09:00 PM",
+    endTime: "—",
+    activity: "Night Party",
+    description: "Music, food and a breather before the final push.",
+    location: "Campus Grounds",
+    status: "SCHEDULED",
+  },
+  {
     id: "s6",
-    day: "14 March 2026",
-    startTime: "TBA",
-    endTime: "TBA",
-    activity: "Demos, Judging & Awards",
-    description: "Live demos, jury evaluation and the winners' stage.",
+    day: "Sat, 14 March 2026",
+    startTime: "04:00 PM",
+    endTime: "—",
+    activity: "Awards & Closing",
+    description: "Live demos, jury verdicts and the winners' stage.",
     location: "Main Stage",
     status: "SCHEDULED",
   },
@@ -393,35 +393,6 @@ export const patrons: Patron[] = [
   { id: "p6", name: "Prof. Dr. Animesh Chhotray", title: "Dean Academics" },
 ];
 
-/** The four stops of the homepage map grid. */
-export const destinations: Destination[] = [
-  {
-    id: "puri",
-    name: "Puri Coastline",
-    line: "Sea breeze · Golden hour · Heritage",
-    image: "/images/odisha-coast.webp",
-  },
-  {
-    id: "ekamra",
-    name: "Ekamra Heritage",
-    line: "Temple silhouettes · Old town",
-    image: "/images/odisha-lingaraj.webp",
-  },
-  {
-    id: "culture",
-    name: "Odisha Culture",
-    line: "Craft · Food · Local stories",
-    image: "/images/odisha-textile.webp",
-  },
-  {
-    id: "giet",
-    name: "GIET Campus",
-    line: "The destination · InnovateX HQ",
-    image: "/images/region-campus.webp",
-    tall: true,
-  },
-];
-
 /**
  * The four chapters of the homepage scroll story — a cinematic drive
  * across Odisha that ends at the GIET Innovation Campus.
@@ -467,11 +438,87 @@ export const zonePins: ZonePin[] = [
   { chapter: "04", label: "GIET HQ" },
 ];
 
-/** Headline numbers for the "Odisha is your world" panel. */
-export const worldStats = [
-  { id: "zones", value: "04", label: "Destination zones" },
-  { id: "ways", value: "02", label: "Ways to explore" },
-  { id: "mission", value: "01", label: "Shared mission" },
+/** Headline numbers for the "Odisha is your world" panel — rendered by the rolling Counter. */
+export const worldCounters = [
+  { id: "zones", value: 4, label: "Destination zones" },
+  { id: "ways", value: 2, label: "Ways to explore" },
+  { id: "mission", value: 1, label: "Shared mission" },
+];
+
+/**
+ * The 05 / Guidelines playbook — rules of the game, judging split and
+ * tips for a strong weekend, following the official InnovateX guideline set.
+ */
+export const guidelines: GuidelineCard[] = [
+  {
+    id: "team",
+    title: "Team Composition",
+    icon: "users",
+    accent: "#ff9b58",
+    items: [
+      "Teams of 2–5 participants",
+      "Can be formed before or at the event",
+      "Interdisciplinary teams encouraged",
+    ],
+  },
+  {
+    id: "project",
+    title: "Project Requirements",
+    icon: "code",
+    accent: "#e15aa8",
+    items: [
+      "Must be built during the hackathon",
+      "Can use any tech stack",
+      "Must include a demo / presentation",
+    ],
+  },
+  {
+    id: "time",
+    title: "Time Management",
+    icon: "timer",
+    accent: "#7fd4e0",
+    items: ["30-hour coding period", "Regular check-ins with mentors"],
+  },
+  {
+    id: "judging",
+    title: "Judging Criteria",
+    icon: "scale",
+    accent: "#8d47e8",
+    items: [
+      "Innovation (40%)",
+      "Technical Complexity (30%)",
+      "Design / UX (20%)",
+      "Practical Impact (10%)",
+    ],
+  },
+  {
+    id: "conduct",
+    title: "Code of Conduct",
+    icon: "shield",
+    accent: "#7ef29d",
+    items: ["Respect all participants", "No harassment tolerated", "Open-source licenses required"],
+  },
+  {
+    id: "tips",
+    title: "Tips for Success",
+    icon: "lightbulb",
+    accent: "#ffc76b",
+    items: ["Focus on a clear problem", "Build a working prototype", "Prepare a compelling pitch"],
+  },
+];
+
+/** Submission pipeline shown in the Guidelines playbook. */
+export const submissionProcess = [
+  "Submit your GitHub repo link via DevPost",
+  "A 3-minute demo video is required",
+  "Include a README with setup instructions",
+];
+
+/** Support surface offered to teams during the build. */
+export const helpfulResources = [
+  "API & dataset library",
+  "Design assets repository",
+  "Mentorship schedule",
 ];
 
 /** Demo announcements — replaced by live data from the admin panel. */

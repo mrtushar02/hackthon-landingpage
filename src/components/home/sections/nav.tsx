@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 import { EASE } from "../shared";
 
 const NAV_LINKS = [
-  { id: "world", label: "Explore" },
+  { id: "world", label: "World" },
+  { id: "schedule", label: "Run of Show" },
   { id: "tracks", label: "Tracks" },
-  { id: "announcements", label: "Intel" },
+  { id: "guidelines", label: "Guidelines" },
   { id: "prizes", label: "Rewards" },
-  { id: "schedule", label: "Schedule" },
   { id: "giet", label: "GIET" },
 ] as const;
 
