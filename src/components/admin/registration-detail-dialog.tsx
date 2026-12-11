@@ -31,11 +31,11 @@ import { formatDate, initials, STATUS_META, trackAccent, trackTitle } from "./ut
 
 function InfoField({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0">
-      <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
+    <div className="min-w-0 rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5">
+      <p className="font-hud text-[10px] font-semibold tracking-[0.18em] uppercase text-ivory/55">
         {label}
       </p>
-      <p className="mt-1 break-words text-sm text-ivory">{value || "—"}</p>
+      <p className="mt-1 break-words text-sm font-medium text-ivory">{value || "—"}</p>
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function RegistrationDetailDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass-deep max-h-[90vh] overflow-y-auto rounded-2xl p-0 text-ivory sm:max-w-2xl">
-        <DialogHeader className="border-b border-white/8 px-6 py-5">
+        <DialogHeader className="border-b border-white/12 px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
             <div className="min-w-0">
               <DialogTitle className="font-display text-xl font-bold text-ivory">
@@ -108,30 +108,30 @@ export function RegistrationDetailDialog({
 
         <div className="px-6 py-5">
           <Tabs defaultValue="details">
-            <TabsList className="glass-chip rounded-xl text-ivory/60">
+            <TabsList className="glass-chip h-10 rounded-xl p-1 text-ivory/65">
               <TabsTrigger
                 value="details"
-                className="rounded-lg data-[state=active]:bg-white/[0.08] data-[state=active]:text-ivory"
+                className="rounded-lg px-4 text-xs font-semibold data-[state=active]:bg-white/[0.12] data-[state=active]:text-ivory"
               >
                 Details
               </TabsTrigger>
               <TabsTrigger
                 value="members"
-                className="rounded-lg data-[state=active]:bg-white/[0.08] data-[state=active]:text-ivory"
+                className="rounded-lg px-4 text-xs font-semibold data-[state=active]:bg-white/[0.12] data-[state=active]:text-ivory"
               >
                 Members ({registration.members.length})
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="details" className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoField label="Applicant" value={registration.name} />
                 <InfoField label="Track" value={trackTitle(registration.trackId)} />
-                <div className="min-w-0">
-                  <p className="font-hud text-[10px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
+                <div className="min-w-0 rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5">
+                  <p className="font-hud text-[10px] font-semibold tracking-[0.18em] uppercase text-ivory/55">
                     Contact
                   </p>
-                  <p className="mt-1 space-y-0.5 text-sm text-ivory">
+                  <p className="mt-1 space-y-0.5 text-sm font-medium text-ivory">
                     <span className="flex items-center gap-1.5 break-all">
                       <Mail className="size-3.5 shrink-0 text-ivory/50" aria-hidden />
                       {registration.email}
@@ -146,18 +146,22 @@ export function RegistrationDetailDialog({
                 <InfoField label="Department" value={registration.department} />
                 <InfoField label="Course" value={registration.course} />
                 <InfoField label="Year" value={registration.year} />
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5">
                   <span
-                    className="inline-block size-2.5 rounded-full"
+                    className="inline-block size-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: trackAccent(registration.trackId) }}
                     aria-hidden
                   />
-                  <p className="text-xs text-ivory/60">
-                    Team leader: {leader?.name ?? "Not assigned"}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="font-hud text-[10px] font-semibold tracking-[0.18em] uppercase text-ivory/55">
+                      Leadership
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-medium text-ivory">
+                      {leader?.name ?? "Not assigned"}
+                    </p>
+                  </div>
                 </div>
               </div>
-              <Separator className="bg-white/8" />
               <InfoField label="Problem statement" value={registration.problemStatement ?? ""} />
             </TabsContent>
 
@@ -192,9 +196,7 @@ export function RegistrationDetailDialog({
             </TabsContent>
           </Tabs>
 
-          <Separator className="my-5 bg-white/8" />
-
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-white/12 bg-white/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-hud text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
                 Review status
@@ -209,7 +211,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "UNDER_REVIEW"}
                 onClick={() => void handleStatus("UNDER_REVIEW")}
-                className="rounded-full border-cyan-400/30 bg-transparent text-cyan-300 hover:bg-cyan-400/10 hover:text-cyan-200 dark:border-cyan-400/30 dark:bg-transparent dark:hover:bg-cyan-400/10"
+                className="rounded-full border-cyan-400/35 bg-transparent font-semibold text-cyan-300 hover:bg-cyan-400/10"
               >
                 <Clock aria-hidden />
                 Under Review
@@ -219,7 +221,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "APPROVED"}
                 onClick={() => void handleStatus("APPROVED")}
-                className="rounded-full border-emerald-400/30 bg-transparent text-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-200 dark:border-emerald-400/30 dark:bg-transparent dark:hover:bg-emerald-400/10"
+                className="rounded-full border-emerald-400/35 bg-transparent font-semibold text-emerald-300 hover:bg-emerald-400/10"
               >
                 <Check aria-hidden />
                 Approve
@@ -229,7 +231,7 @@ export function RegistrationDetailDialog({
                 variant="outline"
                 disabled={busy || registration.status === "REJECTED"}
                 onClick={() => void handleStatus("REJECTED")}
-                className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-transparent dark:hover:bg-destructive/10"
+                className="rounded-full border-destructive/40 bg-transparent font-semibold text-destructive hover:bg-destructive/10"
               >
                 <UserX aria-hidden />
                 Reject
@@ -237,7 +239,7 @@ export function RegistrationDetailDialog({
             </div>
           </div>
 
-          <Separator className="my-5 bg-white/8" />
+          <Separator className="my-5 bg-white/12" />
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-xs text-ivory/60">
@@ -250,7 +252,7 @@ export function RegistrationDetailDialog({
                   size="sm"
                   variant="outline"
                   disabled={busy}
-                  className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-transparent dark:hover:bg-destructive/10"
+                  className="rounded-full border-destructive/40 bg-transparent font-semibold text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 aria-hidden />
                   Delete registration

@@ -99,30 +99,6 @@ export function Hero() {
         className="absolute inset-0 bg-gradient-to-r from-midnight/50 via-transparent to-midnight/25"
       />
 
-      {/* Floating liquid-glass shards — ambient 3D dressing */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-[5] hidden md:block">
-        <motion.span
-          className="glass-chip absolute right-[11%] top-[24%] block h-10 w-16 rotate-12 rounded-2xl opacity-40"
-          animate={reduce ? undefined : { y: [0, -16, 0], rotate: [12, 20, 12] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.span
-          className="glass-chip absolute right-[21%] top-[52%] block h-14 w-9 -rotate-6 rounded-2xl opacity-30"
-          animate={reduce ? undefined : { y: [0, 12, 0], rotate: [-6, -15, -6] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-        />
-        <motion.span
-          className="glass-chip absolute right-[7%] top-[68%] block size-8 rotate-45 rounded-xl opacity-35"
-          animate={reduce ? undefined : { y: [0, -10, 0], rotate: [45, 58, 45] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-        />
-        <motion.span
-          className="glass-chip absolute right-[30%] top-[76%] block h-8 w-12 -rotate-3 rounded-xl opacity-25"
-          animate={reduce ? undefined : { y: [0, 10, 0], rotate: [-3, -10, -3] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-      </div>
-
       {/* Content */}
       <motion.div
         className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 pb-40 pt-32 sm:pb-44"

@@ -160,6 +160,8 @@
   /* primary frosted panel — translucent water glass, bright inset edges */
   .glass {
     position: relative;
+    isolation: isolate;
+    transform: translateZ(0);
     background:
       linear-gradient(
         150deg,
@@ -262,6 +264,8 @@
      diagonal sheen, bright inset edges and masked iridescent edge. */
   .glass-lg {
     position: relative;
+    isolation: isolate;
+    transform: translateZ(0);
     background:
       linear-gradient(
         150deg,
@@ -312,7 +316,8 @@
     perspective: 1200px;
   }
   .card-3d-inner {
-    transform-style: preserve-3d;
+    isolation: isolate;
+    transform: translateZ(0);
     will-change: transform;
   }
 
@@ -1007,6 +1012,8 @@ input[type="range"] {
 
 .experience-card {
   position: relative;
+  isolation: isolate;
+  transform: translateZ(0);
   background:
     linear-gradient(
       150deg,
@@ -1037,6 +1044,8 @@ input[type="range"] {
 
 .solid-card {
   position: relative;
+  isolation: isolate;
+  transform: translateZ(0);
   background:
     linear-gradient(
       150deg,
@@ -1057,10 +1066,31 @@ input[type="range"] {
   -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
-.solid-card .glass-chip {
+/* Nested solid cards sit inside an already-blurred parent .solid-card,
+   so skipping duplicate nested backdrop-filter prevents Chromium from
+   deferring or flattening the inner layer during scroll. */
+.solid-card .solid-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.13),
+      rgba(255, 255, 255, 0.04) 38%,
+      rgba(255, 255, 255, 0.08)
+    ),
+    rgba(12, 15, 24, 0.34);
+}
+
+.solid-card .glass-chip,
+.glass .glass-chip,
+.glass-lg .glass-chip,
+.uiverse-mole-card .glass-chip {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background:
     linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
-    rgba(10, 12, 16, 0.10);
+    rgba(10, 12, 16, 0.14);
   border-color: rgba(255, 255, 255, 0.16);
 }
 
@@ -1593,6 +1623,10 @@ input[type="range"] {
 .uiverse-mole-card {
   position: relative;
   z-index: 1;
+  isolation: isolate;
+  transform: translateZ(0);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow:
     inset 1px 1px 0 rgba(255, 255, 255, 0.2),
     inset -1px -1px 0 rgba(255, 255, 255, 0.05),

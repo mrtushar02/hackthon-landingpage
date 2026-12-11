@@ -76,19 +76,25 @@ export function TeamsTab() {
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {groups.map(({ track, teams }) => (
-            <section key={track.id} aria-label={`${track.title} teams`}>
-              <div className="mb-3 flex items-center gap-3">
-                <span
-                  className="inline-block size-2.5 rounded-full"
-                  style={{ backgroundColor: track.accent }}
-                  aria-hidden
-                />
-                <h2 className="font-display text-lg font-semibold text-ivory">
-                  {track.title}
-                </h2>
-                <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold tracking-[0.2em] text-ivory/55 uppercase">
+            <section
+              key={track.id}
+              aria-label={`${track.title} teams`}
+              className="gd-panel"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="inline-block size-2.5 rounded-full"
+                    style={{ backgroundColor: track.accent }}
+                    aria-hidden
+                  />
+                  <h2 className="font-display text-lg font-semibold text-ivory">
+                    {track.title}
+                  </h2>
+                </div>
+                <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold tracking-[0.2em] text-ivory/65 uppercase">
                   {teams.length} {teams.length === 1 ? "team" : "teams"}
                 </span>
               </div>

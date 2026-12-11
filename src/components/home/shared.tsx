@@ -88,7 +88,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 24,
+  y = 10,
 }: {
   children: ReactNode;
   className?: string;
@@ -102,8 +102,8 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px 0px -80px 0px" }}
-      transition={{ duration: 0.7, delay, ease: EASE }}
+      viewport={{ once: true, margin: "320px 0px 320px 0px" }}
+      transition={{ duration: 0.24, delay: Math.min(delay, 0.04), ease: EASE }}
     >
       {children}
     </motion.div>
@@ -264,7 +264,7 @@ export function TiltCard({
       <motion.div
         ref={ref}
         className={cn("card-3d-inner h-full", className)}
-        style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+        style={{ rotateX: rx, rotateY: ry }}
       >
         {children}
       </motion.div>
@@ -273,22 +273,17 @@ export function TiltCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Scroll choreography (v3 — cinematic directional motion)             */
+/* Scroll choreography (v3 — instant-glass 2D motion)                  */
 /* ------------------------------------------------------------------ */
 
 /**
- * Directional scroll entrance — cards glide in from the left or right
- * with a cinematic drift, soft scale and settle. Compositor-only
- * properties (transform + opacity) so it never blocks the main thread.
+ * Directional scroll container — renders immediately in its settled position
+ * without delayed transform/scale transitions so child `backdrop-filter`
+ * liquid glass composites on the very first visible scroll frame.
  */
 export function SlideIn({
   children,
-  direction = "left",
-  delay = 0,
-  distance = 84,
-  tilt = 0,
   className,
-  once = true,
 }: {
   children: ReactNode;
   direction?: "left" | "right" | "up";
@@ -298,68 +293,23 @@ export function SlideIn({
   className?: string;
   once?: boolean;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-
-  const initial =
-    direction === "up"
-      ? { opacity: 0, y: distance, scale: 0.965, rotateX: 16 }
-      : {
-          opacity: 0,
-          x: direction === "left" ? -distance : distance,
-          rotate: tilt,
-          scale: 0.96,
-        };
-
-  const target =
-    direction === "up"
-      ? { opacity: 1, y: 0, scale: 1, rotateX: 0 }
-      : { opacity: 1, x: 0, rotate: 0, scale: 1 };
-
-  return (
-    <motion.div
-      className={className}
-      initial={initial}
-      whileInView={target}
-      viewport={{ once, margin: "-60px 0px -60px 0px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
-      style={{ transformPerspective: 1100 }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**
- * Reveal3D — perspective flip-up reveal for hero cards. Content settles
- * out of a tilted plane (rotateX + scale + rise) as it enters the
- * viewport — the GTA6 menu-card feel. Plays once, respects reduced motion.
+ * Reveal3D — renders immediately in its settled position so Chromium paints
+ * `backdrop-filter` liquid glass instantaneously as sections scroll into view.
  */
 export function Reveal3D({
   children,
   className,
-  delay = 0,
-  tilt = 22,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   tilt?: number;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 56, rotateX: -tilt, scale: 0.94 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-70px 0px -70px 0px" }}
-      transition={{ duration: 0.95, delay, ease: EASE }}
-      style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**
