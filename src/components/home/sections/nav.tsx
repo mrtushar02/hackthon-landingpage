@@ -2,20 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogIn, Megaphone, Menu, X } from "lucide-react";
+import { LogIn, Menu, X } from "lucide-react";
 import { navigate } from "@/lib/router";
 import { useSiteState } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { EASE } from "../shared";
-import { AnnouncementBellButton } from "./live-announcements";
+import { AnnouncementBellButton, LiveNotificationsDialog } from "./live-announcements";
 
 const NAV_LINKS = [
   { id: "schedule", label: "Run of Show" },
@@ -39,7 +32,6 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const registrationOpen = state?.config.registrationOpen ?? true;
-  const announcements = state?.announcements ?? [];
 
   useEffect(() => {
     let last = window.scrollY;
@@ -221,42 +213,7 @@ export function NavBar() {
         )}
       </AnimatePresence>
 
-      <Dialog open={notifOpen} onOpenChange={setNotifOpen}>
-        <DialogContent className="glass-deep max-h-[82vh] overflow-y-auto rounded-2xl p-6 text-ivory sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold text-ivory">
-              <Megaphone className="size-5 text-sunset-orange" aria-hidden />
-              Live Notifications
-            </DialogTitle>
-            <DialogDescription className="text-ivory/65">
-              Official announcements from the INNOVATEX 6.0 organizing desk.
-            </DialogDescription>
-          </DialogHeader>
-          {announcements.length === 0 ? (
-            <div className="glass-chip rounded-xl px-4 py-8 text-center text-sm text-ivory/60">
-              No announcements yet — live updates will appear here immediately when posted.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {announcements.map((a) => (
-                <article key={a.id} className="glass-chip rounded-xl p-4">
-                  <div className="flex flex-wrap items-center gap-2 text-[10px] font-hud uppercase tracking-[0.18em]">
-                    <span className="text-cyan-brand">{a.category}</span>
-                    <span className="text-amber-300">{a.priority}</span>
-                    <span className="ml-auto text-ivory/50">{a.date}</span>
-                  </div>
-                  <h3 className="mt-1.5 font-display text-sm font-bold text-ivory">
-                    {a.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ivory/75">
-                    {a.description}
-                  </p>
-                </article>
-              ))}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <LiveNotificationsDialog open={notifOpen} onOpenChange={setNotifOpen} />
     </header>
   );
 }

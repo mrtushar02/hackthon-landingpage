@@ -10,7 +10,6 @@ import { Guidelines } from "./sections/guidelines";
 import { Giet } from "./sections/giet";
 import { Hero } from "./sections/hero";
 import { Journey } from "./sections/journey";
-import { LiveAnnouncements } from "./sections/live-announcements";
 import { Marquee } from "./sections/marquee";
 import { NavBar } from "./sections/nav";
 import { Prizes } from "./sections/prizes";
@@ -48,7 +47,6 @@ export function HomePage() {
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
         <Marquee />
-        <LiveAnnouncements />
         <EventWhy />
         <About />
         <RunOfShow />
