@@ -8,6 +8,13 @@ import { toast } from "sonner";
 import { broadcastSiteChange, useSiteState } from "@/lib/live/site-state-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { apiFetch, errorMessage } from "../utils";
 import { PageHeader } from "../page-header";
@@ -160,24 +167,30 @@ export function ScheduleTab() {
                         <span className={`size-1.5 rounded-full ${badge.dotClass}`} aria-hidden />
                         {badge.label}
                       </span>
-                      <select
-                        aria-label={`Status for ${item.activity}`}
+                      <Select
                         value={item.status}
                         disabled={savingId === item.id}
-                        onChange={(e) =>
+                        onValueChange={(value) =>
                           void handleStatusChange(
                             rawItem,
-                            e.target.value as ScheduleItem["status"]
+                            value as ScheduleItem["status"]
                           )
                         }
-                        className="glass-chip h-8 rounded-full px-2.5 text-xs text-ivory outline-none"
                       >
-                        {STATUS_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {STATUS_BADGE[opt].label}
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger
+                          aria-label={`Status for ${item.activity}`}
+                          className="h-8 min-w-[120px] rounded-full text-xs"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {STATUS_OPTIONS.map((opt) => (
+                            <SelectItem key={opt} value={opt}>
+                              {STATUS_BADGE[opt].label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 

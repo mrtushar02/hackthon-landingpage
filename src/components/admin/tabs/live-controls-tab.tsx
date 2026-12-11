@@ -6,6 +6,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
   broadcastSiteChange,
@@ -190,16 +197,19 @@ export function LiveControlsTab() {
         >
           <div className="space-y-1.5">
             <Label htmlFor="results-status">Results status</Label>
-            <select
-              id="results-status"
+            <Select
               value={config?.resultsStatus ?? "pre-event"}
-              onChange={(e) => void patch({ resultsStatus: e.target.value }, "Results status updated.")}
-              className="glass-chip h-10 w-full rounded-xl px-3 text-sm text-ivory outline-none"
+              onValueChange={(value) => void patch({ resultsStatus: value }, "Results status updated.")}
             >
-              <option value="pre-event">Pre-event — results locked</option>
-              <option value="pending">Pending — jury deliberation</option>
-              <option value="published">Published — show winners</option>
-            </select>
+              <SelectTrigger id="results-status" className="h-10 w-full rounded-xl text-sm">
+                <SelectValue placeholder="Select results status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pre-event">Pre-event — results locked</SelectItem>
+                <SelectItem value="pending">Pending — jury deliberation</SelectItem>
+                <SelectItem value="published">Published — show winners</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">

@@ -15,6 +15,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSiteState, broadcastSiteChange } from "@/lib/live/site-state-context";
 import type { ResultsStatus } from "@/types/awards";
@@ -328,17 +335,23 @@ export function ResultsTab() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Results publication status"
+            <Select
               value={resultsStatus}
               disabled={loading}
-              onChange={(e) => void updateResultsStatus(e.target.value as ResultsStatus)}
-              className="glass-chip h-9 rounded-full px-3 text-xs text-ivory outline-none"
+              onValueChange={(value) => void updateResultsStatus(value as ResultsStatus)}
             >
-              <option value="pre-event">Pre-event (locked)</option>
-              <option value="pending">Pending (deliberation)</option>
-              <option value="published">Published (winners live)</option>
-            </select>
+              <SelectTrigger
+                aria-label="Results publication status"
+                className="h-9 min-w-[205px] rounded-full text-xs"
+              >
+                <SelectValue placeholder="Results publication status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pre-event">Pre-event (locked)</SelectItem>
+                <SelectItem value="pending">Pending (deliberation)</SelectItem>
+                <SelectItem value="published">Published (winners live)</SelectItem>
+              </SelectContent>
+            </Select>
             {resultsStatus !== "published" ? (
               <Button
                 size="sm"
@@ -387,22 +400,24 @@ export function ResultsTab() {
         </div>
 
         {registrations && registrations.length > 0 ? (
-          <select
-            aria-label="Autofill from registered team"
-            defaultValue=""
-            onChange={(e) => {
-              autofillFromRegistration(e.target.value);
-              e.target.value = "";
-            }}
-            className="glass-chip h-9 rounded-full px-3 text-xs text-ivory/85 outline-none"
+          <Select
+            value=""
+            onValueChange={(value) => autofillFromRegistration(value)}
           >
-            <option value="">Autofill from registered team…</option>
-            {registrations.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.teamName} ({r.reference})
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Autofill from registered team"
+              className="h-9 min-w-[220px] rounded-full text-xs"
+            >
+              <SelectValue placeholder="Autofill from registered team…" />
+            </SelectTrigger>
+            <SelectContent>
+              {registrations.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {r.teamName} ({r.reference})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         ) : null}
       </div>
 
@@ -434,16 +449,18 @@ export function ResultsTab() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-theme">Theme</Label>
-              <select
-                id="winner-theme"
-                value={themeId}
-                onChange={(e) => setThemeId(e.target.value)}
-                className="glass-chip h-10 w-full rounded-xl px-3 text-sm text-ivory outline-none"
-              >
-                {themes.map((theme) => (
-                  <option key={theme.id} value={theme.id}>{theme.title}</option>
-                ))}
-              </select>
+              <Select value={themeId} onValueChange={setThemeId}>
+                <SelectTrigger id="winner-theme" className="h-10 w-full rounded-xl text-sm">
+                  <SelectValue placeholder="Select theme" />
+                </SelectTrigger>
+                <SelectContent>
+                  {themes.map((theme) => (
+                    <SelectItem key={theme.id} value={theme.id}>
+                      {theme.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-score">Score</Label>

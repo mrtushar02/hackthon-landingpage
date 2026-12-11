@@ -7,13 +7,19 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Filter,
   Inbox,
   Megaphone,
   RefreshCw,
   Search,
   ShieldCheck,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
 import { useSiteState } from "@/lib/live/site-state-context";
@@ -306,23 +312,27 @@ export function OverviewTab() {
                   onChange={(e) => setActivitySearch(e.target.value)}
                 />
               </label>
-              <label className="gd-filter">
-                <Filter aria-hidden="true" />
-                <select
+              <Select
+                value={activityStatus}
+                onValueChange={(value) =>
+                  setActivityStatus(value as "ALL" | RegistrationStatus)
+                }
+              >
+                <SelectTrigger
                   aria-label="Filter recent registrations"
-                  value={activityStatus}
-                  onChange={(e) =>
-                    setActivityStatus(e.target.value as "ALL" | RegistrationStatus)
-                  }
+                  className="h-[34px] min-w-[140px] rounded-xl text-xs"
                 >
-                  <option value="ALL">All statuses</option>
+                  <SelectValue placeholder="All statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All statuses</SelectItem>
                   {STATUS_ORDER.map((st) => (
-                    <option key={st} value={st}>
+                    <SelectItem key={st} value={st}>
                       {STATUS_META[st].label}
-                    </option>
+                    </SelectItem>
                   ))}
-                </select>
-              </label>
+                </SelectContent>
+              </Select>
             </div>
           }
         >

@@ -123,7 +123,7 @@ export function LoginScreen({
                     placeholder="Enter access code"
                     autoComplete="off"
                     autoFocus
-                    className="rounded-xl border-white/15 bg-white/[0.06] pl-9 pr-11"
+                    className="rounded-xl pl-9 pr-11"
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? "admin-login-error" : undefined}
                   />

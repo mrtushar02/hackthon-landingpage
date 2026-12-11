@@ -446,25 +446,25 @@ export function AdminView() {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         layer,
-        { opacity: 0.6, filter: "blur(4px)" },
-        { opacity: 1, filter: "blur(0px)", clearProps: "opacity,filter", duration: 0.28 },
+        { opacity: 0.72 },
+        { opacity: 1, clearProps: "opacity", duration: 0.22 },
         0
       );
       const enterItems = layer.querySelectorAll("[data-gd-enter]");
       if (enterItems.length) {
         tl.from(
           enterItems,
-          { y: 14, opacity: 0, stagger: 0.04, duration: 0.42, clearProps: "transform,opacity" },
-          0.03
+          { y: 12, opacity: 0, stagger: 0.035, duration: 0.36, clearProps: "transform,opacity" },
+          0.02
         );
       }
       const bars = layer.querySelectorAll(".gd-stack-bar");
       if (bars.length) {
-        tl.from(bars, { scaleY: 0, stagger: 0.03, duration: 0.4, clearProps: "transform" }, 0.14);
+        tl.from(bars, { scaleY: 0, stagger: 0.03, duration: 0.4, clearProps: "transform" }, 0.12);
       }
       const meters = layer.querySelectorAll(".gd-fill");
       if (meters.length) {
-        tl.from(meters, { scaleX: 0, stagger: 0.04, duration: 0.5, clearProps: "transform" }, 0.15);
+        tl.from(meters, { scaleX: 0, stagger: 0.04, duration: 0.45, clearProps: "transform" }, 0.12);
       }
     }, layer);
     return () => ctx.revert();
