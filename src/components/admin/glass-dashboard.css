@@ -89,6 +89,22 @@
 .gd-app *::before,
 .gd-app *::after {
   box-sizing: border-box;
+  text-shadow: none !important;
+}
+.gd-app {
+  text-shadow: none !important;
+}
+.gd-app[data-theme="light"] {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+[data-admin-theme] .glass-deep,
+[data-admin-theme] .glass-deep *,
+[data-admin-theme] [data-slot="select-content"],
+[data-admin-theme] [data-slot="select-content"] *,
+[data-admin-theme] [data-slot="dropdown-menu-content"],
+[data-admin-theme] [data-slot="dropdown-menu-content"] * {
+  text-shadow: none !important;
 }
 .gd-app button {
   cursor: pointer;
