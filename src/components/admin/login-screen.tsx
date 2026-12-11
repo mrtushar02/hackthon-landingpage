@@ -1,20 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowLeft, Eye, EyeOff, Lock, Moon, ShieldCheck, Sun } from "lucide-react";
+import { navigate } from "@/lib/router";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch, errorMessage } from "./utils";
+import "./glass-dashboard.css";
 
 /**
- * Auth gate for the admin console — PURE LIQUID GLASS.
- * Mock authentication only — the backend issues a demo session token
- * for the documented access code INNOVATEX6.
+ * Auth gate for the admin console — spatial glassmorphism on a clean normal background (no images).
  */
-export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void }) {
+export function LoginScreen({
+  onSuccess,
+  theme = "dark",
+  onToggleTheme,
+}: {
+  onSuccess: (token: string) => void;
+  theme?: "light" | "dark";
+  onToggleTheme?: () => void;
+}) {
   const [code, setCode] = useState("");
   const [showCode, setShowCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,44 +50,52 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-midnight/50 p-4">
-      {/* Faint campus backdrop */}
-      <img
-        src="/images/region-campus.png"
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute inset-0 size-full object-cover opacity-20"
-      />
-
-      {/* Ambient soft lights */}
-      <div
-        className="ambient-orb -top-32 -left-24 size-[440px] bg-electric-purple/50"
-        aria-hidden
-      />
-      <div
-        className="ambient-orb -right-24 -bottom-32 size-[480px] bg-electric-blue/40"
-        aria-hidden
-      />
+    <div
+      className="gd-app flex min-h-screen flex-col items-center justify-center p-4"
+      data-theme={theme}
+    >
+      <div className="fixed right-4 top-4 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => navigate("home")}
+          className="gd-pill-action"
+        >
+          <ArrowLeft aria-hidden />
+          <span>Back to site</span>
+        </button>
+        {onToggleTheme ? (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="gd-icon-button"
+            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+          >
+            {theme === "light" ? <Moon aria-hidden /> : <Sun aria-hidden />}
+          </button>
+        ) : null}
+      </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <div className="glass glass-sheen rounded-3xl p-8">
+        <div className="gd-stage p-7 sm:p-8">
           <div className="flex flex-col items-center gap-3 text-center">
-            <ButterflyMark size={56} />
+            <span className="gd-logo" style={{ inlineSize: 52, blockSize: 52 }}>
+              <ButterflyMark size={30} glow={false} />
+            </span>
             <div>
-              <p className="font-hud text-xs font-semibold tracking-[0.45em] uppercase text-cyan-brand/90">
+              <p className="font-hud text-xs font-semibold tracking-[0.4em] uppercase opacity-75">
                 INNOVATEX 6.0
               </p>
-              <h1 className="mt-1 font-display text-3xl font-bold tracking-wide text-ivory">
+              <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
                 ADMIN ACCESS
               </h1>
             </div>
           </div>
 
           <div className="mt-7">
-            <p className="font-hud text-xs font-semibold tracking-[0.2em] uppercase text-ivory/55">
+            <p className="font-hud text-xs font-semibold tracking-[0.2em] uppercase opacity-70">
               Access code required
             </p>
-            <p className="mt-1 text-sm text-ivory/60">
+            <p className="mt-1 text-sm opacity-75">
               Enter the organizer access code to open the management console.
             </p>
 
@@ -88,13 +103,13 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
               <div className="space-y-2">
                 <Label
                   htmlFor="admin-access-code"
-                  className="font-hud text-xs tracking-[0.18em] uppercase text-ivory/60"
+                  className="font-hud text-xs tracking-[0.18em] uppercase opacity-75"
                 >
                   Access code
                 </Label>
                 <div className="relative">
                   <Lock
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ivory/40"
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-55"
                     aria-hidden
                   />
                   <Input
@@ -108,14 +123,14 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
                     placeholder="Enter access code"
                     autoComplete="off"
                     autoFocus
-                    className="rounded-xl border-white/12 bg-white/[0.04] pl-9 pr-11 text-ivory placeholder:text-ivory/35"
+                    className="rounded-xl border-white/15 bg-white/[0.06] pl-9 pr-11"
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? "admin-login-error" : undefined}
                   />
                   <button
                     type="button"
                     onClick={() => setShowCode((s) => !s)}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-ivory/45 transition-colors hover:bg-white/[0.06] hover:text-ivory focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 opacity-60 transition-opacity hover:opacity-100"
                     aria-label={showCode ? "Hide access code" : "Show access code"}
                   >
                     {showCode ? (
@@ -128,7 +143,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
               </div>
 
               {error ? (
-                <p id="admin-login-error" role="alert" className="text-sm text-red-400">
+                <p id="admin-login-error" role="alert" className="text-sm font-semibold text-red-400">
                   {error}
                 </p>
               ) : null}
@@ -136,14 +151,14 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
               <Button
                 type="submit"
                 disabled={pending}
-                className="w-full rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+                className="gd-primary w-full rounded-full"
               >
                 <ShieldCheck aria-hidden />
                 {pending ? "Verifying..." : "Unlock console"}
               </Button>
             </form>
 
-            <div className="glass-chip mt-6 flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-center text-xs leading-relaxed text-amber-200/90">
+            <div className="glass-chip mt-6 flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-center text-xs leading-relaxed">
               Demo access code:{" "}
               <span className="font-mono font-semibold tracking-wider">INNOVATEX6</span> — mock
               authentication for preview.
@@ -151,7 +166,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-ivory/45">
+        <p className="mt-5 text-center text-xs opacity-60">
           Restricted area — organizers only.
         </p>
       </div>

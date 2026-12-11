@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { Archivo, Rajdhani, Dancing_Script, Inter, Geist_Mono } from "next/font/google";
+import { Archivo, Rajdhani, Dancing_Script, Inter, Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 const inter = Inter({
   variable: "--font-inter",
@@ -69,7 +75,7 @@ export default function RootLayout({
       style={{ position: "relative" }}
     >
       <body
-        className={`${inter.variable} ${archivo.variable} ${rajdhani.variable} ${dancing.variable} ${geistMono.variable} font-sans antialiased text-ivory`}
+        className={`${inter.variable} ${archivo.variable} ${rajdhani.variable} ${dancing.variable} ${geistMono.variable} ${manrope.variable} font-sans antialiased text-ivory`}
       >
         {children}
         <Toaster />

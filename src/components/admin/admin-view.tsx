@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { JSX } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
+  ArrowRight,
+  Bell,
   CalendarDays,
+  ChevronRight,
   ClipboardList,
   Handshake,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
+  Moon,
   Radio,
   Route,
+  Search,
   Settings,
+  Sun,
   Trophy,
   Users,
 } from "lucide-react";
+import { gsap } from "gsap";
 import { toast } from "sonner";
 import { useRoute, navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import {
   Sheet,
@@ -31,9 +38,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
 import { ADMIN_TOKEN_KEY } from "./utils";
+import { useRegistrationsData } from "./hooks";
 import { LoginScreen } from "./login-screen";
+import { GdDialog } from "./glass-primitives";
 import { OverviewTab } from "./tabs/overview-tab";
 import { RegistrationsTab } from "./tabs/registrations-tab";
 import { TeamsTab } from "./tabs/teams-tab";
@@ -44,6 +52,7 @@ import { SponsorsTab } from "./tabs/sponsors-tab";
 import { SettingsTab } from "./tabs/settings-tab";
 import { LiveControlsTab } from "./tabs/live-controls-tab";
 import { ResultsTab } from "./tabs/results-tab";
+import "./glass-dashboard.css";
 
 /* ------------------------------------------------------------------ */
 /* Navigation model                                                    */
@@ -61,18 +70,99 @@ type AdminTab =
   | "live"
   | "settings";
 
-const NAV_ITEMS: { id: AdminTab; label: string; icon: LucideIcon }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "registrations", label: "Registrations", icon: ClipboardList },
-  { id: "teams", label: "Teams", icon: Users },
-  { id: "tracks", label: "Tracks", icon: Route },
-  { id: "schedule", label: "Schedule", icon: CalendarDays },
-  { id: "announcements", label: "Announcements", icon: Megaphone },
-  { id: "sponsors", label: "Sponsors", icon: Handshake },
-  { id: "results", label: "Results", icon: Trophy },
-  { id: "live", label: "Live controls", icon: Radio },
-  { id: "settings", label: "Settings", icon: Settings },
+interface NavItem {
+  id: AdminTab;
+  label: string;
+  short: string;
+  icon: LucideIcon;
+  description: string;
+  prompt: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    short: "Overview",
+    icon: LayoutDashboard,
+    description: "Live registrations, track distribution, and pending approvals.",
+    prompt: "Show me what needs attention.",
+  },
+  {
+    id: "registrations",
+    label: "Registrations",
+    short: "Signups",
+    icon: ClipboardList,
+    description: "Review, approve, reject, search, and export team registrations.",
+    prompt: "Search teams or approve pending entries.",
+  },
+  {
+    id: "teams",
+    label: "Teams",
+    short: "Teams",
+    icon: Users,
+    description: "Browse registered squads grouped by competition track.",
+    prompt: "Inspect registered crews by track.",
+  },
+  {
+    id: "tracks",
+    label: "Tracks",
+    short: "Tracks",
+    icon: Route,
+    description: "Upload problem statements, toggle tracks, and unlock the vault.",
+    prompt: "Upload or unlock challenge statements.",
+  },
+  {
+    id: "schedule",
+    label: "Schedule",
+    short: "Schedule",
+    icon: CalendarDays,
+    description: "Manage run-of-show statuses, times, and venue locations.",
+    prompt: "Update phase timing or mark a phase live.",
+  },
+  {
+    id: "announcements",
+    label: "Announcements",
+    short: "Notices",
+    icon: Megaphone,
+    description: "Publish, edit, or toggle live participant notifications.",
+    prompt: "Broadcast a live notification to visitors.",
+  },
+  {
+    id: "sponsors",
+    label: "Sponsors",
+    short: "Partners",
+    icon: Handshake,
+    description: "View partner and accreditation inventory.",
+    prompt: "Inspect event partner slots.",
+  },
+  {
+    id: "results",
+    label: "Results",
+    short: "Winners",
+    icon: Trophy,
+    description: "Declare winning teams, scores, prizes, and team galleries.",
+    prompt: "Declare podium winners and publish results.",
+  },
+  {
+    id: "live",
+    label: "Live controls",
+    short: "Live",
+    icon: Radio,
+    description: "Open/close registration, reveal dates, and unlock problem statements.",
+    prompt: "Toggle live event switches across the site.",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    short: "Settings",
+    icon: Settings,
+    description: "Event configuration summary and demo database reset utilities.",
+    prompt: "Review configuration or reset demo data.",
+  },
 ];
+
+const MOBILE_DOCK_IDS: AdminTab[] = ["overview", "registrations", "tracks", "results"];
 
 const TAB_CONTENT: Record<AdminTab, () => JSX.Element> = {
   overview: () => <OverviewTab />,
@@ -87,19 +177,48 @@ const TAB_CONTENT: Record<AdminTab, () => JSX.Element> = {
   settings: () => <SettingsTab />,
 };
 
+const ADMIN_THEME_KEY = "ix6_admin_theme";
+
 /* ------------------------------------------------------------------ */
-/* Shared navigation list (sidebar + mobile sheet)                     */
+/* Floating spatial dock (desktop side rail)                           */
 /* ------------------------------------------------------------------ */
 
-function AdminNav({
+function SpatialDock({
   activeTab,
   onNavigate,
 }: {
   activeTab: AdminTab;
   onNavigate: (tab: AdminTab) => void;
 }) {
+  const navRef = useRef<HTMLElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const container = navRef.current;
+    const indicator = markerRef.current;
+    if (!container || !indicator) return;
+    const adjust = () => {
+      const current = container.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!current) return;
+      indicator.style.width = `${current.offsetWidth}px`;
+      indicator.style.height = `${current.offsetHeight}px`;
+      indicator.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
+      indicator.dataset.ready = "true";
+    };
+    const observer = new ResizeObserver(adjust);
+    observer.observe(container);
+    container.querySelectorAll("button").forEach((btn) => observer.observe(btn));
+    adjust();
+    return () => observer.disconnect();
+  }, [activeTab]);
+
   return (
-    <nav className="space-y-1" aria-label="Admin sections">
+    <nav
+      ref={navRef}
+      className="gd-dock gd-dock-side"
+      aria-label="Admin workspace views"
+    >
+      <span ref={markerRef} className="gd-dock-indicator" aria-hidden="true" />
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = activeTab === item.id;
@@ -107,33 +226,128 @@ function AdminNav({
           <button
             key={item.id}
             type="button"
-            onClick={() => onNavigate(item.id)}
+            aria-label={item.label}
             aria-current={active ? "page" : undefined}
-            className={cn(
-              "relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-              active
-                ? "bg-white/[0.08] text-ivory"
-                : "text-ivory/60 hover:bg-white/[0.04] hover:text-ivory"
-            )}
+            onClick={() => onNavigate(item.id)}
           >
-            {active ? (
-              <span
-                className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-electric-purple"
-                aria-hidden
-              />
-            ) : null}
-            <Icon
-              className={cn(
-                "size-4 shrink-0",
-                active ? "text-cyan-brand" : "text-ivory/50"
-              )}
-              aria-hidden
-            />
-            <span className="flex-1">{item.label}</span>
+            <Icon aria-hidden="true" />
+            <span className="gd-dock-tip" aria-hidden="true">
+              {item.label}
+            </span>
           </button>
         );
       })}
     </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Quick actions search dialog                                         */
+/* ------------------------------------------------------------------ */
+
+function QuickActionsDialog({
+  onSelect,
+  onClose,
+}: {
+  onSelect: (tab: AdminTab) => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const results = NAV_ITEMS.filter((item) =>
+    terms.every((term) =>
+      `${item.label} ${item.description} ${item.prompt}`.toLowerCase().includes(term)
+    )
+  );
+
+  return (
+    <GdDialog title="Search INNOVATEX Admin" close={onClose}>
+      <label className="gd-search gd-command-input">
+        <Search aria-hidden="true" />
+        <input
+          type="search"
+          aria-label="Find an admin workspace section"
+          placeholder="Find a section, control, or report..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      <div className="gd-quick-list">
+        {results.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onClose();
+                onSelect(item.id);
+              }}
+            >
+              <Icon aria-hidden="true" />
+              <div>
+                <strong>{item.label}</strong>
+                <small>{item.description}</small>
+              </div>
+              <ChevronRight aria-hidden="true" />
+            </button>
+          );
+        })}
+        {results.length === 0 ? (
+          <p className="gd-empty" role="status">
+            No matching workspace sections.
+          </p>
+        ) : null}
+      </div>
+    </GdDialog>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Pending review notifications dialog                                 */
+/* ------------------------------------------------------------------ */
+
+function PendingNotificationsDialog({
+  onGoRegistrations,
+  onClose,
+}: {
+  onGoRegistrations: () => void;
+  onClose: () => void;
+}) {
+  const { registrations } = useRegistrationsData();
+  const pending = (registrations ?? []).filter(
+    (r) => r.status === "SUBMITTED" || r.status === "UNDER_REVIEW"
+  );
+
+  return (
+    <GdDialog title="Notifications" close={onClose}>
+      <div className="gd-quick-list">
+        {pending.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => {
+              onClose();
+              onGoRegistrations();
+            }}
+          >
+            <Bell aria-hidden="true" />
+            <div>
+              <strong>
+                {item.teamName} ({item.reference})
+              </strong>
+              <small>
+                {item.name} · {item.status.replace("_", " ")} — waiting for review
+              </small>
+            </div>
+            <ArrowRight aria-hidden="true" />
+          </button>
+        ))}
+        {pending.length === 0 ? (
+          <p className="gd-empty">You’re all caught up — no pending registrations.</p>
+        ) : null}
+      </div>
+    </GdDialog>
   );
 }
 
@@ -143,6 +357,7 @@ function AdminNav({
 
 export function AdminView() {
   const route = useRoute();
+  const { state, connected } = useSiteState();
   const [token, setToken] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -151,11 +366,44 @@ export function AdminView() {
       return null;
     }
   });
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "dark";
+    try {
+      const saved = window.localStorage.getItem(ADMIN_THEME_KEY);
+      return saved === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [modal, setModal] = useState<"search" | "notifications" | null>(null);
+  const [readNotices, setReadNotices] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const tab: AdminTab = NAV_ITEMS.some((n) => n.id === route.sub)
     ? (route.sub as AdminTab)
     : "overview";
+  const currentItem = NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0];
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem(ADMIN_THEME_KEY, next);
+      } catch {
+        // ignore storage failure
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    document.documentElement.dataset.adminTheme = theme;
+    return () => {
+      delete document.documentElement.dataset.adminTheme;
+    };
+  }, [theme]);
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -170,6 +418,57 @@ export function AdminView() {
     window.addEventListener("ix6-admin-unauthorized", onUnauthorized);
     return () => window.removeEventListener("ix6-admin-unauthorized", onUnauthorized);
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setModal((m) => (m === "search" ? null : "search"));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    scrollAreaRef.current?.scrollTo({ top: 0 });
+  }, [tab]);
+
+  // Subtle GSAP spatial entrance on tab switch (respects reduced motion)
+  useEffect(() => {
+    const layer = contentRef.current;
+    if (!layer || !token) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.fromTo(
+        layer,
+        { opacity: 0.6, filter: "blur(4px)" },
+        { opacity: 1, filter: "blur(0px)", clearProps: "opacity,filter", duration: 0.28 },
+        0
+      );
+      const enterItems = layer.querySelectorAll("[data-gd-enter]");
+      if (enterItems.length) {
+        tl.from(
+          enterItems,
+          { y: 14, opacity: 0, stagger: 0.04, duration: 0.42, clearProps: "transform,opacity" },
+          0.03
+        );
+      }
+      const bars = layer.querySelectorAll(".gd-stack-bar");
+      if (bars.length) {
+        tl.from(bars, { scaleY: 0, stagger: 0.03, duration: 0.4, clearProps: "transform" }, 0.14);
+      }
+      const meters = layer.querySelectorAll(".gd-fill");
+      if (meters.length) {
+        tl.from(meters, { scaleX: 0, stagger: 0.04, duration: 0.5, clearProps: "transform" }, 0.15);
+      }
+    }, layer);
+    return () => ctx.revert();
+  }, [tab, token]);
 
   function goTab(next: AdminTab) {
     setMenuOpen(false);
@@ -197,6 +496,8 @@ export function AdminView() {
     return (
       <>
         <LoginScreen
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onSuccess={(newToken) => {
             try {
               window.localStorage.setItem(ADMIN_TOKEN_KEY, newToken);
@@ -207,7 +508,7 @@ export function AdminView() {
             toast.success("Welcome back — admin console unlocked.");
           }}
         />
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme={theme} position="bottom-right" />
       </>
     );
   }
@@ -215,121 +516,207 @@ export function AdminView() {
   const TabContent = TAB_CONTENT[tab];
 
   return (
-    <div className="min-h-screen bg-midnight/50 text-ivory">
-      {/* Desktop sidebar */}
-      <aside className="glass-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/8 lg:flex">
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/8 px-5">
-          <ButterflyMark size={30} />
-          <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold tracking-wide text-ivory">
-              INNOVATEX ADMIN
-            </p>
-            <p className="font-hud text-[10px] tracking-[0.3em] text-cyan-brand/90 uppercase">
-              6.0 Console
-            </p>
+    <div
+      className="gd-app"
+      data-theme={theme}
+      style={{ "--gd-panel-frost": "14px" } as CSSProperties}
+    >
+      <div className="gd-surround">
+        {/* Top floating pill bar */}
+        <header className="gd-top">
+          <div className="gd-brand">
+            <span className="gd-logo" aria-hidden="true">
+              <ButterflyMark size={20} glow={false} />
+            </span>
+            <div className="min-w-0">
+              <strong className="truncate">INNOVATEX 6.0</strong>
+              <small className="truncate">Admin Console · {currentItem.label}</small>
+            </div>
           </div>
-        </div>
 
-        <div className="scrollbar-cinematic flex-1 overflow-y-auto p-3">
-          <AdminNav activeTab={tab} onNavigate={goTab} />
-        </div>
-
-        <div className="shrink-0 space-y-2 border-t border-white/8 p-3">
           <button
             type="button"
-            onClick={() => navigate("home")}
-            className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-white/[0.08] hover:text-ivory focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="gd-ask"
+            aria-label="Search admin workspace"
+            onClick={() => setModal("search")}
           >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back to site
+            <span className="gd-orb" aria-hidden="true" />
+            <span className="gd-prompt" key={tab}>
+              {currentItem.prompt}
+            </span>
+            <Search aria-hidden="true" className="gd-ask-search" />
           </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <LogOut className="size-4" aria-hidden />
-            Logout
-          </button>
-        </div>
-      </aside>
 
-      {/* Content column */}
-      <div className="flex min-h-screen flex-col lg:pl-60">
-        {/* Mobile top bar */}
-        <header className="glass-deep sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 px-4 lg:hidden">
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <button
-                type="button"
-                className="glass-chip flex size-10 items-center justify-center rounded-xl text-ivory transition-colors hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                aria-label="Open admin menu"
-              >
-                <Menu className="size-4" aria-hidden />
-              </button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="glass-deep flex w-64 flex-col gap-0 border-r border-white/8 p-0 text-ivory"
+          <div className="gd-top-actions">
+            <button
+              type="button"
+              className="gd-icon-button"
+              title={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+              aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+              onClick={toggleTheme}
             >
-              <SheetHeader className="border-b border-white/8 px-5 py-4 text-left">
-                <SheetTitle className="flex items-center gap-3 font-display text-sm font-bold text-ivory">
-                  <ButterflyMark size={28} />
-                  INNOVATEX ADMIN
-                </SheetTitle>
-                <SheetDescription className="font-hud text-[10px] tracking-[0.3em] text-cyan-brand/90 uppercase">
-                  6.0 Console
-                </SheetDescription>
-              </SheetHeader>
-              <div className="flex-1 overflow-y-auto p-3">
-                <AdminNav activeTab={tab} onNavigate={goTab} />
-              </div>
-              <SheetFooter className="border-t border-white/8">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    navigate("home");
-                  }}
-                  className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-white/[0.08] hover:text-ivory focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <ArrowLeft className="size-4" aria-hidden />
-                  Back to site
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="glass-chip flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/60 transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <LogOut className="size-4" aria-hidden />
-                  Logout
-                </button>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-
-          <ButterflyMark size={26} />
-          <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold text-ivory">INNOVATEX ADMIN</p>
-            <p className="truncate font-hud text-[10px] tracking-[0.25em] text-cyan-brand/90 uppercase">
-              {NAV_ITEMS.find((n) => n.id === tab)?.label ?? "Overview"}
-            </p>
+              {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="gd-icon-button gd-notices"
+              aria-label="Notifications"
+              onClick={() => {
+                setReadNotices(true);
+                setModal("notifications");
+              }}
+            >
+              <Bell aria-hidden="true" />
+              {!readNotices ? <i aria-hidden="true" /> : null}
+            </button>
+            <button
+              type="button"
+              className="gd-pill-action"
+              onClick={() => navigate("home")}
+              aria-label="Back to site"
+            >
+              <ArrowLeft aria-hidden="true" />
+              <span>Site</span>
+            </button>
+            <button
+              type="button"
+              className="gd-pill-action"
+              onClick={handleLogout}
+              aria-label="Logout"
+            >
+              <LogOut aria-hidden="true" />
+              <span>Logout</span>
+            </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8" id="admin-main">
-          <TabContent />
-        </main>
+        {/* Main glass stage + floating side dock */}
+        <div className="gd-stage-wrap">
+          <SpatialDock activeTab={tab} onNavigate={goTab} />
 
-        <footer className="mt-auto border-t border-white/8 px-4 py-4 sm:px-6 lg:px-8">
-          <p className="text-xs text-ivory/50">
-            INNOVATEX 6.0 admin console — demo preview build. Registration and announcement
-            data is live from the database.
-          </p>
+          <main className="gd-stage" id="admin-main">
+            <div className="gd-stage-scroll" ref={scrollAreaRef}>
+              <div className="gd-content" ref={contentRef} key={tab} data-view={tab}>
+                <TabContent />
+              </div>
+            </div>
+          </main>
+
+          {/* Mobile floating bottom dock + drawer trigger */}
+          <nav
+            className={`gd-dock gd-dock-bottom ${menuOpen ? "!hidden" : ""}`}
+            aria-label="Mobile admin navigation"
+          >
+            {MOBILE_DOCK_IDS.map((id) => {
+              const item = NAV_ITEMS.find((n) => n.id === id)!;
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => goTab(item.id)}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{item.short}</span>
+                </button>
+              );
+            })}
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <button type="button" aria-label="Open admin menu">
+                  <Menu aria-hidden="true" />
+                  <span>Menu</span>
+                </button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="gd-mobile-sheet z-[70] flex w-68 flex-col gap-0 border-r p-0"
+              >
+                <SheetHeader className="border-b border-white/10 px-5 py-4 text-left">
+                  <SheetTitle className="flex items-center gap-3 font-display text-sm font-bold text-ivory">
+                    <ButterflyMark size={26} glow={false} />
+                    INNOVATEX ADMIN
+                  </SheetTitle>
+                  <SheetDescription className="font-hud text-[10px] tracking-[0.25em] text-cyan-brand/90 uppercase">
+                    6.0 Console
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="flex-1 space-y-1 overflow-y-auto p-3">
+                  {NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => goTab(item.id)}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+                          active
+                            ? "bg-white/10 text-ivory"
+                            : "text-ivory/65 hover:bg-white/[0.05] hover:text-ivory"
+                        }`}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <SheetFooter className="border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate("home");
+                    }}
+                    className="glass-chip flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/75"
+                  >
+                    <ArrowLeft className="size-4" aria-hidden="true" />
+                    Back to site
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="glass-chip flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive"
+                  >
+                    <LogOut className="size-4" aria-hidden="true" />
+                    Logout
+                  </button>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </nav>
+        </div>
+
+        <footer className="gd-footer">
+          <span>
+            INNOVATEX 6.0 · Live Admin Console (v{state?.version ?? "—"})
+          </span>
+          <span>
+            <span
+              className={`inline-block size-2 rounded-full ${
+                connected ? "bg-emerald-400" : "bg-amber-400"
+              }`}
+              aria-hidden="true"
+            />
+            {connected ? "SSE Connected" : "Polling Active"}
+          </span>
         </footer>
       </div>
 
-      <Toaster theme="dark" position="bottom-right" />
+      {modal === "search" ? (
+        <QuickActionsDialog onSelect={goTab} onClose={() => setModal(null)} />
+      ) : null}
+      {modal === "notifications" ? (
+        <PendingNotificationsDialog
+          onGoRegistrations={() => goTab("registrations")}
+          onClose={() => setModal(null)}
+        />
+      ) : null}
+
+      <Toaster theme={theme} position="bottom-right" />
     </div>
   );
 }

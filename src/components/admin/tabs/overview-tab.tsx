@@ -1,511 +1,392 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import type { AdminStats } from "@/lib/contracts";
+import { useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   CalendarDays,
   CheckCircle2,
-  ClipboardList,
   Clock,
+  Filter,
   Inbox,
   Megaphone,
   RefreshCw,
-  Users,
+  Search,
+  ShieldCheck,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tooltip as UTooltip,
-  TooltipContent as UTooltipContent,
-  TooltipTrigger as UTooltipTrigger,
-} from "@/components/ui/tooltip";
+import { useSiteState } from "@/lib/live/site-state-context";
+import type { RegistrationStatus } from "@/lib/contracts";
 import { PageHeader } from "../page-header";
+import { RegistrationDetailDialog } from "../registration-detail-dialog";
 import { useAdminStats, useAnnouncementsData, useRegistrationsData } from "../hooks";
 import {
-  CATEGORY_META,
+  GdCounter,
+  GdMetric,
+  GdPanel,
+  GdStackChart,
+  GdStatusBadge,
+} from "../glass-primitives";
+import {
   formatDate,
-  PRIORITY_META,
   STATUS_META,
-  trackAccent,
+  STATUS_ORDER,
   trackShortLabel,
   trackTitle,
 } from "../utils";
 
-/* ------------------------------------------------------------------ */
-/* Live badge                                                          */
-/* ------------------------------------------------------------------ */
-
-export function LiveBadge({ label = "Live" }: { label?: string }) {
-  return (
-    <UTooltip>
-      <UTooltipTrigger asChild>
-        <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[10px] font-semibold tracking-[0.2em] text-emerald-300 uppercase">
-          <span
-            className="size-1.5 animate-pulse-soft rounded-full bg-emerald-400"
-            aria-hidden
-          />
-          {label}
-        </span>
-      </UTooltipTrigger>
-      <UTooltipContent className="rounded-lg border border-white/12 bg-[#0c1020ee] text-ivory">
-        Live data from the database
-      </UTooltipContent>
-    </UTooltip>
-  );
+function statusTone(status: RegistrationStatus): "teal" | "coral" | "ochre" | "ink" {
+  if (status === "APPROVED") return "teal";
+  if (status === "REJECTED" || status === "SUBMITTED") return "coral";
+  if (status === "UNDER_REVIEW") return "ochre";
+  return "ink";
 }
-
-/* ------------------------------------------------------------------ */
-/* Stat cards                                                          */
-/* ------------------------------------------------------------------ */
-
-const STAT_CARDS: {
-  key: keyof AdminStats;
-  label: string;
-  icon: LucideIcon;
-  iconClass: string;
-}[] = [
-  {
-    key: "totalRegistrations",
-    label: "Total registrations",
-    icon: ClipboardList,
-    iconClass: "text-electric-purple",
-  },
-  {
-    key: "totalTeams",
-    label: "Teams",
-    icon: Users,
-    iconClass: "text-cyan-brand",
-  },
-  {
-    key: "pendingRegistrations",
-    label: "Pending review",
-    icon: Clock,
-    iconClass: "text-amber-300",
-  },
-  {
-    key: "approvedTeams",
-    label: "Approved teams",
-    icon: CheckCircle2,
-    iconClass: "text-emerald-300",
-  },
-  {
-    key: "activeAnnouncements",
-    label: "Active announcements",
-    icon: Megaphone,
-    iconClass: "text-neon-pink",
-  },
-  {
-    key: "upcomingActivities",
-    label: "Upcoming activities",
-    icon: CalendarDays,
-    iconClass: "text-sunset-orange",
-  },
-];
-
-function StatCard({
-  label,
-  value,
-  loading,
-  icon: Icon,
-  iconClass,
-}: {
-  label: string;
-  value: number | null;
-  loading: boolean;
-  icon: LucideIcon;
-  iconClass: string;
-}) {
-  return (
-    <div className="glass rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-2">
-        <span className="glass-chip flex items-center justify-center rounded-xl p-2.5">
-          <Icon className={`size-4 ${iconClass}`} aria-hidden />
-        </span>
-        <LiveBadge />
-      </div>
-      <p className="mt-4 font-hud text-[11px] font-semibold tracking-widest uppercase text-ivory/55">
-        {label}
-      </p>
-      {loading ? (
-        <Skeleton className="mt-1.5 h-9 w-20 rounded-lg bg-white/[0.06]" />
-      ) : (
-        <p className="mt-1 font-display text-3xl font-bold text-ivory tabular-nums">
-          {value ?? "—"}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Chart                                                               */
-/* ------------------------------------------------------------------ */
-
-interface TrackDatum {
-  id: string;
-  label: string;
-  full: string;
-  count: number;
-  accent: string;
-}
-
-function TrackTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: { payload: TrackDatum }[];
-}) {
-  if (!active || !payload?.length) return null;
-  const datum = payload[0].payload;
-  return (
-    <div className="rounded-xl border border-white/12 bg-[#0c1020ee] px-3 py-2 text-xs shadow-xl">
-      <p className="font-medium text-ivory">{datum.full}</p>
-      <p className="mt-0.5 text-ivory/60">
-        <span className="font-semibold text-ivory">{datum.count}</span>{" "}
-        {datum.count === 1 ? "registration" : "registrations"}
-      </p>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Shared secondary button styling (soft glass)                        */
-/* ------------------------------------------------------------------ */
-
-const GLASS_GHOST_BUTTON =
-  "rounded-full border-white/12 bg-white/[0.04] text-ivory hover:bg-white/[0.08] hover:text-ivory dark:border-white/12 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:hover:text-ivory";
-
-/* ------------------------------------------------------------------ */
-/* Overview tab                                                        */
-/* ------------------------------------------------------------------ */
 
 export function OverviewTab() {
-  const { stats, loading: statsLoading, error: statsError, reload: reloadStats } =
-    useAdminStats();
+  const { state } = useSiteState();
+  const {
+    stats,
+    loading: statsLoading,
+    error: statsError,
+    reload: reloadStats,
+  } = useAdminStats();
   const {
     registrations,
     loading: regsLoading,
     error: regsError,
     reload: reloadRegs,
+    setStatus,
+    remove,
   } = useRegistrationsData();
   const { announcements, error: annError, reload: reloadAnns } = useAnnouncementsData();
 
+  const [activitySearch, setActivitySearch] = useState("");
+  const [activityStatus, setActivityStatus] = useState<"ALL" | RegistrationStatus>("ALL");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
   const loading = statsLoading || regsLoading;
   const error = statsError ?? regsError ?? annError;
-
   const regList = registrations ?? [];
-  const chartData: TrackDatum[] = tracks.map((track) => ({
-    id: track.id,
-    label: trackShortLabel(track.id),
-    full: track.title,
-    count: regList.filter((r) => r.trackId === track.id).length,
-    accent: track.accent,
-  }));
-  const recent = regList.slice(0, 5);
-  const published = (announcements ?? []).filter((a) => a.published).slice(0, 3);
+
+  const totalRegs = stats?.totalRegistrations ?? regList.length;
+  const pendingRegs =
+    stats?.pendingRegistrations ??
+    regList.filter((r) => r.status === "SUBMITTED" || r.status === "UNDER_REVIEW").length;
+  const approvedTeams =
+    stats?.approvedTeams ?? regList.filter((r) => r.status === "APPROVED").length;
+  const activeAnnouncements =
+    stats?.activeAnnouncements ?? (announcements ?? []).filter((a) => a.published).length;
+  const upcomingActivities =
+    stats?.upcomingActivities ?? (state?.config.schedule.length ?? 6);
+  const approvalPct = totalRegs > 0 ? Math.round((approvedTeams / totalRegs) * 100) : 0;
+
+  const registrationOpen = state?.config.registrationOpen ?? true;
+  const unlockedPs = state?.config.problemStatementsUnlocked ?? false;
+
+  const stackItems = tracks.map((track) => {
+    const trackRegs = regList.filter((r) => r.trackId === track.id);
+    const approved = trackRegs.filter((r) => r.status === "APPROVED").length;
+    const other = trackRegs.length - approved;
+    return {
+      label: trackShortLabel(track.id),
+      lower: approved,
+      upper: other,
+    };
+  });
+
+  const filteredActivity = regList
+    .filter((r) => {
+      if (activityStatus !== "ALL" && r.status !== activityStatus) return false;
+      if (!activitySearch.trim()) return true;
+      const q = activitySearch.toLowerCase();
+      return [r.teamName, r.name, r.reference, trackTitle(r.trackId)]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    })
+    .slice(0, 6);
+
+  const selected = regList.find((r) => r.id === selectedId) ?? null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        framed
         eyebrow="Control panel"
-        title="Overview"
-        description="Live operational snapshot of INNOVATEX 6.0 — registrations, teams and communications, straight from the database."
+        title="Command Center"
+        description="Live operational snapshot of INNOVATEX 6.0 — registrations, track breakdown, and instant controls."
         actions={
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
+            className="gd-secondary"
             onClick={() => void Promise.all([reloadStats(), reloadRegs(), reloadAnns()])}
-            className={GLASS_GHOST_BUTTON}
           >
-            <RefreshCw aria-hidden />
+            <RefreshCw aria-hidden="true" />
             Refresh
-          </Button>
+          </button>
         }
       />
 
       {error ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300"
+          className="rounded-xl border border-red-400/35 bg-red-400/10 px-4 py-3 text-sm text-red-300"
         >
           {error}
         </div>
       ) : null}
 
-      {/* Stat cards */}
-      <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        {STAT_CARDS.map((card) => (
-          <StatCard
-            key={card.key}
-            label={card.label}
-            value={stats ? stats[card.key] : null}
-            loading={loading}
-            icon={card.icon}
-            iconClass={card.iconClass}
+      <div className="gd-command-grid">
+        {/* Hero summary panel (matches GlassyDashboard gd-balance) */}
+        <GdPanel
+          title="Total registrations"
+          className="gd-balance"
+          action={
+            <span className="gd-unit">
+              {registrationOpen ? "WINDOW OPEN" : "WINDOW CLOSED"}
+            </span>
+          }
+        >
+          <div className="gd-balance-number">
+            {loading ? "—" : <GdCounter value={totalRegs} />}
+          </div>
+          <div className="gd-balance-change">
+            <span className="gd-delta" data-attention={!registrationOpen}>
+              <ArrowUpRight aria-hidden="true" />
+              {approvalPct}% approved
+            </span>
+            <span>
+              · Vault {unlockedPs ? "unlocked" : "locked"}
+            </span>
+          </div>
+
+          <div className="gd-balance-actions">
+            <button
+              type="button"
+              className="gd-primary"
+              onClick={() => navigate("admin", "registrations")}
+            >
+              Registrations <ArrowUpRight aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="gd-secondary"
+              onClick={() => navigate("admin", "live")}
+            >
+              Live controls <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="gd-streams" aria-label="Registration breakdown">
+            <div>
+              <span>Pending</span>
+              <strong>{pendingRegs}</strong>
+            </div>
+            <div>
+              <span>Approved</span>
+              <strong>{approvedTeams}</strong>
+            </div>
+            <div>
+              <span>Notices</span>
+              <strong>{activeAnnouncements}</strong>
+            </div>
+          </div>
+        </GdPanel>
+
+        {/* 2x2 Bento KPI grid */}
+        <div className="gd-summary">
+          <GdMetric
+            title="Approved teams"
+            icon={<CheckCircle2 />}
+            value={approvedTeams}
+            change={`${approvalPct}%`}
+            detail="ready for check-in"
+            tone="teal"
           />
-        ))}
-      </section>
-
-      {/* Chart + announcements */}
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="glass rounded-2xl lg:col-span-3">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
-            <div className="min-w-0">
-              <h2 className="font-display text-base font-semibold text-ivory">
-                Registrations per track
-              </h2>
-              <p className="mt-0.5 text-xs text-ivory/55">
-                Distribution across the competition tracks
-              </p>
-            </div>
-            <LiveBadge />
-          </div>
-          <div className="p-5">
-            {loading ? (
-              <Skeleton className="h-64 w-full rounded-xl bg-white/[0.06]" />
-            ) : regList.length === 0 ? (
-              <div className="glass-chip flex h-64 flex-col items-center justify-center gap-2 rounded-xl text-center">
-                <Inbox className="size-8 text-ivory/35" aria-hidden />
-                <p className="text-sm text-ivory/60">
-                  No registrations yet — share the register link.
-                </p>
-              </div>
-            ) : (
-              <div
-                className="h-64 w-full"
-                role="img"
-                aria-label="Bar chart of registrations per track"
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="rgba(255,255,255,0.08)"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fill: "#9aa3c0", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      tick={{ fill: "#9aa3c0", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      content={<TrackTooltip />}
-                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                    />
-                    <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={44}>
-                      {chartData.map((entry) => (
-                        <Cell key={entry.id} fill={entry.accent} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
+          <GdMetric
+            title="Pending review"
+            icon={<Clock />}
+            value={pendingRegs}
+            change={pendingRegs > 0 ? `${pendingRegs} waiting` : undefined}
+            detail="needs organizer action"
+            tone={pendingRegs > 0 ? "coral" : undefined}
+          />
+          <GdMetric
+            title="Active notices"
+            icon={<Megaphone />}
+            value={activeAnnouncements}
+            detail="published live"
+          />
+          <GdMetric
+            title="Schedule phases"
+            icon={<CalendarDays />}
+            value={upcomingActivities}
+            detail="upcoming milestones"
+          />
         </div>
 
-        <div className="glass rounded-2xl lg:col-span-2">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
-            <div className="min-w-0">
-              <h2 className="font-display text-base font-semibold text-ivory">
-                Active announcements
-              </h2>
-              <p className="mt-0.5 text-xs text-ivory/55">
-                Currently published to participants
-              </p>
-            </div>
-            <LiveBadge />
-          </div>
-          <div className="p-5">
-            {loading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
-                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
-                <Skeleton className="h-14 w-full rounded-xl bg-white/[0.06]" />
-              </div>
-            ) : published.length === 0 ? (
-              <div className="glass-chip flex h-40 flex-col items-center justify-center gap-2 rounded-xl text-center">
-                <Megaphone className="size-8 text-ivory/35" aria-hidden />
-                <p className="text-sm text-ivory/60">No published announcements.</p>
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="text-cyan-brand"
-                  onClick={() => navigate("admin", "announcements")}
-                >
-                  Create one
-                </Button>
-              </div>
-            ) : (
-              <ul className="space-y-3">
-                {published.map((a) => (
-                  <li key={a.id}>
-                    <button
-                      type="button"
-                      onClick={() => navigate("admin", "announcements")}
-                      className="glass-chip group flex w-full items-start gap-3 rounded-xl p-3 text-left transition-colors hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                    >
-                      <span className="mt-0.5 shrink-0">
-                        <span className={CATEGORY_META[a.category].badgeClass}>
-                          {CATEGORY_META[a.category].label}
-                        </span>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-ivory">
-                          {a.title}
-                        </span>
-                        <span className="mt-1 flex items-center gap-2 text-xs text-ivory/60">
-                          <span className={PRIORITY_META[a.priority].badgeClass}>
-                            {PRIORITY_META[a.priority].label}
-                          </span>
-                          {formatDate(a.createdAt)}
-                        </span>
-                      </span>
-                      <ArrowRight
-                        className="mt-1 size-4 shrink-0 text-ivory/50 transition-transform group-hover:translate-x-0.5"
-                        aria-hidden
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </div>
+        {/* Stacked track chart */}
+        <GdPanel
+          title="Registrations per track"
+          subtitle="Approved vs pending & other across tracks"
+          className="gd-command-chart"
+        >
+          <GdStackChart
+            items={stackItems}
+            labels={["Approved", "Pending"]}
+            tones={["ink", "teal"]}
+            title="Registrations by track"
+          />
+        </GdPanel>
 
-      {/* Recent registrations */}
-      <div className="glass overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="font-display text-base font-semibold text-ivory">
-              Recent registrations
-            </h2>
-            <p className="mt-0.5 text-xs text-ivory/55">Latest five sign-ups across all tracks</p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate("admin", "registrations")}
-            className={GLASS_GHOST_BUTTON}
+        {/* Left column capacity & quick approvals */}
+        <div className="gd-command-side">
+          <GdPanel title="Review progress" className="gd-capacity">
+            <div
+              className="gd-capacity-track"
+              role="meter"
+              aria-label="Approved registrations ratio"
+              aria-valuenow={approvedTeams}
+              aria-valuemin={0}
+              aria-valuemax={Math.max(totalRegs, 1)}
+            >
+              <span
+                className="gd-fill"
+                style={{ width: `${totalRegs > 0 ? (approvedTeams / totalRegs) * 100 : 0}%` }}
+              />
+            </div>
+            <div className="gd-capacity-label">
+              <span>
+                <strong>{approvedTeams}</strong> approved
+              </span>
+              <span>{totalRegs} total teams</span>
+            </div>
+          </GdPanel>
+
+          <GdPanel
+            title="Approvals & Results"
+            subtitle="Jump to team review or declare winners"
+            className="gd-approvals"
           >
-            View all
-            <ArrowRight aria-hidden />
-          </Button>
-        </div>
-        <div>
-          {loading ? (
-            <div className="space-y-2 p-5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full rounded-lg bg-white/[0.06]" />
-              ))}
-            </div>
-          ) : regList.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-              <Inbox className="size-10 text-ivory/35" aria-hidden />
-              <p className="text-sm text-ivory/60">
-                No registrations yet — share the register link.
-              </p>
-              <Button
-                variant="link"
-                size="sm"
-                className="text-cyan-brand"
-                onClick={() => navigate("register")}
+            <div className="gd-approval-content">
+              <span className="gd-list-icon">
+                <ShieldCheck aria-hidden="true" />
+              </span>
+              <div>
+                <strong>{pendingRegs > 0 ? `${pendingRegs} teams awaiting review` : "Queue is clear"}</strong>
+                <small>
+                  Results status: {state?.config.resultsStatus ?? "pre-event"}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="gd-icon-button"
+                aria-label="Open Results & Winners"
+                onClick={() => navigate("admin", "results")}
               >
-                Open registration form
-              </Button>
+                <ArrowUpRight aria-hidden="true" />
+              </button>
+            </div>
+          </GdPanel>
+        </div>
+
+        {/* Recent registrations interactive activity table */}
+        <GdPanel
+          title="Recent registrations"
+          className="gd-activity"
+          action={
+            <div className="gd-table-tools">
+              <label className="gd-search">
+                <Search aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder="Search team or ref"
+                  aria-label="Search recent registrations"
+                  value={activitySearch}
+                  onChange={(e) => setActivitySearch(e.target.value)}
+                />
+              </label>
+              <label className="gd-filter">
+                <Filter aria-hidden="true" />
+                <select
+                  aria-label="Filter recent registrations"
+                  value={activityStatus}
+                  onChange={(e) =>
+                    setActivityStatus(e.target.value as "ALL" | RegistrationStatus)
+                  }
+                >
+                  <option value="ALL">All statuses</option>
+                  {STATUS_ORDER.map((st) => (
+                    <option key={st} value={st}>
+                      {STATUS_META[st].label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          }
+        >
+          {filteredActivity.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+              <Inbox className="size-7 opacity-40" aria-hidden="true" />
+              <p className="gd-empty">
+                {regList.length === 0
+                  ? "No registrations yet — share the register link."
+                  : "No matching registrations."}
+              </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader className="bg-white/[0.03]">
-                <TableRow className="border-white/5 hover:bg-transparent">
-                  <TableHead className="pl-5 font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
-                    Reference
-                  </TableHead>
-                  <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
-                    Name
-                  </TableHead>
-                  <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase sm:table-cell">
-                    Team
-                  </TableHead>
-                  <TableHead className="hidden font-hud text-[11px] tracking-wider text-ivory/60 uppercase md:table-cell">
-                    Track
-                  </TableHead>
-                  <TableHead className="font-hud text-[11px] tracking-wider text-ivory/60 uppercase">
-                    Status
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recent.map((r) => (
-                  <TableRow
-                    key={r.id}
-                    onClick={() => navigate("admin", "registrations")}
-                    className="cursor-pointer border-white/5 transition-colors hover:bg-white/[0.03]"
-                  >
-                    <TableCell className="pl-5 font-mono text-xs text-ivory/60">
-                      {r.reference}
-                    </TableCell>
-                    <TableCell className="font-medium text-ivory">{r.name}</TableCell>
-                    <TableCell className="hidden text-ivory/60 sm:table-cell">
-                      {r.teamName}
-                    </TableCell>
-                    <TableCell className="hidden text-ivory/60 md:table-cell">
-                      <span className="flex items-center gap-2">
-                        <span
-                          className="size-2 rounded-full"
-                          style={{ backgroundColor: trackAccent(r.trackId) }}
-                          aria-hidden
+            <div className="gd-table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Team</th>
+                    <th scope="col">Leader</th>
+                    <th scope="col">Track</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredActivity.map((r) => (
+                    <tr
+                      key={r.id}
+                      className="gd-table-row-btn"
+                      onClick={() => setSelectedId(r.id)}
+                    >
+                      <td>
+                        {r.teamName}{" "}
+                        <span className="ml-1 font-mono text-[10px] opacity-60">
+                          {r.reference}
+                        </span>
+                      </td>
+                      <td>{r.name}</td>
+                      <td>{trackShortLabel(r.trackId)}</td>
+                      <td>
+                        <GdStatusBadge
+                          status={statusTone(r.status)}
+                          label={STATUS_META[r.status].label}
                         />
-                        {trackTitle(r.trackId)}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className={STATUS_META[r.status].badgeClass}>
-                        <span
-                          className={`size-1.5 rounded-full ${STATUS_META[r.status].dotClass}`}
-                          aria-hidden
-                        />
-                        {STATUS_META[r.status].label}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                      </td>
+                      <td>{formatDate(r.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </div>
+        </GdPanel>
       </div>
+
+      <RegistrationDetailDialog
+        registration={selected}
+        open={!!selected}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null);
+        }}
+        onStatusChange={setStatus}
+        onDelete={remove}
+      />
     </div>
   );
 }

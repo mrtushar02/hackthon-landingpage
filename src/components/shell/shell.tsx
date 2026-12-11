@@ -60,9 +60,8 @@ export function Shell() {
 
   return (
     <SiteStateProvider>
-      {/* One frame-sequence instance for the entire session: route changes
-          only swap the view below, never the background. */}
-      <GlobalVideoBackground />
+      {/* One frame-sequence instance for public/world routes; admin uses a clean normal background. */}
+      {route.view !== "admin" && <GlobalVideoBackground />}
       <div className="relative z-10">
         {/* the site root is the public landing page */}
         {route.view === "opening" && <HomePage />}
