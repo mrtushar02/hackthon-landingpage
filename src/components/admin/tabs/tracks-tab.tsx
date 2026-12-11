@@ -289,6 +289,16 @@ export function TracksTab() {
     await saveConfig({ problemStatements: nextMap }, "Problem statement deleted.");
   }
 
+  async function handleClearAllStatements() {
+    const emptyMap = Object.fromEntries(
+      tracks.map((t) => [t.id, [] as ProblemStatementItem[]])
+    );
+    setEditingId(null);
+    setTitle("");
+    setDescription("");
+    await saveConfig({ problemStatements: emptyMap }, "All problem statements cleared.");
+  }
+
   async function handleFileUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -441,6 +451,19 @@ export function TracksTab() {
               <FileUp className="size-4" aria-hidden />
               Upload File (.txt / .md / .json)
             </Button>
+            {totalUploaded > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={saving}
+                onClick={() => void handleClearAllStatements()}
+                className="rounded-full border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="size-4" aria-hidden />
+                Clear all
+              </Button>
+            ) : null}
           </div>
         </div>
 
