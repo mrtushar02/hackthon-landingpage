@@ -1431,44 +1431,69 @@ input[type="range"] {
   text-shadow: none;
 }
 
-/* Clear liquid-glass navigation — no backdrop blur. The glass reads from a
-   sheer body, lit edges and a masked iridescent hairline, so the backdrop
-   stays sharp and fully visible. Kept outside @layer utilities so Tailwind
-   v4 never tree-shakes it. */
+/* Pure crystal-clear liquid water navigation — ZERO backdrop blur, ZERO milky fog.
+   Transparency sits near 0% opacity across the body while crisp specular
+   meniscus rims, chromatic edge light and interactive SVG water displacement
+   deliver true clear-water optics. Kept outside @layer utilities so Tailwind v4
+   never tree-shakes it. */
 .nav-liquid {
   position: relative;
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.03) 64%, rgba(255, 255, 255, 0.18)),
-    rgba(10, 12, 16, 0);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.01) 16%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(165, 228, 255, 0.015) 86%,
+    rgba(255, 255, 255, 0.035) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.38),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 14px 30px -28px rgba(255, 255, 255, 0.6),
-    0 18px 48px -30px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(145, 224, 255, 0.11),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 12px rgba(175, 232, 255, 0.035),
+    0 10px 28px -18px rgba(0, 0, 0, 0.42);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  touch-action: manipulation;
+  will-change: transform;
 }
 .nav-liquid::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  inset: 1px 22px auto;
+  height: 1px;
+  border-radius: 9999px;
   pointer-events: none;
   background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.05) 38%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 64%,
-    transparent 82%
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34) 22%,
+    rgba(205, 244, 255, 0.46) 50%,
+    rgba(255, 255, 255, 0.34) 78%,
+    transparent
   );
+  opacity: 0.28;
 }
 .nav-liquid--scrolled {
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 36%, rgba(255, 255, 255, 0.02) 64%, rgba(255, 255, 255, 0.16)),
-    rgba(10, 12, 16, 0.14);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.01) 18%,
+    rgba(8, 12, 20, 0.06) 54%,
+    rgba(165, 228, 255, 0.02) 88%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border-color: rgba(200, 235, 255, 0.15);
+}
+.nav-liquid.nav-liquid-sheet {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 24, 0.88) 0%,
+    rgba(6, 9, 16, 0.82) 100%
+  );
 }
 .nav-liquid::after {
   content: "";
@@ -1477,21 +1502,86 @@ input[type="range"] {
   border-radius: inherit;
   padding: 1px;
   background: linear-gradient(
-    120deg,
-    rgba(255, 190, 115, 0.6),
-    rgba(255, 255, 255, 0.5) 30%,
-    rgba(127, 214, 255, 0.55) 60%,
-    rgba(255, 255, 255, 0.4)
+    125deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(130, 225, 255, 0.34) 32%,
+    rgba(255, 195, 140, 0.22) 65%,
+    rgba(255, 255, 255, 0.38) 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0.28;
+  opacity: 0.14;
   pointer-events: none;
 }
 .nav-liquid .header-title-edition {
   text-shadow: none;
+}
+
+/* Expanding concentric liquid water ripples inside the nav surface */
+.nav-water-ripple {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 9999px;
+}
+.nav-water-ripple__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(220, 248, 255, 0.75);
+  box-shadow:
+    inset 0 0 12px rgba(175, 232, 255, 0.35),
+    0 0 14px rgba(135, 215, 255, 0.35);
+  opacity: 0;
+}
+.nav-water-ripple__ring--primary {
+  animation: nav-water-wave 780ms cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+}
+.nav-water-ripple__ring--secondary {
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.58);
+  animation: nav-water-wave 900ms cubic-bezier(0.16, 0.84, 0.32, 1) 110ms forwards;
+}
+.nav-water-ripple__drop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(235, 252, 255, 0.75), rgba(160, 230, 255, 0.25) 55%, transparent 72%);
+  animation: nav-water-drop 420ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes nav-water-wave {
+  0% {
+    transform: scale(0.06);
+    opacity: 0.92;
+  }
+  55% {
+    opacity: 0.46;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes nav-water-drop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-water-ripple {
+    display: none;
+  }
 }
 
 

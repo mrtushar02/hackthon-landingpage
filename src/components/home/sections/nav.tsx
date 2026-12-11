@@ -9,6 +9,7 @@ import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import { cn } from "@/lib/utils";
 import { EASE } from "../shared";
 import { AnnouncementBellButton, LiveNotificationsDialog } from "./live-announcements";
+import { LiquidWaterNav } from "./liquid-nav-physics";
 
 const NAV_LINKS = [
   { id: "schedule", label: "Run of Show" },
@@ -29,9 +30,11 @@ export function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const registrationOpen = state?.config.registrationOpen ?? true;
+  const focusedLink = hovered ?? active;
 
   useEffect(() => {
     let last = window.scrollY;
@@ -90,19 +93,15 @@ export function NavBar() {
       )}
     >
       <div className="pointer-events-auto mx-auto mt-4 max-w-6xl px-4 sm:px-6">
-        <nav
-          aria-label="Primary"
-          className={cn(
-            "flex h-14 items-center justify-between gap-1.5 rounded-full px-2 transition-all duration-50 sm:h-16 sm:gap-3 sm:px-3 sm:pl-4",
-            "nav-liquid",
-            scrolled && "nav-liquid--scrolled"
-          )}
+        <LiquidWaterNav
+          scrolled={scrolled}
+          className="flex h-14 items-center justify-between gap-1.5 rounded-full px-2 transition-colors duration-300 sm:h-16 sm:gap-3 sm:px-3 sm:pl-4"
         >
           {/* Brand pill */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="pill-link flex min-w-0 shrink items-center gap-1.5 px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:shrink-0 sm:gap-2.5 sm:px-2 sm:py-1.5"
+            className="pill-link relative z-10 flex min-w-0 shrink items-center gap-1.5 px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:shrink-0 sm:gap-2.5 sm:px-2 sm:py-1.5"
             aria-label="INNOVATEX 6.0 — back to top"
           >
             <ButterflyMark size={26} />
@@ -114,37 +113,54 @@ export function NavBar() {
             </span>
           </button>
 
-          {/* Liquid link pills */}
-          <ul className="hidden items-center gap-0.5 rounded-full border border-ivory/8 bg-white/[0.03] p-1 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <li key={link.id}>
-                <button
-                  type="button"
-                  data-active={active === link.id}
-                  onClick={() => go(link.id)}
-                  className="pill-link px-3 py-1.5 font-hud text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
-                >
-                  {link.label}
-                </button>
-              </li>
-            ))}
+          {/* Liquid water droplet link rail */}
+          <ul
+            onMouseLeave={() => setHovered(null)}
+            className="relative z-10 hidden items-center gap-0.5 rounded-full border border-white/8 bg-transparent p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] lg:flex"
+          >
+            {NAV_LINKS.map((link) => {
+              const isFocused = focusedLink === link.id;
+              return (
+                <li key={link.id} className="relative">
+                  {isFocused && (
+                    <motion.span
+                      layoutId="nav-water-droplet"
+                      transition={{ type: "spring", stiffness: 380, damping: 24, mass: 0.7 }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full border border-cyan-100/20 bg-gradient-to-b from-white/10 via-transparent to-cyan-200/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),inset_0_-1px_0_rgba(135,215,255,0.14)]"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    data-active={active === link.id}
+                    onMouseEnter={() => setHovered(link.id)}
+                    onFocus={() => setHovered(link.id)}
+                    onBlur={() => setHovered(null)}
+                    onClick={() => go(link.id)}
+                    className="relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 font-hud text-[11px] font-semibold uppercase tracking-[0.11em] text-ivory/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 xl:px-3 xl:text-[12px] xl:tracking-[0.14em]"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
 
           {/* Actions */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-1.5">
             <AnnouncementBellButton onOpen={() => setNotifOpen(true)} />
             <button
               type="button"
               onClick={() => navigate("login")}
               aria-label="Participant sign in"
-              className="pill-link hidden size-10 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
+              className="pill-link hidden size-10 items-center justify-center text-ivory/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
             >
               <LogIn className="size-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => navigate("register")}
-              className="whitespace-nowrap rounded-full bg-ivory px-3.5 py-2 text-xs font-semibold text-midnight shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory sm:px-5 sm:py-2.5 sm:text-sm"
+              className="whitespace-nowrap rounded-full bg-ivory px-3.5 py-2 text-xs font-semibold text-midnight shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-transform duration-150 hover:scale-[1.03] hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory sm:px-5 sm:py-2.5 sm:text-sm"
             >
               {registrationOpen ? "Register" : "Closed"}
             </button>
@@ -153,12 +169,12 @@ export function NavBar() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="pill-link inline-flex size-9 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:size-10 lg:hidden"
+              className="pill-link inline-flex size-9 items-center justify-center text-ivory/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:size-10 lg:hidden"
             >
               {open ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
             </button>
           </div>
-        </nav>
+        </LiquidWaterNav>
       </div>
 
       {/* Mobile sheet */}
@@ -172,7 +188,7 @@ export function NavBar() {
             transition={{ duration: 0.28, ease: EASE }}
             className="pointer-events-auto mx-4 mt-3 sm:mx-6 lg:hidden"
           >
-            <div className="nav-liquid rounded-3xl p-3">
+            <div className="nav-liquid nav-liquid-sheet rounded-3xl p-3">
               <ul className="flex flex-col">
                 {NAV_LINKS.map((link) => (
                   <li key={link.id}>
