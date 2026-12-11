@@ -230,13 +230,11 @@ export function TeamGalleryDialog({
                     key={photo.id}
                     className="relative aspect-[4/3] overflow-hidden rounded-xl border border-ivory/15"
                   >
-                    <Image
+                    <img
                       src={photo.src}
                       alt={photo.alt}
-                      fill
-                      sizes="(max-width: 640px) 45vw, 220px"
-                      unoptimized={photo.src.startsWith("/api/")}
-                      className="object-cover"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
                     />
                   </li>
                 ))}

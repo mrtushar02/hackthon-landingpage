@@ -5,8 +5,10 @@ import { requireAdmin } from "@/lib/admin-auth";
 import {
   getConfigRow,
   getLiveSiteState,
+  normalizeEventSettings,
   normalizeProblemStatements,
   normalizeScheduleItems,
+  normalizeSponsors,
 } from "@/lib/live/site-state";
 
 export const runtime = "nodejs";
@@ -20,8 +22,13 @@ export async function GET() {
   );
 }
 
-const TEXT_KEYS = ["dates", "deadline", "resultsDate", "resultsDateLabel"] as const;
-const BOOL_KEYS = ["registrationOpen", "datesRevealed", "problemStatementsUnlocked"] as const;
+const TEXT_KEYS = ["dates", "deadline", "resultsDate", "resultsDateLabel", "bannerText"] as const;
+const BOOL_KEYS = [
+  "registrationOpen",
+  "datesRevealed",
+  "bannerActive",
+  "problemStatementsUnlocked",
+] as const;
 
 /** Update the live event configuration from the admin console. */
 export async function PATCH(req: NextRequest) {
@@ -36,7 +43,16 @@ export async function PATCH(req: NextRequest) {
 
   const data: Record<string, unknown> = {};
   for (const key of TEXT_KEYS) {
-    if (key in body) data[key] = String(body[key] ?? "").trim();
+    if (key in body) {
+      const value = String(body[key] ?? "").trim();
+      if (!value && key !== "bannerText") {
+        return NextResponse.json(
+          { ok: false, error: `${key} cannot be empty.` },
+          { status: 400 }
+        );
+      }
+      data[key] = value.slice(0, key === "bannerText" ? 240 : 120);
+    }
   }
   for (const key of BOOL_KEYS) {
     if (key in body) data[key] = Boolean(body[key]);
@@ -68,7 +84,47 @@ export async function PATCH(req: NextRequest) {
     if (!Array.isArray(body.schedule)) {
       return NextResponse.json({ ok: false, error: "Invalid schedule" }, { status: 400 });
     }
+    for (const item of body.schedule) {
+      if (!item || typeof item !== "object") {
+        return NextResponse.json({ ok: false, error: "Invalid schedule entry" }, { status: 400 });
+      }
+      const entry = item as Record<string, unknown>;
+      if (!String(entry.activity ?? "").trim() || !String(entry.day ?? "").trim() || !String(entry.startTime ?? "").trim()) {
+        return NextResponse.json(
+          { ok: false, error: "Every schedule phase requires an activity, day, and start time." },
+          { status: 400 }
+        );
+      }
+    }
     data.scheduleItems = JSON.stringify(normalizeScheduleItems(body.schedule));
+  }
+  if ("sponsors" in body) {
+    if (!Array.isArray(body.sponsors)) {
+      return NextResponse.json({ ok: false, error: "Invalid sponsors list" }, { status: 400 });
+    }
+    for (const item of body.sponsors) {
+      if (!item || typeof item !== "object" || !String((item as Record<string, unknown>).name ?? "").trim()) {
+        return NextResponse.json(
+          { ok: false, error: "Every sponsor requires a name." },
+          { status: 400 }
+        );
+      }
+    }
+    data.sponsorsJson = JSON.stringify({
+      configured: true,
+      items: normalizeSponsors({ configured: true, items: body.sponsors }),
+    });
+  }
+  if ("eventSettings" in body) {
+    if (!body.eventSettings || typeof body.eventSettings !== "object" || Array.isArray(body.eventSettings)) {
+      return NextResponse.json({ ok: false, error: "Invalid event settings" }, { status: 400 });
+    }
+    const settings = body.eventSettings as Record<string, unknown>;
+    const email = String(settings.contactEmail ?? "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ ok: false, error: "Contact email is invalid." }, { status: 400 });
+    }
+    data.eventSettingsJson = JSON.stringify(normalizeEventSettings(body.eventSettings));
   }
   await getConfigRow();
   await db.siteConfig.update({ where: { id: "singleton" }, data });

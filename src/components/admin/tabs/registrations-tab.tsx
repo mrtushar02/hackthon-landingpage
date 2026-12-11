@@ -6,6 +6,7 @@ import { navigate } from "@/lib/router";
 import {
   Download,
   Eye,
+  FileSpreadsheet,
   Inbox,
   MoreHorizontal,
   RefreshCw,
@@ -60,6 +61,7 @@ import { RegistrationDetailDialog } from "../registration-detail-dialog";
 import { useDebouncedValue, useRegistrationsData } from "../hooks";
 import {
   exportRegistrationsCsv,
+  exportRegistrationsExcel,
   formatDate,
   STATUS_META,
   STATUS_ORDER,
@@ -71,7 +73,8 @@ type StatusFilter = "ALL" | RegistrationStatus;
 
 function matchesSearch(r: RegistrationRecord, query: string): boolean {
   if (!query) return true;
-  const haystack = [r.name, r.email, r.teamName, r.college, r.reference]
+  const memberNames = r.members.map((m) => `${m.name} ${m.email}`).join(" ");
+  const haystack = [r.name, r.email, r.teamName, r.college, r.reference, memberNames]
     .join(" ")
     .toLowerCase();
   return haystack.includes(query.toLowerCase());
@@ -101,13 +104,22 @@ export function RegistrationsTab() {
   });
   const selected = list.find((r) => r.id === selectedId) ?? null;
 
-  function handleExport() {
+  function handleExportCsv() {
     if (filtered.length === 0) {
       toast.error("Nothing to export — adjust your filters first.");
       return;
     }
     const count = exportRegistrationsCsv(filtered);
-    toast.success(`Exported ${count} registration${count === 1 ? "" : "s"} to CSV.`);
+    toast.success(`Exported ${count} team${count === 1 ? "" : "s"} & all members to CSV.`);
+  }
+
+  function handleExportExcel() {
+    if (filtered.length === 0) {
+      toast.error("Nothing to export — adjust your filters first.");
+      return;
+    }
+    const count = exportRegistrationsExcel(filtered);
+    toast.success(`Exported ${count} team${count === 1 ? "" : "s"} in Excel hierarchy.`);
   }
 
   async function confirmDelete() {
@@ -148,13 +160,23 @@ export function RegistrationsTab() {
               </UTooltipContent>
             </UTooltip>
             <Button
+              variant="outline"
               size="sm"
-              onClick={handleExport}
+              onClick={handleExportCsv}
               disabled={filtered.length === 0}
-              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+              className={GLASS_GHOST_BUTTON}
             >
               <Download aria-hidden />
               Export CSV
+            </Button>
+            <Button
+              size="sm"
+              onClick={handleExportExcel}
+              disabled={filtered.length === 0}
+              className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+            >
+              <FileSpreadsheet aria-hidden />
+              Export Excel
             </Button>
           </>
         }
@@ -317,7 +339,14 @@ export function RegistrationsTab() {
                     <p className="font-medium text-ivory">{r.name}</p>
                     <p className="text-xs text-ivory/60">{r.email}</p>
                   </TableCell>
-                  <TableCell className="text-ivory/60">{r.teamName}</TableCell>
+                  <TableCell>
+                    <p className="font-medium text-ivory">{r.teamName}</p>
+                    <p className="max-w-52 truncate text-[11px] text-ivory/55">
+                      {r.members.length > 0
+                        ? `${r.members.length} members · ${r.members.map((m) => m.name).join(", ")}`
+                        : r.name}
+                    </p>
+                  </TableCell>
                   <TableCell className="hidden text-ivory/60 md:table-cell">
                     <span className="flex items-center gap-2">
                       <span

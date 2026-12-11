@@ -57,13 +57,11 @@ export function TeamPhotoStack({ team, accent }: { team: Team | null; accent: st
             zIndex: photos.length - i,
           }}
         >
-          <Image
+          <img
             src={photo.src}
             alt={photo.alt}
-            fill
-            sizes="120px"
-            unoptimized={photo.src.startsWith("/api/")}
-            className="object-cover"
+            loading="lazy"
+            className="h-full w-full object-cover"
           />
         </span>
       ))}

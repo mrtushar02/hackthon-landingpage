@@ -7,11 +7,14 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  FileText,
+  Globe2,
   Inbox,
-  Megaphone,
+  Lock,
   RefreshCw,
   Search,
-  ShieldCheck,
+  Sparkles,
+  Trophy,
 } from "lucide-react";
 import {
   Select,
@@ -20,9 +23,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
 import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
-import { useSiteState } from "@/lib/live/site-state-context";
+import { broadcastSiteChange, useSiteState } from "@/lib/live/site-state-context";
 import type { RegistrationStatus } from "@/lib/contracts";
 import { PageHeader } from "../page-header";
 import { RegistrationDetailDialog } from "../registration-detail-dialog";
@@ -35,6 +40,8 @@ import {
   GdStatusBadge,
 } from "../glass-primitives";
 import {
+  apiFetch,
+  errorMessage,
   formatDate,
   STATUS_META,
   STATUS_ORDER,
@@ -49,8 +56,44 @@ function statusTone(status: RegistrationStatus): "teal" | "coral" | "ochre" | "i
   return "ink";
 }
 
+function ShortcutRow({
+  icon: Icon,
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  icon: typeof Globe2;
+  label: string;
+  hint: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="glass-chip flex size-8 shrink-0 items-center justify-center rounded-lg text-cyan-brand">
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold text-ivory">{label}</p>
+          <p className="truncate text-[11px] text-ivory/60">{hint}</p>
+        </div>
+      </div>
+      <Switch
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        aria-label={label}
+      />
+    </div>
+  );
+}
+
 export function OverviewTab() {
-  const { state } = useSiteState();
+  const { state, refresh: refreshSite } = useSiteState();
   const {
     stats,
     loading: statsLoading,
@@ -70,12 +113,17 @@ export function OverviewTab() {
   const [activitySearch, setActivitySearch] = useState("");
   const [activityStatus, setActivityStatus] = useState<"ALL" | RegistrationStatus>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
 
   const loading = statsLoading || regsLoading;
   const error = statsError ?? regsError ?? annError;
   const regList = registrations ?? [];
 
   const totalRegs = stats?.totalRegistrations ?? regList.length;
+  const totalParticipants = regList.reduce(
+    (sum, r) => sum + Math.max(1, r.members.length),
+    0
+  );
   const pendingRegs =
     stats?.pendingRegistrations ??
     regList.filter((r) => r.status === "SUBMITTED" || r.status === "UNDER_REVIEW").length;
@@ -88,7 +136,39 @@ export function OverviewTab() {
   const approvalPct = totalRegs > 0 ? Math.round((approvedTeams / totalRegs) * 100) : 0;
 
   const registrationOpen = state?.config.registrationOpen ?? true;
+  const bannerActive = state?.config.bannerActive ?? false;
   const unlockedPs = state?.config.problemStatementsUnlocked ?? false;
+  const datesRevealed = state?.config.datesRevealed ?? true;
+  const winnersPublished = state?.config.resultsStatus === "published";
+
+  const activeTracksCount = tracks.filter(
+    (t) => state?.config.trackAvailability[t.id] !== false
+  ).length;
+  const uploadedStatementsCount = tracks.reduce(
+    (sum, t) => sum + (state?.config.problemStatements[t.id]?.length ?? 0),
+    0
+  );
+
+  async function toggleShortcut(
+    key: string,
+    payload: Record<string, unknown>,
+    successMsg: string
+  ) {
+    setTogglingKey(key);
+    try {
+      await apiFetch("/api/site", {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+      broadcastSiteChange();
+      await refreshSite();
+      toast.success(successMsg);
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not apply live toggle."));
+    } finally {
+      setTogglingKey(null);
+    }
+  }
 
   const stackItems = tracks.map((track) => {
     const trackRegs = regList.filter((r) => r.trackId === track.id);
@@ -120,12 +200,12 @@ export function OverviewTab() {
       <PageHeader
         eyebrow="Control panel"
         title="Command Center"
-        description="Live operational snapshot of INNOVATEX 6.0 — registrations, track breakdown, and instant controls."
+        description="Live operational snapshot of INNOVATEX 6.0 with instant public stage shortcuts."
         actions={
           <button
             type="button"
             className="gd-secondary"
-            onClick={() => void Promise.all([reloadStats(), reloadRegs(), reloadAnns()])}
+            onClick={() => void Promise.all([reloadStats(), reloadRegs(), reloadAnns(), refreshSite()])}
           >
             <RefreshCw aria-hidden="true" />
             Refresh
@@ -143,7 +223,7 @@ export function OverviewTab() {
       ) : null}
 
       <div className="gd-command-grid">
-        {/* Hero summary panel (matches GlassyDashboard gd-balance) */}
+        {/* Hero summary panel — distinct metrics with zero repetition */}
         <GdPanel
           title="Total registrations"
           className="gd-balance"
@@ -161,9 +241,7 @@ export function OverviewTab() {
               <ArrowUpRight aria-hidden="true" />
               {approvalPct}% approved
             </span>
-            <span>
-              · Vault {unlockedPs ? "unlocked" : "locked"}
-            </span>
+            <span>· {totalParticipants} participants</span>
           </div>
 
           <div className="gd-balance-actions">
@@ -183,23 +261,25 @@ export function OverviewTab() {
             </button>
           </div>
 
-          <div className="gd-streams" aria-label="Registration breakdown">
+          <div className="gd-streams" aria-label="Event capacity breakdown">
             <div>
-              <span>Pending</span>
-              <strong>{pendingRegs}</strong>
+              <span>Total members</span>
+              <strong>{totalParticipants}</strong>
             </div>
             <div>
-              <span>Approved</span>
-              <strong>{approvedTeams}</strong>
+              <span>Active tracks</span>
+              <strong>
+                {activeTracksCount}/{tracks.length}
+              </strong>
             </div>
             <div>
-              <span>Notices</span>
+              <span>Live notices</span>
               <strong>{activeAnnouncements}</strong>
             </div>
           </div>
         </GdPanel>
 
-        {/* 2x2 Bento KPI grid */}
+        {/* 2x2 Bento KPI grid — each tile represents a distinct domain */}
         <div className="gd-summary">
           <GdMetric
             title="Approved teams"
@@ -214,27 +294,27 @@ export function OverviewTab() {
             icon={<Clock />}
             value={pendingRegs}
             change={pendingRegs > 0 ? `${pendingRegs} waiting` : undefined}
-            detail="needs organizer action"
+            detail="awaiting verification"
             tone={pendingRegs > 0 ? "coral" : undefined}
-          />
-          <GdMetric
-            title="Active notices"
-            icon={<Megaphone />}
-            value={activeAnnouncements}
-            detail="published live"
           />
           <GdMetric
             title="Schedule phases"
             icon={<CalendarDays />}
             value={upcomingActivities}
-            detail="upcoming milestones"
+            detail="run-of-show items"
+          />
+          <GdMetric
+            title="Statements"
+            icon={<FileText />}
+            value={uploadedStatementsCount}
+            detail={unlockedPs ? "vault unlocked live" : "vault currently locked"}
           />
         </div>
 
         {/* Stacked track chart */}
         <GdPanel
           title="Registrations per track"
-          subtitle="Approved vs pending & other across tracks"
+          subtitle="Approved vs pending across active tracks"
           className="gd-command-chart"
         >
           <GdStackChart
@@ -245,53 +325,83 @@ export function OverviewTab() {
           />
         </GdPanel>
 
-        {/* Left column capacity & quick approvals */}
+        {/* Left lower — Instant Shortcut Toggles */}
         <div className="gd-command-side">
-          <GdPanel title="Review progress" className="gd-capacity">
-            <div
-              className="gd-capacity-track"
-              role="meter"
-              aria-label="Approved registrations ratio"
-              aria-valuenow={approvedTeams}
-              aria-valuemin={0}
-              aria-valuemax={Math.max(totalRegs, 1)}
-            >
-              <span
-                className="gd-fill"
-                style={{ width: `${totalRegs > 0 ? (approvedTeams / totalRegs) * 100 : 0}%` }}
-              />
-            </div>
-            <div className="gd-capacity-label">
-              <span>
-                <strong>{approvedTeams}</strong> approved
-              </span>
-              <span>{totalRegs} total teams</span>
-            </div>
-          </GdPanel>
-
           <GdPanel
-            title="Approvals & Results"
-            subtitle="Jump to team review or declare winners"
-            className="gd-approvals"
+            title="Quick site shortcuts"
+            subtitle="One-click live controls synced across all visitors"
           >
-            <div className="gd-approval-content">
-              <span className="gd-list-icon">
-                <ShieldCheck aria-hidden="true" />
-              </span>
-              <div>
-                <strong>{pendingRegs > 0 ? `${pendingRegs} teams awaiting review` : "Queue is clear"}</strong>
-                <small>
-                  Results status: {state?.config.resultsStatus ?? "pre-event"}
-                </small>
-              </div>
-              <button
-                type="button"
-                className="gd-icon-button"
-                aria-label="Open Results & Winners"
-                onClick={() => navigate("admin", "results")}
-              >
-                <ArrowUpRight aria-hidden="true" />
-              </button>
+            <div className="space-y-2.5">
+              <ShortcutRow
+                icon={Globe2}
+                label="Registration window"
+                hint={registrationOpen ? "Open — accepting teams" : "Closed — paused signups"}
+                checked={registrationOpen}
+                disabled={togglingKey === "reg"}
+                onChange={(value) =>
+                  void toggleShortcut(
+                    "reg",
+                    { registrationOpen: value },
+                    value ? "Registrations opened live." : "Registrations closed live."
+                  )
+                }
+              />
+              <ShortcutRow
+                icon={Sparkles}
+                label="Coming soon banner"
+                hint={bannerActive ? "Visible at top of hero" : "Hidden from public hero"}
+                checked={bannerActive}
+                disabled={togglingKey === "banner"}
+                onChange={(value) =>
+                  void toggleShortcut(
+                    "banner",
+                    { bannerActive: value },
+                    value ? "Coming soon banner enabled." : "Coming soon banner hidden."
+                  )
+                }
+              />
+              <ShortcutRow
+                icon={Lock}
+                label="Problem statement release"
+                hint={unlockedPs ? "Unlocked — visible publicly" : "Locked — sealed vault"}
+                checked={unlockedPs}
+                disabled={togglingKey === "ps"}
+                onChange={(value) =>
+                  void toggleShortcut(
+                    "ps",
+                    { problemStatementsUnlocked: value },
+                    value ? "Problem statements unlocked live!" : "Problem statements locked."
+                  )
+                }
+              />
+              <ShortcutRow
+                icon={CalendarDays}
+                label="Date reveal"
+                hint={datesRevealed ? `Showing ${state?.config.dates ?? "dates"}` : "Showing To be announced"}
+                checked={datesRevealed}
+                disabled={togglingKey === "dates"}
+                onChange={(value) =>
+                  void toggleShortcut(
+                    "dates",
+                    { datesRevealed: value },
+                    value ? "Event dates revealed live." : "Event dates hidden."
+                  )
+                }
+              />
+              <ShortcutRow
+                icon={Trophy}
+                label="Winners reveal"
+                hint={winnersPublished ? "Podium live & published" : `Status: ${state?.config.resultsStatus ?? "pre-event"}`}
+                checked={winnersPublished}
+                disabled={togglingKey === "winners"}
+                onChange={(value) =>
+                  void toggleShortcut(
+                    "winners",
+                    { resultsStatus: value ? "published" : "pre-event" },
+                    value ? "Winners declared live on stage!" : "Winners stage locked."
+                  )
+                }
+              />
             </div>
           </GdPanel>
         </div>

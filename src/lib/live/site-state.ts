@@ -1,6 +1,13 @@
 import { db } from "@/lib/db";
 import { awardsData as staticAwards } from "@/lib/content/awards-data";
-import { eventConfig, schedule as defaultSchedule, tracks, type ScheduleItem } from "@/lib/content/event-data";
+import {
+  eventConfig,
+  schedule as defaultSchedule,
+  sponsors as defaultSponsors,
+  tracks,
+  type PartnerLogoShape,
+  type ScheduleItem,
+} from "@/lib/content/event-data";
 import type { AnnouncementCategory, AnnouncementPriority, AnnouncementRecord } from "@/lib/contracts";
 import type {
   AwardsData,
@@ -17,11 +24,40 @@ export interface ProblemStatementItem {
   description: string;
 }
 
+export interface LiveSponsorItem {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  icon: string;
+  accent: string;
+  logo: {
+    monogram: string;
+    shape: PartnerLogoShape;
+  };
+  confirmed: boolean;
+}
+
+export interface LiveEventSettings {
+  eventName: string;
+  edition: string;
+  tagline: string;
+  venue: string;
+  mode: string;
+  fee: string;
+  prizePool: string;
+  teamSize: string;
+  contactEmail: string;
+  organizerLine: string;
+}
+
 export interface LiveEventConfig {
   registrationOpen: boolean;
   dates: string;
   deadline: string;
   datesRevealed: boolean;
+  bannerActive: boolean;
+  bannerText: string;
   resultsStatus: ResultsStatus;
   resultsDate: string;
   resultsDateLabel: string;
@@ -29,6 +65,8 @@ export interface LiveEventConfig {
   problemStatementsUnlocked: boolean;
   problemStatements: Record<string, ProblemStatementItem[]>;
   schedule: ScheduleItem[];
+  sponsors: LiveSponsorItem[];
+  eventSettings: LiveEventSettings;
 }
 
 export interface LiveSiteState {
@@ -50,11 +88,39 @@ export interface WinnerInput {
   prizeAmount?: number | null;
 }
 
+const DEFAULT_SPONSOR_ACCENTS = ["#ff9b58", "#e15aa8", "#7fd4e0", "#8d47e8", "#7ef29d", "#ffc76b"];
+
+const DEFAULT_SPONSORS: LiveSponsorItem[] = defaultSponsors.map((s, idx) => ({
+  id: s.id,
+  name: s.name,
+  category: s.category,
+  description: s.description,
+  icon: "Handshake",
+  accent: DEFAULT_SPONSOR_ACCENTS[idx % DEFAULT_SPONSOR_ACCENTS.length],
+  logo: s.logo,
+  confirmed: !s.placeholder,
+}));
+
+const DEFAULT_EVENT_SETTINGS: LiveEventSettings = {
+  eventName: eventConfig.name,
+  edition: eventConfig.edition,
+  tagline: eventConfig.tagline,
+  venue: eventConfig.venue,
+  mode: eventConfig.mode,
+  fee: eventConfig.fee,
+  prizePool: eventConfig.prizePool,
+  teamSize: eventConfig.teamSize,
+  contactEmail: "innovatex@giet.edu.in",
+  organizerLine: eventConfig.organizerLine,
+};
+
 const DEFAULT_CONFIG: LiveEventConfig = {
   registrationOpen: eventConfig.registrationOpen,
   dates: eventConfig.dates ?? "To be announced",
   deadline: eventConfig.deadline ?? "To be announced",
   datesRevealed: true,
+  bannerActive: false,
+  bannerText: "Coming Soon — Official dates & tracks dropping soon!",
   resultsStatus: staticAwards.status,
   resultsDate: staticAwards.resultsDate,
   resultsDateLabel: staticAwards.resultsDateLabel,
@@ -62,6 +128,8 @@ const DEFAULT_CONFIG: LiveEventConfig = {
   problemStatementsUnlocked: false,
   problemStatements: Object.fromEntries(tracks.map((t) => [t.id, [] as ProblemStatementItem[]])),
   schedule: defaultSchedule,
+  sponsors: DEFAULT_SPONSORS,
+  eventSettings: DEFAULT_EVENT_SETTINGS,
 };
 
 const PRIORITY_RANK: Record<string, number> = {
@@ -153,11 +221,98 @@ export function normalizeScheduleItems(raw: unknown): ScheduleItem[] {
   return cleaned.length > 0 ? cleaned : defaultSchedule;
 }
 
+const VALID_SHAPES = new Set<PartnerLogoShape>([
+  "orbit",
+  "crest",
+  "chevron",
+  "hex",
+  "rings",
+  "grid",
+]);
+
+export function normalizeSponsors(raw: unknown): LiveSponsorItem[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as { items?: unknown }).items)
+      ? (raw as { items: unknown[] }).items
+      : null;
+  if (!list) return DEFAULT_SPONSORS;
+  if (
+    raw &&
+    typeof raw === "object" &&
+    !Array.isArray(raw) &&
+    (raw as { configured?: boolean }).configured &&
+    list.length === 0
+  ) {
+    return [];
+  }
+  if (Array.isArray(raw) && raw.length === 0) return DEFAULT_SPONSORS;
+
+  return list
+    .map((entry, idx): LiveSponsorItem | null => {
+      if (!entry || typeof entry !== "object") return null;
+      const item = entry as Record<string, unknown>;
+      const name = String(item.name ?? "").trim();
+      if (!name) return null;
+      const category = String(item.category ?? "Partner").trim() || "Partner";
+      const logoObj = (item.logo && typeof item.logo === "object" ? item.logo : {}) as Record<
+        string,
+        unknown
+      >;
+      const monogram =
+        String(logoObj.monogram ?? name.slice(0, 3))
+          .trim()
+          .toUpperCase()
+          .slice(0, 5) || name.slice(0, 2).toUpperCase();
+      const rawShape = String(logoObj.shape ?? "hex") as PartnerLogoShape;
+      const accent = /^#[0-9a-fA-F]{3,8}$/.test(String(item.accent ?? ""))
+        ? String(item.accent)
+        : DEFAULT_SPONSOR_ACCENTS[idx % DEFAULT_SPONSOR_ACCENTS.length];
+      return {
+        id: String(item.id ?? `sp-${idx + 1}`).trim() || `sp-${idx + 1}`,
+        name: name.slice(0, 80),
+        category: category.slice(0, 80),
+        description: String(item.description ?? "").trim().slice(0, 240),
+        icon: String(item.icon ?? "Handshake").trim() || "Handshake",
+        accent,
+        logo: {
+          monogram,
+          shape: VALID_SHAPES.has(rawShape) ? rawShape : "hex",
+        },
+        confirmed: item.confirmed !== false,
+      };
+    })
+    .filter((item): item is LiveSponsorItem => item !== null);
+}
+
+export function normalizeEventSettings(raw: unknown): LiveEventSettings {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return DEFAULT_EVENT_SETTINGS;
+  const obj = raw as Record<string, unknown>;
+  const pick = (key: keyof LiveEventSettings, maxLen = 140): string => {
+    const val = typeof obj[key] === "string" ? obj[key].trim() : "";
+    return (val || DEFAULT_EVENT_SETTINGS[key]).slice(0, maxLen);
+  };
+  return {
+    eventName: pick("eventName", 60),
+    edition: pick("edition", 24),
+    tagline: pick("tagline", 160),
+    venue: pick("venue", 120),
+    mode: pick("mode", 60),
+    fee: pick("fee", 40),
+    prizePool: pick("prizePool", 40),
+    teamSize: pick("teamSize", 60),
+    contactEmail: pick("contactEmail", 120),
+    organizerLine: pick("organizerLine", 140),
+  };
+}
+
 export function toLiveConfig(row: {
   registrationOpen: boolean;
   dates: string;
   deadline: string;
   datesRevealed: boolean;
+  bannerActive: boolean;
+  bannerText: string;
   resultsStatus: string;
   resultsDate: string;
   resultsDateLabel: string;
@@ -165,6 +320,8 @@ export function toLiveConfig(row: {
   problemStatementsUnlocked: boolean;
   problemStatements: string;
   scheduleItems: string;
+  sponsorsJson: string;
+  eventSettingsJson: string;
   updatedAt: Date;
 }): LiveEventConfig {
   const saved = parseJson<Record<string, boolean>>(
@@ -173,11 +330,15 @@ export function toLiveConfig(row: {
   );
   const rawProblems = parseJson<Record<string, unknown>>(row.problemStatements, {});
   const rawSchedule = parseJson<unknown[]>(row.scheduleItems, []);
+  const rawSponsors = parseJson<unknown>(row.sponsorsJson, []);
+  const rawEventSettings = parseJson<unknown>(row.eventSettingsJson, {});
   return {
     registrationOpen: row.registrationOpen,
     dates: row.dates,
     deadline: row.deadline,
     datesRevealed: row.datesRevealed,
+    bannerActive: Boolean(row.bannerActive),
+    bannerText: row.bannerText || DEFAULT_CONFIG.bannerText,
     resultsStatus: (["pre-event", "pending", "published"].includes(row.resultsStatus)
       ? row.resultsStatus
       : "pre-event") as ResultsStatus,
@@ -187,6 +348,8 @@ export function toLiveConfig(row: {
     problemStatementsUnlocked: Boolean(row.problemStatementsUnlocked),
     problemStatements: normalizeProblemStatements(rawProblems),
     schedule: normalizeScheduleItems(rawSchedule),
+    sponsors: normalizeSponsors(rawSponsors),
+    eventSettings: normalizeEventSettings(rawEventSettings),
   };
 }
 
@@ -202,6 +365,8 @@ export async function getConfigRow() {
       dates: DEFAULT_CONFIG.dates,
       deadline: DEFAULT_CONFIG.deadline,
       datesRevealed: DEFAULT_CONFIG.datesRevealed,
+      bannerActive: DEFAULT_CONFIG.bannerActive,
+      bannerText: DEFAULT_CONFIG.bannerText,
       resultsStatus: DEFAULT_CONFIG.resultsStatus,
       resultsDate: DEFAULT_CONFIG.resultsDate,
       resultsDateLabel: DEFAULT_CONFIG.resultsDateLabel,
@@ -209,6 +374,8 @@ export async function getConfigRow() {
       problemStatementsUnlocked: DEFAULT_CONFIG.problemStatementsUnlocked,
       problemStatements: JSON.stringify(DEFAULT_CONFIG.problemStatements),
       scheduleItems: "[]",
+      sponsorsJson: "[]",
+      eventSettingsJson: "{}",
     },
   });
 }
@@ -344,10 +511,21 @@ export function normalizeWinnerInput(body: Record<string, unknown>): WinnerInput
         })
         .filter((member) => member.name)
     : [];
+  const rawUrl = String(body.projectUrl ?? "").trim();
+  if (rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("/")) {
+    throw new Error("Project URL must start with https://, http://, or /.");
+  }
   const score = Number(body.score);
-  const amount = body.prizeAmount === null || body.prizeAmount === undefined
-    ? null
-    : Number(body.prizeAmount);
+  if (body.score !== undefined && body.score !== "" && (!Number.isFinite(score) || score < 0 || score > 100)) {
+    throw new Error("Score must be between 0 and 100.");
+  }
+  const amount =
+    body.prizeAmount === null || body.prizeAmount === undefined || body.prizeAmount === ""
+      ? null
+      : Number(body.prizeAmount);
+  if (amount !== null && (!Number.isFinite(amount) || amount < 0)) {
+    throw new Error("Prize amount must be a positive number.");
+  }
   return {
     rank,
     teamName,
@@ -355,8 +533,8 @@ export function normalizeWinnerInput(body: Record<string, unknown>): WinnerInput
     themeId: String(body.themeId ?? "open-innovation"),
     score: Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0,
     members,
-    blurb: String(body.blurb ?? ""),
-    projectUrl: String(body.projectUrl ?? ""),
+    blurb: String(body.blurb ?? "").trim().slice(0, 400),
+    projectUrl: rawUrl,
     prizeAmount: amount !== null && Number.isFinite(amount) ? amount : null,
   };
 }

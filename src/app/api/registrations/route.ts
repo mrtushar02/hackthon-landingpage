@@ -8,6 +8,7 @@ import { tracks } from "@/lib/content/event-data";
 import { getConfigRow, toLiveConfig } from "@/lib/live/site-state";
 import { markSiteChanged } from "@/lib/live/events";
 import { requireAdmin } from "@/lib/admin-auth";
+import { hashTeamPassword } from "@/lib/password";
 
 export const runtime = "nodejs";
 
@@ -27,6 +28,7 @@ type RegistrationRow = {
   teamName: string;
   trackId: string;
   problemStatement: string | null;
+  passwordHash?: string | null;
   status: string;
   createdAt: Date;
   updatedAt: Date;
@@ -53,6 +55,7 @@ function toRecord(r: RegistrationRow): RegistrationRecord {
     teamName: r.teamName,
     trackId: r.trackId,
     problemStatement: r.problemStatement,
+    hasPassword: Boolean(r.passwordHash),
     status: r.status as RegistrationRecord["status"],
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
@@ -145,6 +148,10 @@ export async function POST(req: NextRequest) {
       if (!m.email?.trim() || !EMAIL_RE.test(m.email))
         errors.push("Member email is invalid");
     }
+    const rawPassword = typeof body.password === "string" ? body.password.trim() : "";
+    if (rawPassword && rawPassword.length < 6) {
+      errors.push("Team portal password must be at least 6 characters");
+    }
     if (errors.length > 0) {
       return NextResponse.json(
         { ok: false, error: errors.join("; ") },
@@ -152,9 +159,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = body.email.trim().toLowerCase();
     // Duplicate prevention
     const existing = await db.registration.findUnique({
-      where: { email: body.email },
+      where: { email: normalizedEmail },
     });
     if (existing) {
       return NextResponse.json(
@@ -167,7 +175,7 @@ export async function POST(req: NextRequest) {
       data: {
         reference: generateReference(),
         name: body.name.trim(),
-        email: body.email.trim().toLowerCase(),
+        email: normalizedEmail,
         phone: body.phone.trim(),
         college: body.college.trim(),
         department: body.department.trim(),
@@ -176,6 +184,7 @@ export async function POST(req: NextRequest) {
         teamName: body.teamName.trim(),
         trackId: body.trackId,
         problemStatement: body.problemStatement?.trim() || null,
+        passwordHash: rawPassword ? hashTeamPassword(rawPassword) : null,
         status: "SUBMITTED",
         members: {
           create: body.members.map((m) => ({

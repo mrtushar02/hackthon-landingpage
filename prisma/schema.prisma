@@ -44,8 +44,9 @@ model Registration {
   course           String
   year             String
   teamName         String
-  trackId           String
+  trackId          String
   problemStatement String?
+  passwordHash     String?
   status           RegistrationStatus @default(SUBMITTED)
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -88,6 +89,8 @@ model SiteConfig {
   dates                     String   @default("13–14 March 2027")
   deadline                  String   @default("11 March 2027")
   datesRevealed             Boolean  @default(true)
+  bannerActive              Boolean  @default(false)
+  bannerText                String   @default("Coming Soon — Official dates & tracks dropping soon!")
   resultsStatus             String   @default("pre-event")
   resultsDate               String   @default("2027-03-14")
   resultsDateLabel          String   @default("14 March 2027")
@@ -99,6 +102,10 @@ model SiteConfig {
   problemStatements         String   @default("{}")
   /// JSON array of live schedule items (empty = use event-data.ts defaults).
   scheduleItems             String   @default("[]")
+  /// JSON array of sponsor items (empty = use event-data.ts defaults).
+  sponsorsJson              String   @default("[]")
+  /// JSON object of editable event profile metadata.
+  eventSettingsJson         String   @default("{}")
   /** Incremented on every live mutation; clients use it as a change token. */
   revision                  Int      @default(0)
   updatedAt                 DateTime @updatedAt

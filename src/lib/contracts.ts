@@ -38,6 +38,7 @@ export interface CreateRegistrationPayload {
   teamName: string;
   trackId: string;
   problemStatement?: string;
+  password?: string;
   members: TeamMemberPayload[];
 }
 
@@ -54,6 +55,7 @@ export interface RegistrationRecord {
   teamName: string;
   trackId: string;
   problemStatement: string | null;
+  hasPassword?: boolean;
   status: RegistrationStatus;
   createdAt: string;
   updatedAt: string;

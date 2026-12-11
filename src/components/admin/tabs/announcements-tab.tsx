@@ -105,17 +105,29 @@ function AnnouncementFormDialog({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
-    if (!title.trim() || !description.trim()) {
-      setError("Title and description are required.");
+    const cleanTitle = title.trim();
+    const cleanDesc = description.trim();
+    const cleanDate = date.trim();
+    if (cleanTitle.length < 3 || cleanTitle.length > 140) {
+      setError("Title must be between 3 and 140 characters.");
       return;
     }
+    if (cleanDesc.length < 8 || cleanDesc.length > 1000) {
+      setError("Description must be between 8 and 1,000 characters.");
+      return;
+    }
+    if (!cleanDate) {
+      setError("Please select or enter an announcement date.");
+      return;
+    }
+    setError(null);
     setPending(true);
     try {
       const ok = await onSubmit({
         category,
-        title: title.trim(),
-        description: description.trim(),
-        date: date.trim() || new Date().toISOString().slice(0, 10),
+        title: cleanTitle,
+        description: cleanDesc,
+        date: cleanDate,
         priority,
         published,
       });

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, Sparkles } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
 import { useSiteState } from "@/lib/live/site-state-context";
@@ -74,6 +74,8 @@ const HEADLINE = (
 export function Hero() {
   const { state } = useSiteState();
   const registrationOpen = state?.config.registrationOpen ?? eventConfig.registrationOpen;
+  const bannerActive = state?.config.bannerActive ?? false;
+  const bannerText = state?.config.bannerText ?? "";
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -110,8 +112,17 @@ export function Hero() {
           animate="show"
           className="max-w-3xl"
         >
-          <motion.div variants={item}>
+          <motion.div variants={item} className="flex flex-wrap items-center gap-2.5">
             <span className="section-pill">GIET · Baniatangi · Odisha</span>
+            {bannerActive && bannerText ? (
+              <span
+                role="status"
+                className="glass-chip inline-flex items-center gap-1.5 rounded-full border-sunset-orange/45 px-3.5 py-1.5 font-hud text-[10px] font-semibold tracking-[0.2em] text-sunset-orange uppercase"
+              >
+                <Sparkles className="size-3.5" aria-hidden />
+                {bannerText}
+              </span>
+            ) : null}
           </motion.div>
 
           <motion.div variants={item} className="mt-6">

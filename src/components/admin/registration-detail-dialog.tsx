@@ -5,14 +5,19 @@ import {
   BadgeCheck,
   Check,
   Clock,
+  Copy,
   Crown,
+  KeyRound,
   Mail,
   Phone,
   Trash2,
   UserX,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { RegistrationRecord, RegistrationStatus } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { apiFetch, errorMessage } from "./utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -58,12 +63,52 @@ export function RegistrationDetailDialog({
   onDelete: (id: string) => Promise<boolean>;
 }) {
   const [busy, setBusy] = useState(false);
+  const [customPass, setCustomPass] = useState("");
+  const [recoveredPass, setRecoveredPass] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
 
   if (!registration) return null;
 
   const reg = registration;
   const meta = STATUS_META[reg.status];
   const leader = reg.members.find((m) => m.isLeader);
+
+  async function handleResetPassword() {
+    if (resetBusy) return;
+    if (customPass.trim() && customPass.trim().length < 6) {
+      toast.error("Custom password must be at least 6 characters.");
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const res = await apiFetch<{
+        ok: boolean;
+        temporaryPassword: string;
+        reference: string;
+      }>("/api/registrations/recover", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "admin-reset",
+          id: reg.id,
+          newPassword: customPass.trim() || undefined,
+        }),
+      });
+      setRecoveredPass(res.temporaryPassword);
+      setCustomPass("");
+      toast.success(`Recovery password issued for ${reg.teamName}.`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to reset team password."));
+    } finally {
+      setResetBusy(false);
+    }
+  }
+
+  function handleCopyCredentials() {
+    if (!recoveredPass) return;
+    const text = `INNOVATEX 6.0 Team Portal Credentials\nTeam: ${reg.teamName}\nReference ID: ${reg.reference}\nEmail: ${reg.email}\nTemporary Password: ${recoveredPass}`;
+    void navigator.clipboard?.writeText(text);
+    toast.success("Team recovery credentials copied to clipboard.");
+  }
 
   async function handleStatus(status: RegistrationStatus) {
     if (busy || status === reg.status) return;
@@ -237,6 +282,68 @@ export function RegistrationDetailDialog({
                 Reject
               </Button>
             </div>
+          </div>
+
+          <div className="mt-4 space-y-3 rounded-xl border border-white/12 bg-white/[0.03] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="flex items-center gap-1.5 font-hud text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory/55">
+                  <KeyRound className="size-3.5 text-cyan-brand" aria-hidden />
+                  Password recovery
+                </p>
+                <p className="mt-0.5 text-xs text-ivory/60">
+                  Help this team recover portal access by issuing a new temporary password.
+                </p>
+              </div>
+              <span className="glass-chip rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory/65">
+                {registration.hasPassword ? "Password protected" : "Legacy email login"}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Input
+                value={customPass}
+                onChange={(e) => setCustomPass(e.target.value)}
+                placeholder="Optional custom password (6+ chars), or leave blank"
+                aria-label="New recovery password"
+                className="h-9 flex-1 rounded-xl text-xs"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={resetBusy}
+                onClick={() => void handleResetPassword()}
+                className="rounded-full border-cyan-400/35 bg-transparent font-semibold text-cyan-300 hover:bg-cyan-400/10"
+              >
+                <KeyRound className="size-3.5" aria-hidden />
+                {resetBusy ? "Resetting..." : "Reset password"}
+              </Button>
+            </div>
+
+            {recoveredPass ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-400/10 px-3.5 py-2.5 text-xs">
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-emerald-300">
+                    Temporary password issued
+                  </p>
+                  <p className="font-mono text-ivory">
+                    Ref: <strong>{registration.reference}</strong> · Pass:{" "}
+                    <strong>{recoveredPass}</strong>
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopyCredentials}
+                  className="rounded-full border-emerald-400/40 bg-transparent text-emerald-300 hover:bg-emerald-400/15"
+                >
+                  <Copy className="size-3.5" aria-hidden />
+                  Copy credentials
+                </Button>
+              </div>
+            ) : null}
           </div>
 
           <Separator className="my-5 bg-white/12" />

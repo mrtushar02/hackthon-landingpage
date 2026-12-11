@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   CheckCircle2,
+  Eye,
   ImagePlus,
   Lock,
   Save,
@@ -13,6 +14,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -36,6 +43,8 @@ const RANK_NAMES: Record<number, string> = {
   3: "2nd Runners Up",
 };
 
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+
 interface MemberRow {
   name: string;
   role: string;
@@ -55,14 +64,18 @@ interface AdminWinnerRecord {
   photos: { id: string; src: string; alt: string; caption?: string }[];
 }
 
-function readFile(file: File): Promise<string> {
+function readFileAsDataUrl(file: File): Promise<{ mimeType: string; base64: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result ?? "");
-      resolve(result.replace(/^data:[^;]+;base64,/, ""));
+      const mimeMatch = result.match(/^data:([^;]+);base64,/);
+      resolve({
+        mimeType: file.type || mimeMatch?.[1] || "image/jpeg",
+        base64: result.replace(/^data:[^;]+;base64,/, ""),
+      });
     };
-    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
     reader.readAsDataURL(file);
   });
 }
@@ -80,6 +93,11 @@ export function ResultsTab() {
   const [blurb, setBlurb] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
   const [members, setMembers] = useState<MemberRow[]>([]);
+  const [caption, setCaption] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<{ src: string; alt: string; caption?: string } | null>(null);
+  const [brokenPhotoIds, setBrokenPhotoIds] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
   const [hydratedRank, setHydratedRank] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -93,6 +111,7 @@ export function ResultsTab() {
         "/api/site/winners"
       );
       setAdminWinners(res.winners);
+      setBrokenPhotoIds({});
       return res.winners;
     } catch {
       return [];
@@ -119,6 +138,8 @@ export function ResultsTab() {
       setMembers(
         record?.members.map((m) => ({ name: m.name, role: m.role })) ?? []
       );
+      setFormError(null);
+      setPhotoError(null);
     },
     [state?.awards.awards, themes]
   );
@@ -130,7 +151,7 @@ export function ResultsTab() {
         setHydratedRank(rank);
       }
     });
-  }, [loadWinners, state?.version]);
+  }, [hydratedRank, loadWinners, populateForm, rank, state?.version]);
 
   const winner = useMemo(
     () => adminWinners.find((w) => w.rank === rank) ?? null,
@@ -159,7 +180,36 @@ export function ResultsTab() {
         role: m.isLeader ? "Team Leader" : "Member",
       }))
     );
+    setFormError(null);
     toast.message(`Loaded team "${reg.teamName}" into the form.`);
+  }
+
+  function validateWinnerForm(): string | null {
+    const cleanTeam = teamName.trim();
+    const cleanProject = project.trim();
+    if (cleanTeam.length < 2 || cleanTeam.length > 80) {
+      return "Team name must be between 2 and 80 characters.";
+    }
+    if (cleanProject.length < 2 || cleanProject.length > 120) {
+      return "Project title must be between 2 and 120 characters.";
+    }
+    if (score.trim()) {
+      const nScore = Number(score);
+      if (!Number.isFinite(nScore) || nScore < 0 || nScore > 100) {
+        return "Score must be a valid number between 0 and 100.";
+      }
+    }
+    if (amount.trim()) {
+      const nAmt = Number(amount);
+      if (!Number.isFinite(nAmt) || nAmt < 0 || nAmt > 10000000) {
+        return "Prize amount must be between ₹0 and ₹1,00,00,000.";
+      }
+    }
+    const cleanUrl = projectUrl.trim();
+    if (cleanUrl && !/^https?:\/\//i.test(cleanUrl) && !cleanUrl.startsWith("/")) {
+      return "Project link must start with https://, http://, or /.";
+    }
+    return null;
   }
 
   async function updateResultsStatus(status: ResultsStatus) {
@@ -183,20 +233,27 @@ export function ResultsTab() {
     }
   }
 
-  async function saveWinner(andPublish = false) {
+  async function persistWinnerRecord(andPublish = false): Promise<boolean> {
+    const errMsg = validateWinnerForm();
+    if (errMsg) {
+      setFormError(errMsg);
+      toast.error(errMsg);
+      return false;
+    }
+    setFormError(null);
     setLoading(true);
     try {
       await apiFetch("/api/site/winners", {
         method: "POST",
         body: JSON.stringify({
           rank,
-          teamName,
-          project,
+          teamName: teamName.trim(),
+          project: project.trim(),
           themeId: themeId || themes[0]?.id || "open-innovation",
-          score: Number(score) || 0,
-          prizeAmount: amount ? Number(amount) : null,
-          blurb,
-          projectUrl,
+          score: score.trim() ? Number(score) : 0,
+          prizeAmount: amount.trim() ? Number(amount) : null,
+          blurb: blurb.trim(),
+          projectUrl: projectUrl.trim(),
           members: members.filter((member) => member.name.trim()),
         }),
       });
@@ -213,8 +270,12 @@ export function ResultsTab() {
           ? `${RANK_NAMES[rank]} saved and declared live!`
           : `${RANK_NAMES[rank]} saved.`
       );
+      return true;
     } catch (err) {
-      toast.error(errorMessage(err, "Could not save the winner."));
+      const msg = errorMessage(err, "Could not save the winner.");
+      setFormError(msg);
+      toast.error(msg);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -223,29 +284,66 @@ export function ResultsTab() {
   async function uploadPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!winner) {
-      toast.error("Save this winner before uploading photos.");
+    setPhotoError(null);
+
+    if (file.size > MAX_PHOTO_BYTES) {
+      const msg = "Photo must be under 8 MB.";
+      setPhotoError(msg);
+      toast.error(msg);
       event.target.value = "";
       return;
     }
+    if (
+      file.type &&
+      !/^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type)
+    ) {
+      const msg = "Unsupported format — choose a PNG, JPG, WebP, or GIF image.";
+      setPhotoError(msg);
+      toast.error(msg);
+      event.target.value = "";
+      return;
+    }
+
+    // Auto-save winner details first if this rank hasn't been persisted yet
+    if (!winner) {
+      const errMsg = validateWinnerForm();
+      if (errMsg) {
+        const msg = "Enter and save the winning team details before uploading photos.";
+        setPhotoError(msg);
+        setFormError(errMsg);
+        toast.error(msg);
+        event.target.value = "";
+        return;
+      }
+      const saved = await persistWinnerRecord(false);
+      if (!saved) {
+        event.target.value = "";
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      const data = await readFile(file);
+      const { mimeType, base64 } = await readFileAsDataUrl(file);
       await apiFetch("/api/site/photos", {
         method: "POST",
         body: JSON.stringify({
           rank,
           name: file.name,
-          mimeType: file.type,
-          data,
-          alt: `${teamName || "Winning team"} gallery photo`,
+          mimeType,
+          data: base64,
+          alt: `${teamName.trim() || "Winning team"} gallery photo`,
+          caption: caption.trim(),
         }),
       });
+      setCaption("");
       broadcastSiteChange();
       await Promise.all([refresh(), loadWinners()]);
       toast.success("Photo added to the team gallery.");
     } catch (err) {
-      toast.error(errorMessage(err, "Could not upload the photo."));
+      const msg = errorMessage(err, "Could not upload the photo.");
+      setPhotoError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
       event.target.value = "";
@@ -281,7 +379,7 @@ export function ResultsTab() {
       <PageHeader
         eyebrow="Results desk"
         title="Winners & galleries"
-        description="Declare winning teams, names, scores and photos. Everything appears on the public winners stage immediately once published."
+        description="Declare winning teams, scores, and gallery photos with full validation and live preview."
       />
 
       {/* Live Publication Bar */}
@@ -328,8 +426,8 @@ export function ResultsTab() {
               </div>
               <p className="mt-1 text-xs text-ivory/60">
                 {resultsStatus === "published"
-                  ? "Declared winners, prize amounts, and leaderboard rankings are visible on the public site."
-                  : "Save podium winners below, then switch status to Published to declare them live on the podium."}
+                  ? "Declared winners, prize amounts, and gallery photos are live on the homepage showcase."
+                  : "Gallery uploads save to the database immediately and appear publicly once status switches to Published."}
               </p>
             </div>
           </div>
@@ -423,7 +521,7 @@ export function ResultsTab() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="glass space-y-4 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h2 className="font-display text-base font-semibold text-ivory">
                 {RANK_NAMES[rank]} details
@@ -441,11 +539,25 @@ export function ResultsTab() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="winner-team">Team name</Label>
-              <Input id="winner-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} />
+              <Input
+                id="winner-team"
+                value={teamName}
+                onChange={(e) => {
+                  setTeamName(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-project">Project title</Label>
-              <Input id="winner-project" value={project} onChange={(e) => setProject(e.target.value)} />
+              <Input
+                id="winner-project"
+                value={project}
+                onChange={(e) => {
+                  setProject(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-theme">Theme</Label>
@@ -463,16 +575,45 @@ export function ResultsTab() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="winner-score">Score</Label>
-              <Input id="winner-score" type="number" min={0} max={100} step={0.01} value={score} onChange={(e) => setScore(e.target.value)} />
+              <Label htmlFor="winner-score">Score (0–100)</Label>
+              <Input
+                id="winner-score"
+                type="number"
+                min={0}
+                max={100}
+                step={0.01}
+                value={score}
+                onChange={(e) => {
+                  setScore(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-amount">Prize amount (₹)</Label>
-              <Input id="winner-amount" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Leave blank for TBA" />
+              <Input
+                id="winner-amount"
+                type="number"
+                min={0}
+                value={amount}
+                onChange={(e) => {
+                  setAmount(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+                placeholder="Leave blank for TBA"
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="winner-url">Project link</Label>
-              <Input id="winner-url" value={projectUrl} onChange={(e) => setProjectUrl(e.target.value)} placeholder="https://…" />
+              <Input
+                id="winner-url"
+                value={projectUrl}
+                onChange={(e) => {
+                  setProjectUrl(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+                placeholder="https://…"
+              />
             </div>
           </div>
 
@@ -512,66 +653,162 @@ export function ResultsTab() {
             </Button>
           </div>
 
+          {formError ? (
+            <p role="alert" className="text-xs font-medium text-destructive">
+              {formError}
+            </p>
+          ) : null}
+
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => void saveWinner(false)} disabled={loading}>
+            <Button onClick={() => void persistWinnerRecord(false)} disabled={loading}>
               <Save className="size-4" aria-hidden />
               Save {RANK_NAMES[rank]}
             </Button>
             {resultsStatus !== "published" ? (
               <Button
                 variant="outline"
-                onClick={() => void saveWinner(true)}
+                onClick={() => void persistWinnerRecord(true)}
                 disabled={loading}
                 className="rounded-full border-emerald-400/40 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20"
               >
                 <Sparkles className="size-4" aria-hidden />
-                Save & Declare Live
+                Save &amp; Declare Live
               </Button>
             ) : null}
           </div>
         </section>
 
         <section className="glass space-y-4 rounded-2xl p-5">
-          <div>
-            <h2 className="font-display text-base font-semibold text-ivory">Team gallery</h2>
-            <p className="text-xs text-ivory/55">Uploads are stored with the event data and shown in the winners folder.</p>
+          <div className="border-b border-white/10 pb-3">
+            <h2 className="font-display text-base font-semibold text-ivory">
+              Team gallery ({photos.length})
+            </h2>
+            <p className="text-xs text-ivory/55">
+              Upload team or demo photos (PNG, JPG, WebP, GIF up to 8 MB). Click any photo to inspect full resolution.
+            </p>
           </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={(e) => void uploadPhoto(e)}
-            className="hidden"
-          />
-          <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={loading}>
-            <UploadCloud className="size-4" aria-hidden />
-            Upload photo
-          </Button>
+
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-1.5">
+              <Label htmlFor="gallery-caption" className="text-xs">
+                Photo caption (optional)
+              </Label>
+              <Input
+                id="gallery-caption"
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="e.g. Live stage prototype demo"
+                className="h-9 text-xs"
+              />
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={(e) => void uploadPhoto(e)}
+              className="hidden"
+            />
+            <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={loading}>
+              <UploadCloud className="size-4" aria-hidden />
+              Upload photo
+            </Button>
+          </div>
+
+          {photoError ? (
+            <p role="alert" className="text-xs font-medium text-destructive">
+              {photoError}
+            </p>
+          ) : null}
+
           {photos.length === 0 ? (
-            <div className="glass-chip flex flex-col items-center gap-2 rounded-xl px-4 py-10 text-center text-sm text-ivory/50">
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-12 text-center text-sm text-ivory/55">
               <ImagePlus className="size-7" aria-hidden />
-              No photos uploaded yet.
+              No photos uploaded for {RANK_NAMES[rank]} yet.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {photos.map((photo) => (
-                <div key={photo.id} className="glass-chip group relative overflow-hidden rounded-xl">
-                  <img src={photo.src} alt={photo.alt} className="h-24 w-full object-cover" />
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    className="absolute right-1 top-1 size-7 rounded-full opacity-90"
-                    onClick={() => void removePhoto(photo.id)}
-                    aria-label={`Delete ${photo.alt}`}
+              {photos.map((photo) => {
+                const isBroken = Boolean(brokenPhotoIds[photo.id]);
+                return (
+                  <div
+                    key={photo.id}
+                    className="group relative overflow-hidden rounded-xl border border-white/14 bg-white/[0.03]"
                   >
-                    <Trash2 className="size-3.5" aria-hidden />
-                  </Button>
-                </div>
-              ))}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                      {isBroken ? (
+                        <div className="flex h-full w-full items-center justify-center text-xs text-ivory/50">
+                          Preview unavailable
+                        </div>
+                      ) : (
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          onError={() =>
+                            setBrokenPhotoIds((prev) => ({ ...prev, [photo.id]: true }))
+                          }
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-1 border-t border-white/10 px-2.5 py-1.5">
+                      <span className="truncate text-[11px] text-ivory/75">
+                        {photo.caption || photo.alt}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6"
+                          onClick={() => setPreviewPhoto(photo)}
+                          aria-label={`Preview ${photo.alt}`}
+                        >
+                          <Eye className="size-3.5" aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6 text-destructive hover:bg-destructive/15"
+                          onClick={() => void removePhoto(photo.id)}
+                          aria-label={`Delete ${photo.alt}`}
+                        >
+                          <Trash2 className="size-3.5" aria-hidden />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
       </div>
+
+      {/* Lightbox Image Preview Dialog */}
+      <Dialog
+        open={previewPhoto !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreviewPhoto(null);
+        }}
+      >
+        <DialogContent className="glass-deep max-w-2xl rounded-2xl p-5 text-ivory">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg font-bold">
+              {previewPhoto?.caption || previewPhoto?.alt || "Gallery photo"}
+            </DialogTitle>
+          </DialogHeader>
+          {previewPhoto ? (
+            <div className="overflow-hidden rounded-xl border border-white/12">
+              <img
+                src={previewPhoto.src}
+                alt={previewPhoto.alt}
+                className="max-h-[65vh] w-full object-contain"
+              />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
