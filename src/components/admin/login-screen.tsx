@@ -43,7 +43,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: (token: string) => void 
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-midnight p-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-midnight/50 p-4">
       {/* Faint campus backdrop */}
       <img
         src="/images/region-campus.png"

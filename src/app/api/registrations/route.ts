@@ -5,6 +5,9 @@ import type {
   RegistrationRecord,
 } from "@/lib/contracts";
 import { tracks } from "@/lib/content/event-data";
+import { getConfigRow, toLiveConfig } from "@/lib/live/site-state";
+import { markSiteChanged } from "@/lib/live/events";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -78,6 +81,10 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  // Participant email lookup above is public; the full list is admin-only.
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const search = req.nextUrl.searchParams.get("search")?.toLowerCase() ?? "";
   const status = req.nextUrl.searchParams.get("status") ?? undefined;
 
@@ -106,6 +113,15 @@ export async function GET(req: NextRequest) {
 /** POST /api/registrations — create a registration */
 export async function POST(req: NextRequest) {
   try {
+    // The server is the source of truth: a stale tab cannot submit after the
+    // admin closes the window or deactivates a track.
+    const config = toLiveConfig(await getConfigRow());
+    if (!config.registrationOpen) {
+      return NextResponse.json(
+        { ok: false, error: "Registrations are currently closed." },
+        { status: 409 }
+      );
+    }
     const body = (await req.json()) as CreateRegistrationPayload;
 
     // Validation
@@ -120,7 +136,7 @@ export async function POST(req: NextRequest) {
     if (!body.course?.trim()) errors.push("Course is required");
     if (!body.year?.trim()) errors.push("Year is required");
     if (!body.teamName?.trim()) errors.push("Team name is required");
-    if (!tracks.some((t) => t.id === body.trackId && t.active))
+    if (!tracks.some((t) => t.id === body.trackId && config.trackAvailability[t.id] !== false))
       errors.push("A valid active track is required");
     if (!Array.isArray(body.members) || body.members.length === 0)
       errors.push("At least one team member is required");
@@ -173,6 +189,7 @@ export async function POST(req: NextRequest) {
       include: { members: true },
     });
 
+    await markSiteChanged();
     return NextResponse.json({ ok: true, registration: toRecord(registration) });
   } catch {
     return NextResponse.json(
@@ -184,6 +201,8 @@ export async function POST(req: NextRequest) {
 
 /** PATCH /api/registrations?id= — update status (admin) */
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   const id = req.nextUrl.searchParams.get("id");
   if (!id)
     return NextResponse.json({ ok: false, error: "id required" }, { status: 400 });
@@ -203,14 +222,18 @@ export async function PATCH(req: NextRequest) {
     data: { status: body.status },
     include: { members: true },
   });
+  await markSiteChanged();
   return NextResponse.json({ ok: true, registration: toRecord(registration) });
 }
 
 /** DELETE /api/registrations?id= — admin demo cleanup */
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   const id = req.nextUrl.searchParams.get("id");
   if (!id)
     return NextResponse.json({ ok: false, error: "id required" }, { status: 400 });
   await db.registration.delete({ where: { id } });
+  await markSiteChanged();
   return NextResponse.json({ ok: true });
 }

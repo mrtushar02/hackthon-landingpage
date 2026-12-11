@@ -1,11 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getConfigRow, toLiveConfig } from "@/lib/live/site-state";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 /** GET /api/admin/stats — dashboard overview numbers (live from DB) */
-export async function GET() {
-  const [totalRegistrations, pendingRegistrations, approvedTeams, activeAnnouncements] =
+export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+  const [totalRegistrations, pendingRegistrations, approvedTeams, activeAnnouncements, configRow] =
     await Promise.all([
       db.registration.count(),
       db.registration.count({
@@ -13,7 +18,10 @@ export async function GET() {
       }),
       db.registration.count({ where: { status: "APPROVED" } }),
       db.announcement.count({ where: { published: true } }),
+      getConfigRow(),
     ]);
+  const liveConfig = toLiveConfig(configRow);
+  const upcomingActivities = liveConfig.schedule.filter((s) => s.status !== "DONE").length;
   return NextResponse.json({
     ok: true,
     stats: {
@@ -22,7 +30,7 @@ export async function GET() {
       pendingRegistrations,
       approvedTeams,
       activeAnnouncements,
-      upcomingActivities: 5, // schedule phases are config-driven (status TBA)
+      upcomingActivities,
     },
   });
 }

@@ -29,6 +29,13 @@ const IMAGE_FILES = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Keep Next's module and tracing resolution inside this project. A parent
+  // package-lock.json exists under C:\\Users\\91814 and otherwise causes a
+  // second React installation to be selected during dev startup.
+  turbopack: {
+    root: process.cwd(),
+  },
+  outputFileTracingRoot: process.cwd(),
   typescript: {
     ignoreBuildErrors: true,
   },

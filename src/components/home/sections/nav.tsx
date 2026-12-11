@@ -2,11 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogIn, Menu, X } from "lucide-react";
+import { LogIn, Megaphone, Menu, X } from "lucide-react";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { EASE } from "../shared";
+import { AnnouncementBellButton } from "./live-announcements";
 
 const NAV_LINKS = [
   { id: "schedule", label: "Run of Show" },
@@ -23,12 +32,28 @@ const NAV_LINKS = [
  * login pill and a solid ivory Register pill.
  */
 export function NavBar() {
+  const { state } = useSiteState();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const registrationOpen = state?.config.registrationOpen ?? true;
+  const announcements = state?.announcements ?? [];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      // Hide while moving down past the hero; reveal on any upward scroll.
+      // Keep it visible near the top and whenever the mobile sheet is open.
+      const delta = y - last;
+      if (Math.abs(delta) > 6) {
+        setHidden(y > 120 && delta > 0);
+        last = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -66,27 +91,34 @@ export function NavBar() {
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
+    <header
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-[60] transition-transform duration-500 ease-out",
+        hidden && !open && "-translate-y-[140%]"
+      )}
+    >
       <div className="pointer-events-auto mx-auto mt-4 max-w-6xl px-4 sm:px-6">
         <nav
           aria-label="Primary"
           className={cn(
-            "flex h-14 items-center justify-between gap-3 rounded-full px-2.5 pl-3 transition-all duration-500 sm:h-16 sm:px-3 sm:pl-4",
-            "glass-deep shadow-[0_24px_60px_rgba(2,4,12,0.55)]",
-            scrolled && "bg-midnight/60"
+            "flex h-14 items-center justify-between gap-1.5 rounded-full px-2 transition-all duration-50 sm:h-16 sm:gap-3 sm:px-3 sm:pl-4",
+            "nav-liquid",
+            scrolled && "nav-liquid--scrolled"
           )}
         >
           {/* Brand pill */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="pill-link flex shrink-0 items-center gap-2.5 px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+            className="pill-link flex min-w-0 shrink items-center gap-1.5 px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:shrink-0 sm:gap-2.5 sm:px-2 sm:py-1.5"
             aria-label="INNOVATEX 6.0 — back to top"
           >
             <ButterflyMark size={26} />
-            <span className="font-display text-[15px] font-extrabold tracking-wide text-ivory">
-              INNOVATEX{" "}
-              <span className="text-gradient-pink-blue font-black">6.0</span>
+            <span className="header-title flex items-baseline whitespace-nowrap text-ivory">
+              <span className="header-wordmark-initial">𝙸</span>
+              <span className="hero-wordmark-math">NNOVATE</span>
+              <span className="hero-wordmark-math header-wordmark-x">X</span>
+              <span className="header-title-edition">6.0</span>
             </span>
           </button>
 
@@ -98,7 +130,7 @@ export function NavBar() {
                   type="button"
                   data-active={active === link.id}
                   onClick={() => go(link.id)}
-                  className="pill-link px-3 py-1.5 font-hud text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                  className="pill-link px-3 py-1.5 font-hud text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                 >
                   {link.label}
                 </button>
@@ -107,28 +139,29 @@ export function NavBar() {
           </ul>
 
           {/* Actions */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <AnnouncementBellButton onOpen={() => setNotifOpen(true)} />
             <button
               type="button"
               onClick={() => navigate("login")}
               aria-label="Participant sign in"
-              className="pill-link hidden size-10 items-center justify-center text-ivory/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
+              className="pill-link hidden size-10 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:inline-flex"
             >
               <LogIn className="size-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => navigate("register")}
-              className="rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold text-midnight shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+              className="whitespace-nowrap rounded-full bg-ivory px-3.5 py-2 text-xs font-semibold text-midnight shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Register
+              {registrationOpen ? "Register" : "Closed"}
             </button>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="pill-link inline-flex size-10 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 lg:hidden"
+              className="pill-link inline-flex size-9 items-center justify-center text-ivory/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40 sm:size-10 lg:hidden"
             >
               {open ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
             </button>
@@ -147,14 +180,14 @@ export function NavBar() {
             transition={{ duration: 0.28, ease: EASE }}
             className="pointer-events-auto mx-4 mt-3 sm:mx-6 lg:hidden"
           >
-            <div className="glass-deep rounded-3xl p-3">
+            <div className="nav-liquid rounded-3xl p-3">
               <ul className="flex flex-col">
                 {NAV_LINKS.map((link) => (
                   <li key={link.id}>
                     <button
                       type="button"
                       onClick={() => go(link.id)}
-                      className="pill-link w-full px-4 py-3.5 text-left font-hud text-base font-semibold uppercase tracking-[0.16em] text-ivory/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
+                      className="pill-link w-full px-4 py-3.5 text-left font-hud text-base font-semibold uppercase tracking-[0.16em] text-ivory/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/40"
                     >
                       {link.label}
                     </button>
@@ -187,6 +220,43 @@ export function NavBar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Dialog open={notifOpen} onOpenChange={setNotifOpen}>
+        <DialogContent className="glass-deep max-h-[82vh] overflow-y-auto rounded-2xl p-6 text-ivory sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold text-ivory">
+              <Megaphone className="size-5 text-sunset-orange" aria-hidden />
+              Live Notifications
+            </DialogTitle>
+            <DialogDescription className="text-ivory/65">
+              Official announcements from the INNOVATEX 6.0 organizing desk.
+            </DialogDescription>
+          </DialogHeader>
+          {announcements.length === 0 ? (
+            <div className="glass-chip rounded-xl px-4 py-8 text-center text-sm text-ivory/60">
+              No announcements yet — live updates will appear here immediately when posted.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {announcements.map((a) => (
+                <article key={a.id} className="glass-chip rounded-xl p-4">
+                  <div className="flex flex-wrap items-center gap-2 text-[10px] font-hud uppercase tracking-[0.18em]">
+                    <span className="text-cyan-brand">{a.category}</span>
+                    <span className="text-amber-300">{a.priority}</span>
+                    <span className="ml-auto text-ivory/50">{a.date}</span>
+                  </div>
+                  <h3 className="mt-1.5 font-display text-sm font-bold text-ivory">
+                    {a.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ivory/75">
+                    {a.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

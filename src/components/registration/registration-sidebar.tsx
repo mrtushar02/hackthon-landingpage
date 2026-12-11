@@ -5,6 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { cn } from "@/lib/utils";
 
 export interface WizardStep {
@@ -117,25 +118,13 @@ export function StepRail({
 
 /** Desktop brand sidebar for the registration wizard (hidden on mobile). */
 export function RegistrationSidebar({ current }: { current: number }) {
+  const { state } = useSiteState();
+  const registrationOpen = state?.config.registrationOpen ?? eventConfig.registrationOpen;
   return (
     <aside
       className="glass-deep sticky top-0 hidden h-screen w-[360px] shrink-0 flex-col overflow-y-auto border-y-0! border-l-0! p-8 lg:flex xl:w-[420px] scrollbar-cinematic"
       aria-label="INNOVATEX 6.0 registration information"
     >
-      {/* Dimmed campus backdrop with a gradient mask */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-[0.16]"
-          style={{
-            backgroundImage: "url('/images/region-campus.png')",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 55%, transparent 85%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 55%, transparent 85%)",
-          }}
-        />
-      </div>
-
       <div className="relative z-10 flex min-h-full flex-col">
         <div className="flex items-center gap-3">
           <ButterflyMark size={44} glow={false} />
@@ -152,18 +141,9 @@ export function RegistrationSidebar({ current }: { current: number }) {
           Explore. Register. Innovate.
         </p>
 
-        {/* Decorative Odisha panel */}
-        <div
-          className="glass-chip mt-6 h-44 overflow-hidden rounded-2xl"
-          role="img"
-          aria-label="Cinematic view of the Odisha coastline, home of INNOVATEX 6.0"
-        >
+        {/* Odisha copy panel */}
+        <div className="glass-chip mt-6 h-44 overflow-hidden rounded-2xl">
           <div className="relative flex h-full flex-col justify-end p-4">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-cover bg-center opacity-40"
-              style={{ backgroundImage: "url('/images/about-odisha.png')" }}
-            />
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/40 to-transparent"
@@ -197,10 +177,10 @@ export function RegistrationSidebar({ current }: { current: number }) {
                 aria-hidden="true"
                 className={cn(
                   "size-1.5 rounded-full",
-                  eventConfig.registrationOpen ? "bg-emerald-400" : "bg-muted-foreground"
+                  registrationOpen ? "bg-emerald-400" : "bg-red-400"
                 )}
               />
-              {eventConfig.registrationOpen ? "Registration open" : "Registration closed"}
+              {registrationOpen ? "Registration open" : "Registration closed"}
             </p>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -224,6 +204,8 @@ export function RegistrationSidebar({ current }: { current: number }) {
 
 /** Compact top banner shown on mobile instead of the sidebar. */
 export function WizardMobileBanner({ current }: { current: number }) {
+  const { state } = useSiteState();
+  const registrationOpen = state?.config.registrationOpen ?? eventConfig.registrationOpen;
   return (
     <header className="glass-deep sticky top-0 z-30 rounded-none border-x-0! border-t-0! lg:hidden">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
@@ -239,8 +221,11 @@ export function WizardMobileBanner({ current }: { current: number }) {
           </div>
         </div>
         <span className="glass-chip hidden items-center gap-1.5 rounded-full px-3 py-1 font-hud text-[10px] tracking-[0.2em] text-ivory/80 uppercase sm:inline-flex">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
-          Registration open
+          <span
+            aria-hidden="true"
+            className={cn("size-1.5 rounded-full", registrationOpen ? "bg-emerald-400" : "bg-red-400")}
+          />
+          {registrationOpen ? "Registration open" : "Registration closed"}
         </span>
         <button
           type="button"

@@ -44,6 +44,9 @@ export interface JudgingCriterion {
   weight: number; // percent
 }
 
+/** Decorative geometry used by the generated partner logo mark. */
+export type PartnerLogoShape = "orbit" | "crest" | "chevron" | "hex" | "rings" | "grid";
+
 export interface Sponsor {
   id: string;
   name: string;
@@ -51,6 +54,12 @@ export interface Sponsor {
   website?: string;
   description: string;
   placeholder: boolean;
+  /**
+   * Generated monogram mark shown on the partner card. These are original
+   * typographic marks, not official trademarks — swap in real logo files
+   * when the partnerships are confirmed.
+   */
+  logo: { monogram: string; shape: PartnerLogoShape };
 }
 
 export interface Highlight {
@@ -182,7 +191,7 @@ export const eventConfig = {
   tagline: "THE NEXT FRONTIER",
   campaign: "EXPLORE. REGISTER. INNOVATE.",
   description:
-    "An immersive celebration of innovation, technology, creativity and collaboration — set inside a playable open-world Odisha.",
+    "An immersive celebration of innovation, technology, creativity, and collaboration, presented by Gandhi Institute for Education and Technology (GIET) Autonomous.",
   longDescription:
     "InnovateX 6.0 brings the energy of an open-world adventure to a real-world innovation challenge at GIET. Discover Odisha-inspired destinations, connect with builders and make your mark.",
   venue: "GIET Campus, Baniatangi, Odisha",
@@ -196,6 +205,7 @@ export const eventConfig = {
   prizePool: "₹2,00,000",
   organizerLine: "Organized by the GIET innovation community",
   socials: {
+    whatsapp: "https://wa.me/916371850005",
     instagram: "https://www.instagram.com/innovatex_5.0_giet",
     linkedin: "https://www.linkedin.com/company/giet-hackathon-club-baniatangi/",
     website: "https://giet.edu.in/",
@@ -401,6 +411,7 @@ export const sponsors: Sponsor[] = [
     category: "Institution's Innovation Council",
     description: "Innovation and startup support at GIET.",
     placeholder: false,
+    logo: { monogram: "IIC", shape: "orbit" },
   },
   {
     id: "sp2",
@@ -408,6 +419,7 @@ export const sponsors: Sponsor[] = [
     category: "University",
     description: "Biju Patnaik University of Technology.",
     placeholder: false,
+    logo: { monogram: "BPUT", shape: "crest" },
   },
   {
     id: "sp3",
@@ -415,6 +427,7 @@ export const sponsors: Sponsor[] = [
     category: "Approval Body",
     description: "All India Council for Technical Education.",
     placeholder: false,
+    logo: { monogram: "AICTE", shape: "chevron" },
   },
   {
     id: "sp4",
@@ -422,6 +435,7 @@ export const sponsors: Sponsor[] = [
     category: "Accreditation",
     description: "National Board of Accreditation.",
     placeholder: false,
+    logo: { monogram: "NBA", shape: "hex" },
   },
   {
     id: "sp5",
@@ -429,6 +443,7 @@ export const sponsors: Sponsor[] = [
     category: "Ranking Framework",
     description: "National Institutional Ranking Framework.",
     placeholder: false,
+    logo: { monogram: "NIRF", shape: "rings" },
   },
   {
     id: "sp6",
@@ -436,6 +451,7 @@ export const sponsors: Sponsor[] = [
     category: "Community",
     description: "Google Developer Groups community partner.",
     placeholder: false,
+    logo: { monogram: "GDG", shape: "grid" },
   },
 ];
 

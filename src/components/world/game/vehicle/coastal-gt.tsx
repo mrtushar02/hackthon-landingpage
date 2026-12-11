@@ -20,15 +20,19 @@ export interface VehicleModel {
 export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<VehicleModel | null> }) {
   const mats = useMemo(() => {
     return {
-      paint: new THREE.MeshStandardMaterial({
+      paint: new THREE.MeshPhysicalMaterial({
         color: "#16244e",
-        metalness: 0.88,
-        roughness: 0.3,
+        metalness: 0.85,
+        roughness: 0.28,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
       }),
-      paintDark: new THREE.MeshStandardMaterial({
+      paintDark: new THREE.MeshPhysicalMaterial({
         color: "#0e1730",
         metalness: 0.85,
-        roughness: 0.36,
+        roughness: 0.34,
+        clearcoat: 0.8,
+        clearcoatRoughness: 0.14,
       }),
       glass: new THREE.MeshStandardMaterial({
         color: "#0a0e18",
@@ -135,6 +139,19 @@ export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<Vehic
           <boxGeometry args={[1.9, 0.24, 0.2]} />
           <primitive object={mats.paintDark} attach="material" />
         </mesh>
+        {/* twin tailpipes — the exhaust gas leaves from here */}
+        {[-0.52, 0.52].map((x, i) => (
+          <group key={i} position={[x, 0.27, 2.36]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.075, 0.075, 0.22, 14]} />
+              <primitive object={mats.chrome} attach="material" />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.02]}>
+              <cylinderGeometry args={[0.058, 0.058, 0.24, 14]} />
+              <primitive object={mats.grille} attach="material" />
+            </mesh>
+          </group>
+        ))}
         {/* grille */}
         <mesh position={[0, 0.56, -2.26]}>
           <boxGeometry args={[0.9, 0.18, 0.06]} />
@@ -218,10 +235,8 @@ export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<Vehic
       </group>
 
       {/* ============ WHEELS ============ */}
-      {/* Physics forward is root-local +z; the model is authored facing -z,
-          so the whole assembly is flipped 180° to make the nose match
-          the motion vector (headlights/bonnet lead the direction of travel). */}
-      <group rotation={[0, Math.PI, 0]}>
+      {/* The model is authored nose-first toward -z, and the scene rotates the
+          root by heading + PI so the nose leads the direction of travel. */}
       {/* front-left with steering pivot */}
       <group name="steerFL" position={[0.86, 0.36, -1.45]}>
         <group name="wheelFL">
@@ -268,7 +283,17 @@ export function CoastalGT({ modelRef }: { modelRef: React.MutableRefObject<Vehic
           <primitive object={mats.chrome} attach="material" />
         </mesh>
       </group>
-      </group>
+
+      {/* headlamp beam — throws light down the road at dusk */}
+      <spotLight
+        position={[0, 0.7, -2.2]}
+        angle={0.5}
+        penumbra={0.65}
+        intensity={38}
+        distance={46}
+        decay={1.6}
+        color="#dff2ff"
+      />
     </group>
   );
 }
@@ -283,12 +308,13 @@ export function animateVehicle(
   braking: boolean
 ) {
   const spin = (speed / 0.36) * dt;
-  for (const w of model.wheels) w.rotation.x += spin; // flipped frame: +x spin rolls forward
+  // nose is toward -z, so a forward roll is a negative rotation about x
+  for (const w of model.wheels) w.rotation.x -= spin;
   const steerLerp = 1 - Math.exp(-8 * dt);
   for (const s of model.frontSteer) {
     s.rotation.y += (-steerInput * 0.42 - s.rotation.y) * steerLerp;
   }
-  // body pitch under accel/braking and roll in corners (flipped frame signs)
+  // body pitch under accel/braking and roll in corners
   const targetPitch = THREE.MathUtils.clamp(accel * 0.02, -0.06, 0.08);
   const targetRoll = THREE.MathUtils.clamp(steerInput * Math.min(Math.abs(speed) / 30, 1) * 0.09, -0.09, 0.09);
   const attitudeLerp = 1 - Math.exp(-5 * dt);

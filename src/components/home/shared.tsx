@@ -363,54 +363,6 @@ export function Reveal3D({
 }
 
 /**
- * Full-bleed parallax section backdrop — a suitable photograph drifts
- * behind the content under layered midnight scrims. Pure transform motion.
- */
-export function SectionBackdrop({
-  src,
-  opacity = 0.3,
-  amp = 70,
-  tint = "from-midnight via-midnight/55 to-midnight",
-}: {
-  src: string;
-  opacity?: number;
-  amp?: number;
-  tint?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-9%", "9%"]);
-
-  return (
-    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <motion.div className="absolute -inset-y-[12%] inset-x-0 will-change-transform" style={{ y }}>
-        { }
-        <img
-          src={src}
-          alt=""
-          decoding="async"
-          draggable={false}
-          className="h-full w-full scale-110 object-cover"
-          style={{ opacity }}
-        />
-      </motion.div>
-      <div className={cn("absolute inset-0 bg-gradient-to-b", tint)} />
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(120% 90% at 50% 25%, transparent 45%, rgba(7,8,17,0.72) 100%)",
-        }}
-      />
-    </div>
-  );
-}
-
-/**
  * Scroll-drawn vertical line for the run-of-show timeline — height grows
  * with scroll progress through the section.
  */

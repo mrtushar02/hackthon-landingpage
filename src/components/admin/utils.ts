@@ -24,10 +24,20 @@ export async function apiFetch<T>(
 ): Promise<T> {
   let res: Response;
   try {
+    // Every admin request carries the demo session token so server routes can
+    // reject anonymous writes. Login itself has no token yet, which is fine —
+    // that endpoint deliberately remains public.
+    let token: string | null = null;
+    try {
+      token = window.localStorage.getItem(ADMIN_TOKEN_KEY);
+    } catch {
+      token = null;
+    }
     res = await fetch(url, {
       ...init,
       headers: {
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(init?.headers ?? {}),
       },
     });
@@ -43,6 +53,9 @@ export async function apiFetch<T>(
   }
 
   if (!res.ok || (data && data.ok === false)) {
+    if (res.status === 401 && !url.includes("/api/admin/login") && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("ix6-admin-unauthorized"));
+    }
     throw new Error(
       (data && data.error) || `Request failed (${res.status}) — try again.`
     );

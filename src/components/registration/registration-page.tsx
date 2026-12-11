@@ -37,6 +37,7 @@ import type {
   RegistrationRecord,
 } from "@/lib/contracts";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { cn } from "@/lib/utils";
 import {
   RegistrationSidebar,
@@ -247,6 +248,11 @@ function ReviewSection({
 /* ------------------------------------------------------------------ */
 
 export function RegistrationPage() {
+  const { state } = useSiteState();
+  const registrationOpen = state?.config.registrationOpen ?? true;
+  const activeTracks = tracks.filter(
+    (track) => state?.config.trackAvailability?.[track.id] ?? track.active
+  );
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<RegistrationFormData>(initialFormData);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -389,13 +395,20 @@ export function RegistrationPage() {
   };
 
   const selectedTrack = tracks.find((track) => track.id === formData.trackId);
-  const activeTracks = tracks.filter((track) => track.active);
+  const liveTrackStatements =
+    selectedTrack && state?.config.problemStatementsUnlocked
+      ? (state.config.problemStatements[selectedTrack.id] ?? []).map((s) => s.title)
+      : [];
+  const availableProblemStatements =
+    liveTrackStatements.length > 0
+      ? liveTrackStatements
+      : (selectedTrack?.problemStatements ?? []);
 
   /* ---------------------------- Success --------------------------- */
 
   if (registration) {
     return (
-      <div className="relative flex min-h-screen flex-col bg-midnight">
+      <div className="relative flex min-h-screen flex-col bg-midnight/50">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="ambient-orb -top-24 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/35" />
           <div className="ambient-orb bottom-0 right-1/4 size-[380px] bg-neon-pink/25" />
@@ -453,6 +466,35 @@ export function RegistrationPage() {
     );
   }
 
+  if (!registrationOpen) {
+    return (
+      <div className="relative flex min-h-screen flex-col bg-midnight/50">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="ambient-orb top-1/4 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/30" />
+        </div>
+        <main className="relative flex flex-1 items-center justify-center p-4">
+          <Card className="glass glass-sheen w-full max-w-lg rounded-3xl p-8 text-center">
+            <ButterflyMark size={64} glow={false} className="mx-auto" />
+            <h1 className="mt-5 font-display text-3xl font-black tracking-tight text-ivory">
+              REGISTRATIONS ARE CLOSED
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              The organizing desk has closed the registration window. Check the announcements
+              for updates, or head back to the experience while the next chapter is prepared.
+            </p>
+            <Button
+              onClick={() => navigate("home")}
+              className="mt-7 rounded-full bg-electric-purple px-6 text-white hover:bg-electric-purple/90"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Back to the experience
+            </Button>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
   const footer = (
     <div className="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
       <Button
@@ -478,7 +520,7 @@ export function RegistrationPage() {
   );
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-midnight">
+    <div className="relative flex min-h-screen flex-col bg-midnight/50">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="ambient-orb top-1/4 right-0 size-[420px] bg-electric-purple/35" />
         <div className="ambient-orb bottom-0 left-1/4 size-[360px] bg-neon-pink/25" />
@@ -941,7 +983,7 @@ export function RegistrationPage() {
                         />
                       </SelectTrigger>
                       <SelectContent>
-                        {selectedTrack?.problemStatements.map((statement) => (
+                        {availableProblemStatements.map((statement) => (
                           <SelectItem key={statement} value={statement}>
                             {statement}
                           </SelectItem>

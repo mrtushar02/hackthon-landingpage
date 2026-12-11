@@ -269,8 +269,11 @@ export const landmarks: Landmark[] = [
   },
 ];
 
-/** Vehicle spawn (Coastal GT parked near player spawn) */
-export const vehicleSpawn: [number, number, number] = [-596, 0, 388];
+/** Vehicle spawn — parked on the coastal highway, centred in the lane */
+const spawnPose = nearestRoadPose(-596, 388);
+export const vehicleSpawn: [number, number, number] = [spawnPose.x, 0, spawnPose.z];
+/** Heading (radians, atan2(x, z)) that lines the car up with the road */
+export const vehicleSpawnHeading = spawnPose.heading;
 
 /** Player spawn */
 export const playerSpawn: [number, number, number] = [-620, 0, 372];
@@ -322,6 +325,87 @@ export function districtAt(x: number, z: number): DistrictConfig {
     if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return d;
   }
   return districts[0];
+}
+
+/* ------------------------------------------------------------------ */
+/* Road geometry helpers (shared by the mesh builder and the physics)  */
+/* ------------------------------------------------------------------ */
+
+/** Height of the asphalt crown — the middle of the lane sits proud of the edges. */
+export const ROAD_CROWN = 0.09;
+/** Height of the asphalt at the kerb line. */
+export const ROAD_EDGE = 0.03;
+/** Raised kerb block that frames the carriageway. */
+export const CURB_HEIGHT = 0.17;
+export const CURB_WIDTH = 0.32;
+/** Gravel verge that slopes from the kerb back down to the ground. */
+export const SHOULDER_WIDTH = 1.7;
+
+export interface RoadPose {
+  x: number;
+  z: number;
+  /** direction of travel along the road: atan2(dx, dz) */
+  heading: number;
+  /** signed lateral offset from the centreline */
+  lateral: number;
+  halfWidth: number;
+  road: RoadSegment;
+}
+
+/** Closest point on the road network, with the lane frame at that point. */
+export function nearestRoadPose(x: number, z: number): RoadPose {
+  let best: RoadPose | null = null;
+  let bestD2 = Infinity;
+  for (const road of roads) {
+    for (let i = 0; i < road.points.length - 1; i++) {
+      const [x1, z1] = road.points[i];
+      const [x2, z2] = road.points[i + 1];
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len2 = dx * dx + dz * dz || 1;
+      const t = Math.min(1, Math.max(0, ((x - x1) * dx + (z - z1) * dz) / len2));
+      const px = x1 + dx * t;
+      const pz = z1 + dz * t;
+      const d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        const len = Math.sqrt(len2);
+        // signed lateral offset from the centreline
+        const lateral = ((x - px) * dz - (z - pz) * dx) / len;
+        best = {
+          x: px,
+          z: pz,
+          heading: Math.atan2(dx, dz),
+          lateral,
+          halfWidth: road.width / 2,
+          road,
+        };
+      }
+    }
+  }
+  return best ?? { x, z, heading: 0, lateral: 0, halfWidth: 6, road: roads[0] };
+}
+
+/**
+ * Height of the drivable surface at a point — the crowned asphalt, the kerb
+ * and the gravel verge, or the bare ground off the road. Vehicles and the
+ * protagonist ride on this so the road reads as a real raised surface.
+ */
+export function roadSurfaceHeight(x: number, z: number): number {
+  const pose = nearestRoadPose(x, z);
+  const d = Math.abs(pose.lateral);
+  const hw = pose.halfWidth;
+  const asphaltHalf = hw - CURB_WIDTH;
+  if (d <= asphaltHalf) {
+    const k = d / asphaltHalf;
+    return ROAD_EDGE + (ROAD_CROWN - ROAD_EDGE) * (1 - k * k);
+  }
+  if (d <= hw) return CURB_HEIGHT;
+  if (d <= hw + SHOULDER_WIDTH) {
+    const k = (d - hw) / SHOULDER_WIDTH;
+    return CURB_HEIGHT * 0.55 * (1 - k);
+  }
+  return 0;
 }
 
 export function fastTravelTargets(): DistrictConfig[] {

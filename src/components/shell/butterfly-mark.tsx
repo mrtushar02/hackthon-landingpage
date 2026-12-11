@@ -1,8 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Official butterfly X brand mark.
- * Uses the transparent PNG prepared from the supplied logo artwork.
+ * Shared InnovateX logo used across the site chrome and account flows.
  */
 export function ButterflyMark({
   size = 40,
@@ -15,9 +14,9 @@ export function ButterflyMark({
 }) {
   return (
     <img
-      src="/brand/butterfly-x.png"
-      alt="INNOVATEX butterfly X logo"
-      width={size}
+      src="/brand/innovatex-logo.png"
+      alt="INNOVATEX logo"
+      width={size * 1.5}
       height={size}
       className={cn(
         "object-contain select-none",

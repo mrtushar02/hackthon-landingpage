@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useRef, useState } from "react";
 import {
   Clock,
   Code2,
@@ -10,11 +9,16 @@ import {
   PartyPopper,
   Ticket,
   Trophy,
+  Volume2,
+  VolumeX,
   WandSparkles,
   type LucideIcon,
 } from "lucide-react";
-import { eventConfig, schedule } from "@/lib/content/event-data";
-import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn, useScrollDrawn } from "../shared";
+import { schedule as defaultSchedule } from "@/lib/content/event-data";
+import { useSiteState } from "@/lib/live/site-state-context";
+import { Eyebrow, Section, SectionContainer, SlideIn } from "../shared";
+import { RoadTrack, useRoadProgress } from "./run-of-show-road";
+import { roadAudio } from "@/lib/road-audio";
 import { cn } from "@/lib/utils";
 
 /** Phase icon per run-of-show row (matches the official six-phase format). */
@@ -22,17 +26,30 @@ const PHASE_ICONS: LucideIcon[] = [Ticket, WandSparkles, Flag, Code2, PartyPoppe
 
 /**
  * 02 / THE RUN OF SHOW — "Six phases. One weekend."
- * Mission-timeline: a sunset spine draws itself as you scroll while phase
- * cards zig-zag in from the left and right, each stamped with a ghost
- * phase number, exact time and a phase icon.
+ * A sunset highway draws itself as you scroll: the Mustang swings in from
+ * the right at phase 1, runs the lane past every phase card with exhaust
+ * rolling off the tail, then cuts left as the section closes at phase 6.
  */
 export function RunOfShow() {
+  const { state } = useSiteState();
+  const schedule = state?.config.schedule ?? defaultSchedule;
   const lineRef = useRef<HTMLDivElement>(null);
-  const draw = useScrollDrawn(lineRef);
+  const progress = useRoadProgress(lineRef);
+  const [soundOn, setSoundOn] = useState(true);
+  const liveFlags = useMemo(
+    () => schedule.map((item) => item.status === "LIVE"),
+    [schedule]
+  );
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    roadAudio.start();
+    roadAudio.setMuted(!next);
+  };
 
   return (
     <Section id="schedule" labelledBy="schedule-title" className="overflow-hidden">
-      <SectionBackdrop src="/images/region-bhubaneswar.webp" opacity={0.16} />
 
       <SectionContainer className="relative z-10">
         {/* Header */}
@@ -50,46 +67,37 @@ export function RunOfShow() {
           </SlideIn>
           <SlideIn direction="right" delay={0.1} className="lg:col-span-4">
             <div className="flex flex-col items-start gap-3 lg:items-end">
-              <span className="glass-chip rounded-full px-4 py-2 font-hud text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory/80">
-                {eventConfig.dates}
-              </span>
-              <span className="glass-chip rounded-full px-4 py-2 font-hud text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory/80">
-                {eventConfig.mode} · {eventConfig.venue}
-              </span>
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-pressed={soundOn}
+                className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-2 font-hud text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory/80 transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50"
+              >
+                {soundOn ? (
+                  <Volume2 className="size-3.5 text-gta-pink" aria-hidden />
+                ) : (
+                  <VolumeX className="size-3.5 text-ivory/50" aria-hidden />
+                )}
+                {soundOn ? "Engine sound on" : "Engine sound off"}
+              </button>
             </div>
           </SlideIn>
         </div>
 
         {/* Timeline */}
         <div ref={lineRef} className="relative mt-14">
-          {/* Spine — drawn by scroll progress */}
-          <div aria-hidden className="absolute inset-y-0 left-4 w-px bg-ivory/10 sm:left-1/2">
-            <motion.div
-              className="h-full w-full origin-top bg-gradient-to-b from-gta-orange via-neon-pink to-electric-purple"
-              style={{ scaleY: draw }}
-            />
-          </div>
+          {/* The road is drawn by scroll and the Mustang drives it */}
+          <RoadTrack targetRef={lineRef} progress={progress} liveFlags={liveFlags} />
 
-          <ol className="space-y-7">
+          <ol className="relative z-10 space-y-7 pb-28 pt-24">
             {schedule.map((item, i) => {
               const Icon = PHASE_ICONS[i % PHASE_ICONS.length];
               const fromLeft = i % 2 === 0;
               return (
                 <li key={item.id} className="relative">
-                  {/* Node on the spine */}
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute top-8 z-10 size-3 -translate-x-1/2 rounded-full border-2 border-midnight",
-                      item.status === "LIVE"
-                        ? "animate-pulse-soft bg-[#7ef29d]"
-                        : "bg-gradient-to-br from-sunset-orange to-neon-pink",
-                      "left-4 sm:left-1/2"
-                    )}
-                  />
                   <div
                     className={cn(
-                      "pl-12 sm:w-[calc(50%-2.75rem)] sm:pl-0",
+                      "pl-12 sm:w-[calc(50%-3.25rem)] sm:pl-0",
                       fromLeft ? "sm:mr-auto" : "sm:ml-auto"
                     )}
                   >
@@ -98,12 +106,16 @@ export function RunOfShow() {
                       delay={0.05}
                       tilt={fromLeft ? -1 : 1}
                     >
+                      {/* From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+                          MIT License, Copyright (c) dylanharriscameron (Dylan) */}
                       <article
                         className={cn(
-                          "glass relative overflow-hidden rounded-3xl p-5 sm:p-6",
+                          "glass uiverse-mole-card relative overflow-hidden rounded-3xl p-5 sm:p-6",
                           item.status === "LIVE" && "glass-lg glass-sheen"
                         )}
                       >
+                        <div className="uiverse-mole-bg" aria-hidden="true" />
+                        <div className="uiverse-mole-blob" aria-hidden="true" />
                         {/* Ghost phase number */}
                         <span
                           aria-hidden
@@ -122,7 +134,7 @@ export function RunOfShow() {
                           >
                             <Icon className="size-4" aria-hidden />
                           </span>
-                          <span className="font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory/45">
+                          <span className="font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory/80">
                             PHASE {String(i + 1).padStart(2, "0")}
                           </span>
                           {item.status === "LIVE" && (
@@ -139,12 +151,12 @@ export function RunOfShow() {
                         <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-ivory sm:text-xl">
                           {item.activity}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-ivory/60">
+                        <p className="mt-2 text-sm leading-relaxed text-ivory/80">
                           {item.description}
                         </p>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ivory/10 pt-4 font-hud text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory/50">
-                          <span className="inline-flex items-center gap-1.5 text-ivory/70">
+                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ivory/10 pt-4 font-hud text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory/80">
+                          <span className="inline-flex items-center gap-1.5 text-ivory/85">
                             <Clock className="size-3.5" aria-hidden />
                             {item.day}
                             {item.startTime !== "—" && ` · ${item.startTime}`}

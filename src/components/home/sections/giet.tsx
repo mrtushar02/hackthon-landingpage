@@ -1,25 +1,17 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { eventConfig } from "@/lib/content/event-data";
-import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn, TiltCard } from "../shared";
+import FruitStickerFooter from "@/components/ui/fruit-sticker-footer";
+import { Eyebrow, Section, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 /**
  * THE HOME BASE — campus photograph flying in from the left under
  * parallax glass, venue intro gliding in from the right, with a
  * full-bleed campus skyline breathing behind the section.
  */
-const FACT_CHIPS: string[] = [
-  eventConfig.dates.toUpperCase().replace("MARCH", "MAR"),
-  eventConfig.capacity.toUpperCase(),
-  "30-HOUR BUILD",
-  eventConfig.fee.toUpperCase(),
-];
-
 export function Giet() {
   return (
     <Section id="giet" labelledBy="giet-title" className="overflow-hidden">
-      <SectionBackdrop src="/images/region-campus.webp" opacity={0.22} />
 
       <SectionContainer className="relative z-10">
         <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -30,8 +22,8 @@ export function Giet() {
               <div className="relative overflow-hidden rounded-[1.7rem]">
                 { }
                 <img
-                  src="/images/giet-campus.webp"
-                  alt="GIET campus at dusk"
+                  src="/images/giet-campus-home.webp"
+                  alt="GIET campus at sunset with the illuminated fountain"
                   loading="lazy"
                   decoding="async"
                   className="h-[320px] w-full object-cover sm:h-[420px]"
@@ -41,16 +33,6 @@ export function Giet() {
                   aria-hidden
                   className="absolute inset-0 bg-gradient-to-t from-midnight/80 via-transparent to-midnight/20"
                 />
-                <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
-                  {FACT_CHIPS.map((chip) => (
-                    <span
-                      key={chip}
-                      className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory/85"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
               </div>
             </div>
             </TiltCard>
@@ -58,23 +40,29 @@ export function Giet() {
 
           {/* Right — venue intro */}
           <SlideIn direction="right" delay={0.12} distance={110} className="lg:col-span-6">
-            <Eyebrow index="10" label="The Home Base" />
-            <h2
-              id="giet-title"
-              className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
-            >
-              MEET US AT
-              <br />
-              <span className="text-gradient-brand">GIET.</span>
-            </h2>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-ivory/65">
-              Gandhi Institute for Education and Technology, Baniatangi — the real-world home
-              of InnovateX 6.0.
-            </p>
-            <span className="glass-chip mt-6 inline-flex rounded-full px-4 py-2 font-hud text-[10px] font-semibold tracking-[0.26em] text-cyan-brand">
-              BHUBANESWAR · ODISHA · INDIA
-            </span>
-            <div className="mt-8">
+            <Eyebrow index="11" label="The Home Base" />
+            <FruitStickerFooter
+              className="home-base-fruit"
+              headingId="giet-title"
+              headline="MEET US AT"
+              farewells={["GIET."]}
+              lines={[
+                "Gandhi Institute for Education and Technology, Baniatangi — the real-world home of InnovateX 6.0.",
+              ]}
+              stickers={[]}
+              accent="#ff9b58"
+              ink="#f2f0ea"
+              muted="rgba(242, 240, 234, 0.8)"
+              background="transparent"
+              fontSans="var(--font-display), sans-serif"
+              height="auto"
+              showContact={false}
+              showBar={false}
+            />
+            <div className="-mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <span className="glass-chip inline-flex rounded-full px-4 py-2 font-hud text-[10px] font-semibold tracking-[0.26em] text-cyan-brand">
+                BHUBANESWAR · ODISHA · INDIA
+              </span>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=GIET+Baniatangi"
                 target="_blank"

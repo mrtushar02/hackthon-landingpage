@@ -396,10 +396,6 @@ export function GietCampus() {
   const glassTex = useMemo(() => makeGlassFacadeTexture(), []);
   const bannerTex = useMemo(() => makeBannerTexture(), []);
   const gateTex = useMemo(() => makeGateTexture("GIET — INNOVATION CAMPUS"), []);
-  const sponsorTexA = useMemo(
-    () => makeSignTexture("SPONSOR", "#101527", "#42c9de"),
-    []
-  );
   const regSignTex = useMemo(
     () => makeSignTexture("REGISTRATION", "#3a1660", "#f4efe4"),
     []
@@ -534,14 +530,6 @@ export function GietCampus() {
             <meshStandardMaterial map={bannerTex} side={THREE.DoubleSide} emissive="#923df2" emissiveIntensity={0.3} emissiveMap={bannerTex} />
           </mesh>
         </group>
-      ))}
-
-      {/* sponsor display boards */}
-      {[-18, -6, 6, 18].map((x, i) => (
-        <mesh key={i} position={[880 + x, 1.6, 396]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[8, 3.2]} />
-          <meshStandardMaterial map={sponsorTexA} side={THREE.DoubleSide} />
-        </mesh>
       ))}
 
       {/* project exhibition tents */}

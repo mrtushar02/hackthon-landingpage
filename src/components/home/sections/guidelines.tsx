@@ -18,7 +18,7 @@ import {
   submissionProcess,
   type GuidelineCard,
 } from "@/lib/content/event-data";
-import { Eyebrow, Section, SectionBackdrop, SectionContainer, SlideIn, TiltCard } from "../shared";
+import { Eyebrow, Section, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 const GUIDELINE_ICONS: Record<string, LucideIcon> = {
   users: Users,
@@ -41,7 +41,7 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
       className="h-full"
     >
       <TiltCard className="h-full" max={5}>
-      <article className="glass glass-sheen group relative flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-ivory/[0.06]">
+      <article className="solid-card glass-sheen uiverse-guideline-card group relative flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1">
         <span
           aria-hidden
           className="num-outline absolute right-5 top-4 font-display text-3xl font-black opacity-60"
@@ -55,13 +55,13 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
           >
             <Icon className="size-5" aria-hidden />
           </span>
-          <h3 className="font-display text-lg font-black tracking-tight text-ivory">
+          <h3 className="uiverse-guideline-inner-text font-display text-lg font-black tracking-tight">
             {card.title}
           </h3>
         </div>
         <ul className="mt-5 space-y-3">
           {card.items.map((item) => (
-            <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65">
+            <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/95">
               <span
                 aria-hidden
                 className="mt-[0.45rem] size-1.5 shrink-0 rounded-full"
@@ -95,7 +95,6 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
 export function Guidelines() {
   return (
     <Section id="guidelines" labelledBy="guidelines-title" className="overflow-hidden">
-      <SectionBackdrop src="/images/about-odisha.webp" opacity={0.18} />
 
       <SectionContainer className="relative z-10">
         <span
@@ -117,11 +116,11 @@ export function Guidelines() {
             </h2>
           </SlideIn>
           <SlideIn direction="right" delay={0.1} className="lg:col-span-5">
-            <p className="max-w-sm text-base leading-relaxed text-ivory/65 lg:ml-auto">
+            <p className="max-w-sm text-base leading-relaxed text-ivory/85 lg:ml-auto">
               Everything you need to know to make the most of InnovateX 6.0.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5 lg:justify-end">
-              <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/70">
+              <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/80">
                 Official ruleset
               </span>
               <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-sunset-orange">
@@ -140,13 +139,13 @@ export function Guidelines() {
 
         {/* Submission & resources */}
         <SlideIn direction="up" delay={0.1}>
-          <div className="glass-lg mt-12 grid gap-10 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-2">
+          <div className="solid-card uiverse-guideline-card mt-12 grid gap-10 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-2">
             <div>
               <div className="flex items-center gap-3">
                 <span className="glass-chip flex size-10 items-center justify-center rounded-2xl text-sunset-orange">
                   <CloudUpload className="size-5" aria-hidden />
                 </span>
-                <h3 className="font-display text-xl font-black tracking-tight text-ivory">
+                <h3 className="uiverse-guideline-inner-text font-display text-xl font-black tracking-tight">
                   Submission Process
                 </h3>
               </div>
@@ -154,7 +153,7 @@ export function Guidelines() {
                 {submissionProcess.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65"
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/95"
                   >
                     <span
                       aria-hidden
@@ -170,7 +169,7 @@ export function Guidelines() {
                 <span className="glass-chip flex size-10 items-center justify-center rounded-2xl text-neon-pink">
                   <LifeBuoy className="size-5" aria-hidden />
                 </span>
-                <h3 className="font-display text-xl font-black tracking-tight text-ivory">
+                <h3 className="uiverse-guideline-inner-text font-display text-xl font-black tracking-tight">
                   Helpful Resources
                 </h3>
               </div>
@@ -178,7 +177,7 @@ export function Guidelines() {
                 {helpfulResources.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/65"
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/95"
                   >
                     <span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-neon-pink" />
                     {item}
@@ -186,7 +185,7 @@ export function Guidelines() {
                 ))}
               </ul>
             </div>
-            <p className="flex items-center gap-2 font-hud text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory/40 lg:col-span-2">
+            <p className="flex items-center gap-2 font-hud text-[11px] font-semibold uppercase tracking-[0.26em] text-ivory/90 lg:col-span-2">
               <Wrench className="size-3.5" aria-hidden />
               Final submission details are announced at the opening ceremony.
             </p>

@@ -5,7 +5,10 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { Gamepad2 } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { ShatterType } from "@/components/ui/shatter-type";
+import { StrokeReveal } from "@/components/ui/stroke-reveal";
+import { GradientText } from "@/components/ui/gradient-text";
 import { EASE } from "../shared";
 
 const container = {
@@ -21,22 +24,63 @@ const item = {
 const HERO_TITLE_CLASS =
   "hero-title-shadow font-display font-black leading-[0.92] tracking-tight text-ivory";
 
+const HERO_TITLE_STYLE = { fontSize: "clamp(3.5rem, 9vw, 8rem)" };
+
 /**
- * Cinematic hero — full-bleed coastal dusk artwork with a slow Ken-Burns
- * drift and scroll parallax into the page background. The INNOVATEX 6.0
- * headline is cut into liquid-glass shards (ShatterType): it assembles on
- * load, cracks under the cursor and shatters on click.
+ * The four colours from the React Bits example. White is repeated and placed
+ * first — in `flow` mode the first blob is the topmost layer — so ivory stays
+ * the primary colour and rose / indigo / violet only drift through as accents.
+ */
+const WORDMARK_COLORS = [
+  "#ffffff",
+  "#ffffff",
+  "#f43f5e",
+  "#ffffff",
+  "#6366f1",
+  "#ffffff",
+  "#a855f7",
+  "#ffffff",
+];
+
+/**
+ * The wordmark markup. Kept as one constant so the outline copy drawn by
+ * StrokeReveal and the shards cut by ShatterType are the same nodes.
+ */
+const HEADLINE = (
+  <>
+    <GradientText
+      className="gradient-text--block"
+      colors={WORDMARK_COLORS}
+      variant="flow"
+      animationSpeed={9}
+      scale={2}
+      angle={90}
+    >
+      <span className="block">
+        <span className="hero-wordmark-initial">𝙸</span>
+        <span className="hero-wordmark-math">NNOVATE</span>
+        <span className="hero-wordmark-math hero-wordmark-x">X</span>
+      </span>
+    </GradientText>
+    <span className="text-gradient-pink-blue block">6.0</span>
+  </>
+);
+
+/**
+ * Cinematic hero — the full-viewport frame-sequence background lives in
+ * Shell and is driven by document scroll position. This section only adds
+ * the graded overlays, content motion, and the shatter-glass headline.
  */
 export function Hero() {
+  const { state } = useSiteState();
+  const registrationOpen = state?.config.registrationOpen ?? eventConfig.registrationOpen;
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "20%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.02, 1.08]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.15]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], reduce ? [1, 1] : [1, 0.15]);
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "12%"]);
 
   return (
@@ -45,24 +89,14 @@ export function Hero() {
       aria-label="INNOVATEX 6.0 — open world hackathon"
       className="vignette relative flex min-h-screen flex-col overflow-hidden"
     >
-      {/* Parallax backdrop */}
-      <motion.div aria-hidden className="absolute inset-0" style={{ y: bgY, scale: bgScale }}>
-        <img
-          src="/images/hero-bg.png"
-          alt=""
-          className="h-full w-full object-cover"
-          draggable={false}
-        />
-      </motion.div>
-
-      {/* Cinematic grade: blend top and bottom into the page background */}
+      {/* Cinematic grade over the persistent Shell video. */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-midnight/80 via-midnight/15 to-midnight"
+        className="absolute inset-0 bg-gradient-to-b from-midnight/60 via-midnight/10 to-midnight/75"
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-r from-midnight/70 via-transparent to-midnight/30"
+        className="absolute inset-0 bg-gradient-to-r from-midnight/50 via-transparent to-midnight/25"
       />
 
       {/* Floating liquid-glass shards — ambient 3D dressing */}
@@ -105,15 +139,30 @@ export function Hero() {
           </motion.div>
 
           <motion.div variants={item} className="mt-6">
-            <h1 className="sr-only">InnovateX 6.0 — the open world hackathon at GIET, Baniatangi, Odisha</h1>
+            <h1 className="sr-only">INNOVATEX 6.0 — the open world hackathon at GIET, Baniatangi, Odisha</h1>
             <ShatterType
-              shardCount={12}
+              shardCount={16}
               className={HERO_TITLE_CLASS}
               textClassName={HERO_TITLE_CLASS}
-              textStyle={{ fontSize: "clamp(3.5rem, 9vw, 8rem)" }}
+              textStyle={HERO_TITLE_STYLE}
+              bleedX="0.5em"
+              bleedY="0.2em"
+              intro={false}
             >
-              <span className="block">INNOVATEX</span>
-              <span className="text-gradient-pink-blue block">6.0</span>
+              <StrokeReveal
+                strokeColor="#ff9b58"
+                strokeWidth={1.6}
+                drawDuration={1.1}
+                fillDelay={0.15}
+                stagger={0.05}
+                ease="power2.out"
+                trigger="mount"
+                fillMode="wipe"
+                wipeFrom="left"
+                delay={0.35}
+              >
+                {HEADLINE}
+              </StrokeReveal>
             </ShatterType>
           </motion.div>
 
@@ -131,14 +180,14 @@ export function Hero() {
               className="group inline-flex items-center gap-2.5 rounded-full bg-ivory px-7 py-3.5 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
             >
               <Gamepad2 className="size-[18px] transition group-hover:scale-110" aria-hidden />
-              Enter the open world
+              Enter the innovate world
             </button>
             <button
               type="button"
               onClick={() => navigate("register")}
               className="glass-chip inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-ivory transition hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50"
             >
-              Register now
+              {registrationOpen ? "Register now" : "Registration closed"}
             </button>
           </motion.div>
         </motion.div>

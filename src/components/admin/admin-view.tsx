@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { JSX } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -12,8 +12,10 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  Radio,
   Route,
   Settings,
+  Trophy,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +42,8 @@ import { ScheduleTab } from "./tabs/schedule-tab";
 import { AnnouncementsTab } from "./tabs/announcements-tab";
 import { SponsorsTab } from "./tabs/sponsors-tab";
 import { SettingsTab } from "./tabs/settings-tab";
+import { LiveControlsTab } from "./tabs/live-controls-tab";
+import { ResultsTab } from "./tabs/results-tab";
 
 /* ------------------------------------------------------------------ */
 /* Navigation model                                                    */
@@ -53,6 +57,8 @@ type AdminTab =
   | "schedule"
   | "announcements"
   | "sponsors"
+  | "results"
+  | "live"
   | "settings";
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: LucideIcon }[] = [
@@ -63,6 +69,8 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: LucideIcon }[] = [
   { id: "schedule", label: "Schedule", icon: CalendarDays },
   { id: "announcements", label: "Announcements", icon: Megaphone },
   { id: "sponsors", label: "Sponsors", icon: Handshake },
+  { id: "results", label: "Results", icon: Trophy },
+  { id: "live", label: "Live controls", icon: Radio },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -74,6 +82,8 @@ const TAB_CONTENT: Record<AdminTab, () => JSX.Element> = {
   schedule: () => <ScheduleTab />,
   announcements: () => <AnnouncementsTab />,
   sponsors: () => <SponsorsTab />,
+  results: () => <ResultsTab />,
+  live: () => <LiveControlsTab />,
   settings: () => <SettingsTab />,
 };
 
@@ -147,12 +157,32 @@ export function AdminView() {
     ? (route.sub as AdminTab)
     : "overview";
 
+  useEffect(() => {
+    const onUnauthorized = () => {
+      try {
+        window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+      } catch {
+        // ignore storage failure
+      }
+      setToken(null);
+      toast.error("Admin session expired — please sign in again.");
+    };
+    window.addEventListener("ix6-admin-unauthorized", onUnauthorized);
+    return () => window.removeEventListener("ix6-admin-unauthorized", onUnauthorized);
+  }, []);
+
   function goTab(next: AdminTab) {
     setMenuOpen(false);
     navigate("admin", next);
   }
 
   function handleLogout() {
+    if (token) {
+      void fetch("/api/admin/login", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
     try {
       window.localStorage.removeItem(ADMIN_TOKEN_KEY);
     } catch {
@@ -185,7 +215,7 @@ export function AdminView() {
   const TabContent = TAB_CONTENT[tab];
 
   return (
-    <div className="min-h-screen bg-midnight text-ivory">
+    <div className="min-h-screen bg-midnight/50 text-ivory">
       {/* Desktop sidebar */}
       <aside className="glass-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/8 lg:flex">
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/8 px-5">

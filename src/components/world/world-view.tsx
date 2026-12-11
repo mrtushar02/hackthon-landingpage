@@ -164,6 +164,7 @@ export function WorldView() {
     (window as unknown as Record<string, unknown>).__ixRuntime = runtime;
     (window as unknown as Record<string, unknown>).__ixInput = input;
     (window as unknown as Record<string, unknown>).__ixStore = useGameStore;
+    (window as unknown as Record<string, unknown>).__ixAudio = audio;
     return () => {
       detachInput();
       audio.stopEngine();
@@ -357,16 +358,6 @@ function WorldLoading({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div className="absolute inset-0 bg-midnight overflow-hidden">
-      {/* cinematic backdrop */}
-      <div
-        className="absolute inset-0 opacity-45"
-        style={{
-          backgroundImage: "url(/images/hero-bg.png)",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          filter: "saturate(0.85)",
-        }}
-      />
       <div className="absolute inset-0 bg-gradient-to-b from-midnight/70 via-midnight/55 to-midnight" />
 
       {/* soft ambient light — no neon */}

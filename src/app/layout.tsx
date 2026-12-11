@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     "webgl game",
   ],
   icons: {
-    icon: "/brand/butterfly-x.png",
+    icon: "/brand/innovatex-logo.png",
   },
   openGraph: {
     title: "INNOVATEX 6.0 — THE NEXT FRONTIER",
@@ -62,9 +62,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="dark">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className="dark"
+      style={{ position: "relative" }}
+    >
       <body
-        className={`${inter.variable} ${archivo.variable} ${rajdhani.variable} ${dancing.variable} ${geistMono.variable} font-sans antialiased bg-midnight text-ivory`}
+        className={`${inter.variable} ${archivo.variable} ${rajdhani.variable} ${dancing.variable} ${geistMono.variable} font-sans antialiased text-ivory`}
       >
         {children}
         <Toaster />

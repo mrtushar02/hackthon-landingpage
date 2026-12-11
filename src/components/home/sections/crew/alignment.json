@@ -1,0 +1,327 @@
+{
+  "Subhankar Gaen": {
+    "width": 530,
+    "height": 1521,
+    "visibleBounds": {
+      "left": 238,
+      "top": 9,
+      "right": 767,
+      "bottom": 1529
+    },
+    "footAnchorX": 0.44150943396226416,
+    "footAnchorY": 0.9986850756081526,
+    "feet": [
+      {
+        "x": 0.12547169811320755,
+        "y": 0.9855358316896778
+      },
+      {
+        "x": 0.7575471698113208,
+        "y": 0.9986850756081526
+      }
+    ],
+    "visualHeight": 1521,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Chandan Dash": {
+    "width": 464,
+    "height": 1521,
+    "visibleBounds": {
+      "left": 266,
+      "top": 10,
+      "right": 729,
+      "bottom": 1530
+    },
+    "footAnchorX": 0.4989224137931034,
+    "footAnchorY": 0.9986850756081526,
+    "feet": [
+      {
+        "x": 0.09913793103448276,
+        "y": 0.9967126890203813
+      },
+      {
+        "x": 0.8987068965517241,
+        "y": 0.9986850756081526
+      }
+    ],
+    "visualHeight": 1521,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Bibhudutta Mohanty": {
+    "width": 535,
+    "height": 1514,
+    "visibleBounds": {
+      "left": 244,
+      "top": 18,
+      "right": 778,
+      "bottom": 1531
+    },
+    "footAnchorX": 0.4130841121495327,
+    "footAnchorY": 0.9986789960369881,
+    "feet": [
+      {
+        "x": 0.14672897196261683,
+        "y": 0.9986789960369881
+      },
+      {
+        "x": 0.6794392523364486,
+        "y": 0.9907529722589168
+      }
+    ],
+    "visualHeight": 1514,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Subham Pradhan": {
+    "width": 503,
+    "height": 1518,
+    "visibleBounds": {
+      "left": 234,
+      "top": 13,
+      "right": 736,
+      "bottom": 1530
+    },
+    "footAnchorX": 0.5501988071570576,
+    "footAnchorY": 0.9986824769433466,
+    "feet": [
+      {
+        "x": 0.2813121272365805,
+        "y": 0.9986824769433466
+      },
+      {
+        "x": 0.8190854870775348,
+        "y": 0.9934123847167325
+      }
+    ],
+    "visualHeight": 1518,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Dibya Prasad Mohanty": {
+    "width": 547,
+    "height": 1525,
+    "visibleBounds": {
+      "left": 214,
+      "top": 6,
+      "right": 760,
+      "bottom": 1530
+    },
+    "footAnchorX": 0.5539305301645339,
+    "footAnchorY": 0.9986885245901639,
+    "feet": [
+      {
+        "x": 0.25594149908592323,
+        "y": 0.9986885245901639
+      },
+      {
+        "x": 0.8519195612431444,
+        "y": 0.9895081967213115
+      }
+    ],
+    "visualHeight": 1525,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Durga Prasad Behera": {
+    "width": 509,
+    "height": 1521,
+    "visibleBounds": {
+      "left": 236,
+      "top": 7,
+      "right": 744,
+      "bottom": 1527
+    },
+    "footAnchorX": 0.518172888015717,
+    "footAnchorY": 0.9986850756081526,
+    "feet": [
+      {
+        "x": 0.21021611001964635,
+        "y": 0.9986850756081526
+      },
+      {
+        "x": 0.8261296660117878,
+        "y": 0.9953977646285339
+      }
+    ],
+    "visualHeight": 1521,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Tushar Ranjan biswal": {
+    "width": 395,
+    "height": 1526,
+    "visibleBounds": {
+      "left": 315,
+      "top": 10,
+      "right": 709,
+      "bottom": 1535
+    },
+    "footAnchorX": 0.4582278481012658,
+    "footAnchorY": 0.9986893840104849,
+    "feet": [
+      {
+        "x": 0.10253164556962026,
+        "y": 0.9986893840104849
+      },
+      {
+        "x": 0.8139240506329114,
+        "y": 0.9921363040629095
+      }
+    ],
+    "visualHeight": 1526,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Smruti Ranjan Behera": {
+    "width": 460,
+    "height": 1514,
+    "visibleBounds": {
+      "left": 267,
+      "top": 14,
+      "right": 726,
+      "bottom": 1527
+    },
+    "footAnchorX": 0.5478260869565217,
+    "footAnchorY": 0.9986789960369881,
+    "feet": [
+      {
+        "x": 0.24021739130434783,
+        "y": 0.9933949801849405
+      },
+      {
+        "x": 0.8554347826086957,
+        "y": 0.9986789960369881
+      }
+    ],
+    "visualHeight": 1514,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Amit Kumar Sahoo": {
+    "width": 436,
+    "height": 1517,
+    "visibleBounds": {
+      "left": 274,
+      "top": 11,
+      "right": 709,
+      "bottom": 1527
+    },
+    "footAnchorX": 0.49827981651376146,
+    "footAnchorY": 0.998681608437706,
+    "feet": [
+      {
+        "x": 0.1628440366972477,
+        "y": 0.988134475939354
+      },
+      {
+        "x": 0.8337155963302753,
+        "y": 0.998681608437706
+      }
+    ],
+    "visualHeight": 1517,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Asmit Kumar Pattnayak": {
+    "width": 474,
+    "height": 1513,
+    "visibleBounds": {
+      "left": 283,
+      "top": 13,
+      "right": 756,
+      "bottom": 1525
+    },
+    "footAnchorX": 0.36445147679324896,
+    "footAnchorY": 0.998678122934567,
+    "feet": [
+      {
+        "x": 0.08227848101265822,
+        "y": 0.9887640449438202
+      },
+      {
+        "x": 0.6466244725738397,
+        "y": 0.998678122934567
+      }
+    ],
+    "visualHeight": 1513,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Harapriya Behera": {
+    "width": 538,
+    "height": 1478,
+    "visibleBounds": {
+      "left": 264,
+      "top": 33,
+      "right": 801,
+      "bottom": 1510
+    },
+    "footAnchorX": 0.42239776951672864,
+    "footAnchorY": 0.9979702300405954,
+    "feet": [
+      {
+        "x": 0.3447955390334573,
+        "y": 0.9979702300405954
+      },
+      {
+        "x": 0.5,
+        "y": 0.9621109607577808
+      }
+    ],
+    "visualHeight": 1478,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Lipika Jena": {
+    "width": 453,
+    "height": 1514,
+    "visibleBounds": {
+      "left": 289,
+      "top": 18,
+      "right": 741,
+      "bottom": 1531
+    },
+    "footAnchorX": 0.4624724061810155,
+    "footAnchorY": 0.9966974900924703,
+    "feet": [
+      {
+        "x": 0.423841059602649,
+        "y": 0.9966974900924703
+      },
+      {
+        "x": 0.5011037527593819,
+        "y": 0.9927344782034346
+      }
+    ],
+    "visualHeight": 1514,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  },
+  "Bibhu Prasad Panda": {
+    "width": 489,
+    "height": 1490,
+    "visibleBounds": {
+      "left": 261,
+      "top": 22,
+      "right": 749,
+      "bottom": 1511
+    },
+    "footAnchorX": 0.49580777096114514,
+    "footAnchorY": 0.9979865771812081,
+    "feet": [
+      {
+        "x": 0.1889570552147239,
+        "y": 0.9979865771812081
+      },
+      {
+        "x": 0.8026584867075665,
+        "y": 0.9959731543624161
+      }
+    ],
+    "visualHeight": 1490,
+    "scaleCorrection": 1,
+    "verticalOffset": 0
+  }
+}

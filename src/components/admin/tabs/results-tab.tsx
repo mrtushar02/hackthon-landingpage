@@ -1,0 +1,560 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  CheckCircle2,
+  ImagePlus,
+  Lock,
+  Save,
+  Sparkles,
+  Trash2,
+  Trophy,
+  UploadCloud,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useSiteState, broadcastSiteChange } from "@/lib/live/site-state-context";
+import type { ResultsStatus } from "@/types/awards";
+import { useRegistrationsData } from "../hooks";
+import { apiFetch, errorMessage } from "../utils";
+import { PageHeader } from "../page-header";
+
+const RANKS = [1, 2, 3] as const;
+const RANK_NAMES: Record<number, string> = {
+  1: "Champion",
+  2: "1st Runners Up",
+  3: "2nd Runners Up",
+};
+
+interface MemberRow {
+  name: string;
+  role: string;
+}
+
+interface AdminWinnerRecord {
+  id: string;
+  rank: number;
+  teamName: string;
+  project: string;
+  themeId: string;
+  score: number;
+  prizeAmount: number | null;
+  members: { id?: string; name: string; role: string }[];
+  blurb: string;
+  projectUrl: string;
+  photos: { id: string; src: string; alt: string; caption?: string }[];
+}
+
+function readFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? "");
+      resolve(result.replace(/^data:[^;]+;base64,/, ""));
+    };
+    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+export function ResultsTab() {
+  const { state, refresh } = useSiteState();
+  const { registrations } = useRegistrationsData();
+  const [adminWinners, setAdminWinners] = useState<AdminWinnerRecord[]>([]);
+  const [rank, setRank] = useState<number>(1);
+  const [teamName, setTeamName] = useState("");
+  const [project, setProject] = useState("");
+  const [themeId, setThemeId] = useState("");
+  const [score, setScore] = useState("");
+  const [amount, setAmount] = useState("");
+  const [blurb, setBlurb] = useState("");
+  const [projectUrl, setProjectUrl] = useState("");
+  const [members, setMembers] = useState<MemberRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [hydratedRank, setHydratedRank] = useState<number | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const themes = state?.awards.themes ?? [];
+  const resultsStatus = state?.config.resultsStatus ?? "pre-event";
+
+  const loadWinners = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ ok: boolean; winners: AdminWinnerRecord[] }>(
+        "/api/site/winners"
+      );
+      setAdminWinners(res.winners);
+      return res.winners;
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const populateForm = useCallback(
+    (nextRank: number, list: AdminWinnerRecord[]) => {
+      const record = list.find((w) => w.rank === nextRank);
+      const award = state?.awards.awards.find((item) => item.rank === nextRank);
+      setTeamName(record?.teamName ?? "");
+      setProject(record?.project ?? "");
+      setThemeId(record?.themeId ?? themes[0]?.id ?? "open-innovation");
+      setScore(record ? String(record.score) : "");
+      setAmount(
+        record?.prizeAmount != null
+          ? String(record.prizeAmount)
+          : award?.amount != null
+            ? String(award.amount)
+            : ""
+      );
+      setBlurb(record?.blurb ?? "");
+      setProjectUrl(record?.projectUrl ?? "");
+      setMembers(
+        record?.members.map((m) => ({ name: m.name, role: m.role })) ?? []
+      );
+    },
+    [state?.awards.awards, themes]
+  );
+
+  useEffect(() => {
+    void loadWinners().then((list) => {
+      if (hydratedRank === null) {
+        populateForm(rank, list);
+        setHydratedRank(rank);
+      }
+    });
+  }, [loadWinners, state?.version]);
+
+  const winner = useMemo(
+    () => adminWinners.find((w) => w.rank === rank) ?? null,
+    [adminWinners, rank]
+  );
+  const photos = winner?.photos ?? [];
+
+  function chooseRank(next: number) {
+    setRank(next);
+    setHydratedRank(next);
+    populateForm(next, adminWinners);
+  }
+
+  function autofillFromRegistration(regId: string) {
+    if (!regId || !registrations) return;
+    const reg = registrations.find((r) => r.id === regId);
+    if (!reg) return;
+    setTeamName(reg.teamName);
+    setThemeId(reg.trackId);
+    if (!project && reg.problemStatement) {
+      setProject(reg.problemStatement.slice(0, 80));
+    }
+    setMembers(
+      reg.members.map((m) => ({
+        name: m.name,
+        role: m.isLeader ? "Team Leader" : "Member",
+      }))
+    );
+    toast.message(`Loaded team "${reg.teamName}" into the form.`);
+  }
+
+  async function updateResultsStatus(status: ResultsStatus) {
+    setLoading(true);
+    try {
+      await apiFetch("/api/site", {
+        method: "PATCH",
+        body: JSON.stringify({ resultsStatus: status }),
+      });
+      broadcastSiteChange();
+      await refresh();
+      toast.success(
+        status === "published"
+          ? "Winners declared live on the public stage!"
+          : `Results status set to ${status}.`
+      );
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not update results status."));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function saveWinner(andPublish = false) {
+    setLoading(true);
+    try {
+      await apiFetch("/api/site/winners", {
+        method: "POST",
+        body: JSON.stringify({
+          rank,
+          teamName,
+          project,
+          themeId: themeId || themes[0]?.id || "open-innovation",
+          score: Number(score) || 0,
+          prizeAmount: amount ? Number(amount) : null,
+          blurb,
+          projectUrl,
+          members: members.filter((member) => member.name.trim()),
+        }),
+      });
+      if (andPublish && resultsStatus !== "published") {
+        await apiFetch("/api/site", {
+          method: "PATCH",
+          body: JSON.stringify({ resultsStatus: "published" }),
+        });
+      }
+      broadcastSiteChange();
+      await Promise.all([refresh(), loadWinners()]);
+      toast.success(
+        andPublish
+          ? `${RANK_NAMES[rank]} saved and declared live!`
+          : `${RANK_NAMES[rank]} saved.`
+      );
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not save the winner."));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function uploadPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!winner) {
+      toast.error("Save this winner before uploading photos.");
+      event.target.value = "";
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await readFile(file);
+      await apiFetch("/api/site/photos", {
+        method: "POST",
+        body: JSON.stringify({
+          rank,
+          name: file.name,
+          mimeType: file.type,
+          data,
+          alt: `${teamName || "Winning team"} gallery photo`,
+        }),
+      });
+      broadcastSiteChange();
+      await Promise.all([refresh(), loadWinners()]);
+      toast.success("Photo added to the team gallery.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not upload the photo."));
+    } finally {
+      setLoading(false);
+      event.target.value = "";
+    }
+  }
+
+  async function removePhoto(id: string) {
+    try {
+      await apiFetch(`/api/site/photos?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      broadcastSiteChange();
+      await Promise.all([refresh(), loadWinners()]);
+      toast.success("Photo removed.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not remove the photo."));
+    }
+  }
+
+  async function removeWinner() {
+    try {
+      await apiFetch(`/api/site/winners?rank=${rank}`, { method: "DELETE" });
+      broadcastSiteChange();
+      const updated = await loadWinners();
+      await refresh();
+      populateForm(rank, updated);
+      toast.success(`${RANK_NAMES[rank]} cleared.`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not clear the winner."));
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Results desk"
+        title="Winners & galleries"
+        description="Declare winning teams, names, scores and photos. Everything appears on the public winners stage immediately once published."
+      />
+
+      {/* Live Publication Bar */}
+      <section className="glass rounded-2xl p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="glass-chip flex size-10 shrink-0 items-center justify-center rounded-xl">
+              {resultsStatus === "published" ? (
+                <CheckCircle2 className="size-5 text-emerald-300" aria-hidden />
+              ) : (
+                <Lock className="size-5 text-amber-300" aria-hidden />
+              )}
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-semibold text-ivory">
+                  Public Winners Stage
+                </h2>
+                <span
+                  className={`glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-hud text-[10px] font-semibold tracking-[0.15em] uppercase ${
+                    resultsStatus === "published"
+                      ? "text-emerald-300"
+                      : resultsStatus === "pending"
+                        ? "text-cyan-300"
+                        : "text-amber-300"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      resultsStatus === "published"
+                        ? "bg-emerald-400"
+                        : resultsStatus === "pending"
+                          ? "bg-cyan-400"
+                          : "bg-amber-400"
+                    }`}
+                    aria-hidden
+                  />
+                  {resultsStatus === "published"
+                    ? "Published — Winners Live"
+                    : resultsStatus === "pending"
+                      ? "Pending — Jury Deliberation"
+                      : "Pre-event — Locked"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-ivory/60">
+                {resultsStatus === "published"
+                  ? "Declared winners, prize amounts, and leaderboard rankings are visible on the public site."
+                  : "Save podium winners below, then switch status to Published to declare them live on the podium."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Results publication status"
+              value={resultsStatus}
+              disabled={loading}
+              onChange={(e) => void updateResultsStatus(e.target.value as ResultsStatus)}
+              className="glass-chip h-9 rounded-full px-3 text-xs text-ivory outline-none"
+            >
+              <option value="pre-event">Pre-event (locked)</option>
+              <option value="pending">Pending (deliberation)</option>
+              <option value="published">Published (winners live)</option>
+            </select>
+            {resultsStatus !== "published" ? (
+              <Button
+                size="sm"
+                disabled={loading}
+                onClick={() => void updateResultsStatus("published")}
+                className="rounded-full bg-ivory font-semibold text-midnight hover:bg-white"
+              >
+                <Sparkles className="size-3.5" aria-hidden />
+                Declare Winners Live
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={loading}
+                onClick={() => void updateResultsStatus("pre-event")}
+                className="rounded-full border-amber-400/40 bg-transparent text-amber-300 hover:bg-amber-400/10"
+              >
+                <Lock className="size-3.5" aria-hidden />
+                Lock Results
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+        <div className="flex flex-wrap gap-2">
+          {RANKS.map((value) => {
+            const hasEntry = adminWinners.some((w) => w.rank === value);
+            return (
+              <Button
+                key={value}
+                variant={rank === value ? "default" : "ghost"}
+                onClick={() => chooseRank(value)}
+                className="rounded-full"
+              >
+                <Trophy className="size-4" aria-hidden />
+                {RANK_NAMES[value]}
+                {hasEntry ? (
+                  <span className="ml-1 size-1.5 rounded-full bg-emerald-400" aria-hidden />
+                ) : null}
+              </Button>
+            );
+          })}
+        </div>
+
+        {registrations && registrations.length > 0 ? (
+          <select
+            aria-label="Autofill from registered team"
+            defaultValue=""
+            onChange={(e) => {
+              autofillFromRegistration(e.target.value);
+              e.target.value = "";
+            }}
+            className="glass-chip h-9 rounded-full px-3 text-xs text-ivory/85 outline-none"
+          >
+            <option value="">Autofill from registered team…</option>
+            {registrations.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.teamName} ({r.reference})
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <section className="glass space-y-4 rounded-2xl p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-base font-semibold text-ivory">
+                {RANK_NAMES[rank]} details
+              </h2>
+              <p className="text-xs text-ivory/55">Shown on the podium and leaderboard.</p>
+            </div>
+            {winner ? (
+              <Button variant="ghost" size="sm" onClick={() => void removeWinner()} className="text-destructive">
+                <Trash2 className="size-4" aria-hidden />
+                Clear
+              </Button>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-team">Team name</Label>
+              <Input id="winner-team" value={teamName} onChange={(e) => setTeamName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-project">Project title</Label>
+              <Input id="winner-project" value={project} onChange={(e) => setProject(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-theme">Theme</Label>
+              <select
+                id="winner-theme"
+                value={themeId}
+                onChange={(e) => setThemeId(e.target.value)}
+                className="glass-chip h-10 w-full rounded-xl px-3 text-sm text-ivory outline-none"
+              >
+                {themes.map((theme) => (
+                  <option key={theme.id} value={theme.id}>{theme.title}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-score">Score</Label>
+              <Input id="winner-score" type="number" min={0} max={100} step={0.01} value={score} onChange={(e) => setScore(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-amount">Prize amount (₹)</Label>
+              <Input id="winner-amount" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Leave blank for TBA" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="winner-url">Project link</Label>
+              <Input id="winner-url" value={projectUrl} onChange={(e) => setProjectUrl(e.target.value)} placeholder="https://…" />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="winner-blurb">Short description</Label>
+            <Textarea id="winner-blurb" value={blurb} onChange={(e) => setBlurb(e.target.value)} rows={2} />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Members</Label>
+            {members.map((member, index) => (
+              <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                <Input
+                  value={member.name}
+                  onChange={(e) => setMembers((prev) => prev.map((m, i) => (i === index ? { ...m, name: e.target.value } : m)))}
+                  placeholder="Name"
+                  aria-label={`Member ${index + 1} name`}
+                />
+                <Input
+                  value={member.role}
+                  onChange={(e) => setMembers((prev) => prev.map((m, i) => (i === index ? { ...m, role: e.target.value } : m)))}
+                  placeholder="Role"
+                  aria-label={`Member ${index + 1} role`}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setMembers((prev) => prev.filter((_, i) => i !== index))}
+                  aria-label={`Remove member ${index + 1}`}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </Button>
+              </div>
+            ))}
+            <Button variant="outline" size="sm" onClick={() => setMembers((prev) => [...prev, { name: "", role: "Member" }])}>
+              Add member
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void saveWinner(false)} disabled={loading}>
+              <Save className="size-4" aria-hidden />
+              Save {RANK_NAMES[rank]}
+            </Button>
+            {resultsStatus !== "published" ? (
+              <Button
+                variant="outline"
+                onClick={() => void saveWinner(true)}
+                disabled={loading}
+                className="rounded-full border-emerald-400/40 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20"
+              >
+                <Sparkles className="size-4" aria-hidden />
+                Save & Declare Live
+              </Button>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="glass space-y-4 rounded-2xl p-5">
+          <div>
+            <h2 className="font-display text-base font-semibold text-ivory">Team gallery</h2>
+            <p className="text-xs text-ivory/55">Uploads are stored with the event data and shown in the winners folder.</p>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={(e) => void uploadPhoto(e)}
+            className="hidden"
+          />
+          <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={loading}>
+            <UploadCloud className="size-4" aria-hidden />
+            Upload photo
+          </Button>
+          {photos.length === 0 ? (
+            <div className="glass-chip flex flex-col items-center gap-2 rounded-xl px-4 py-10 text-center text-sm text-ivory/50">
+              <ImagePlus className="size-7" aria-hidden />
+              No photos uploaded yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {photos.map((photo) => (
+                <div key={photo.id} className="glass-chip group relative overflow-hidden rounded-xl">
+                  <img src={photo.src} alt={photo.alt} className="h-24 w-full object-cover" />
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    className="absolute right-1 top-1 size-7 rounded-full opacity-90"
+                    onClick={() => void removePhoto(photo.id)}
+                    aria-label={`Delete ${photo.alt}`}
+                  >
+                    <Trash2 className="size-3.5" aria-hidden />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

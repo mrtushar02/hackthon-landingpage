@@ -1,43 +1,26 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { PillPrimary, SlideIn } from "../shared";
 
 /**
- * FINAL CTA — full-width cinematic panel over the Puri skyline with
- * scroll parallax, closing the page before the footer.
+ * FINAL CTA — full-width closing panel over the persistent frame-sequence
+ * background. No local backdrop image: the global sequence stays visible.
  */
 export function FinalCta() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-9%", "9%"]);
-
+  const { state } = useSiteState();
+  const revealed = state?.config?.datesRevealed ?? true;
+  const dates = state?.config?.dates ?? "13–14 March 2027";
+  const registrationOpen = state?.config?.registrationOpen ?? true;
   return (
     <section
-      ref={ref}
       aria-labelledby="final-cta-title"
       className="relative overflow-hidden"
     >
-      {/* Parallax backdrop */}
-      <motion.div aria-hidden className="absolute inset-[-12%]" style={{ y: bgY }}>
-        { }
-        <img
-          src="/images/region-puri.webp"
-          alt=""
-          decoding="async"
-          className="h-full w-full scale-[1.12] object-cover"
-          draggable={false}
-        />
-      </motion.div>
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-midnight via-midnight/60 to-midnight"
+        className="absolute inset-0 bg-gradient-to-b from-midnight/70 via-midnight/35 to-midnight/75"
       />
 
       <SlideIn
@@ -45,7 +28,7 @@ export function FinalCta() {
         className="relative z-10 mx-auto max-w-3xl px-6 py-28 text-center sm:py-36"
       >
         <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.42em] text-ivory/55">
-          13–14 MARCH 2027 · GIET BANIATANGI
+          {revealed ? `${dates.toUpperCase()} · GIET BANIATANGI` : "DATES TO BE ANNOUNCED · GIET BANIATANGI"}
         </p>
         <h2
           id="final-cta-title"
@@ -56,7 +39,9 @@ export function FinalCta() {
           <span className="text-gradient-pink-blue">MAKE HISTORY?</span>
         </h2>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
-          <PillPrimary onClick={() => navigate("register")}>Register now</PillPrimary>
+          <PillPrimary onClick={() => navigate("register")}>
+            {registrationOpen ? "Register now" : "Registration closed"}
+          </PillPrimary>
         </div>
       </SlideIn>
     </section>

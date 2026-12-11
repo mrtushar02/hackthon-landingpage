@@ -31,6 +31,8 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { PageHeader } from "../page-header";
 import { apiFetch, errorMessage } from "../utils";
+import { useSiteState, broadcastSiteChange } from "@/lib/live/site-state-context";
+import { navigate } from "@/lib/router";
 
 function ConfigRow({ label, value }: { label: string; value: string }) {
   return (
@@ -64,6 +66,8 @@ function GlassCard({
 }
 
 export function SettingsTab() {
+  const { state, refresh } = useSiteState();
+  const live = state?.config;
   const [resetting, setResetting] = useState(false);
 
   async function handleDemoReset() {
@@ -83,6 +87,8 @@ export function SettingsTab() {
         ),
       ];
       const results = await Promise.allSettled(deletionCalls);
+      broadcastSiteChange();
+      await refresh();
       const failed = results.filter((r) => r.status === "rejected").length;
       if (failed > 0) {
         toast.warning(
@@ -124,11 +130,16 @@ export function SettingsTab() {
             <ConfigRow label="Mode" value={eventConfig.mode} />
             <ConfigRow
               label="Dates"
-              value={eventConfig.dates ?? "To be announced"}
+              value={live?.datesRevealed === false ? "Hidden from public site" : live?.dates ?? eventConfig.dates ?? "To be announced"}
             />
             <ConfigRow
               label="Registration deadline"
-              value={eventConfig.deadline ?? "To be announced"}
+              value={live?.deadline ?? eventConfig.deadline ?? "To be announced"}
+            />
+            <ConfigRow label="Results status" value={live?.resultsStatus ?? "pre-event"} />
+            <ConfigRow
+              label="Problem statements"
+              value={live?.problemStatementsUnlocked ? "Unlocked (Live)" : "Locked (Coming soon)"}
             />
             <ConfigRow label="Organizer" value={eventConfig.organizerLine} />
           </dl>
@@ -148,13 +159,13 @@ export function SettingsTab() {
                 <div>
                   <p className="text-sm font-medium text-ivory">Registration window</p>
                   <p className="text-xs text-ivory/60">
-                    {eventConfig.registrationOpen
+                    {live?.registrationOpen ?? eventConfig.registrationOpen
                       ? "The registration form accepts new teams."
                       : "The registration form is closed to new teams."}
                   </p>
                 </div>
               </div>
-              {eventConfig.registrationOpen ? (
+              {live?.registrationOpen ?? eventConfig.registrationOpen ? (
                 <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-hud text-[11px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
                   <CheckCircle2 className="size-3.5" aria-hidden />
                   Open
@@ -168,8 +179,8 @@ export function SettingsTab() {
             </div>
             <div className="flex items-center gap-2 text-xs text-ivory/60">
               <CalendarDays className="size-3.5" aria-hidden />
-              Opening and closing the window is managed in the event configuration until backend
-              integration lands.
+              Use Live controls in the sidebar to open or close registration. The change is pushed to
+              every visitor immediately.
             </div>
           </div>
         </GlassCard>

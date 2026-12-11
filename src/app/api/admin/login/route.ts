@@ -24,3 +24,12 @@ export async function POST(req: NextRequest) {
   }
 }
 
+export async function DELETE(req: NextRequest) {
+  const header = req.headers.get("authorization") ?? "";
+  const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  if (token) {
+    await db.adminSession.deleteMany({ where: { token } });
+  }
+  return NextResponse.json({ ok: true });
+}
+

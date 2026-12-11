@@ -208,8 +208,9 @@ export function OverviewTab() {
     registrations,
     loading: regsLoading,
     error: regsError,
+    reload: reloadRegs,
   } = useRegistrationsData();
-  const { announcements, error: annError } = useAnnouncementsData();
+  const { announcements, error: annError, reload: reloadAnns } = useAnnouncementsData();
 
   const loading = statsLoading || regsLoading;
   const error = statsError ?? regsError ?? annError;
@@ -236,7 +237,7 @@ export function OverviewTab() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void reloadStats()}
+            onClick={() => void Promise.all([reloadStats(), reloadRegs(), reloadAnns()])}
             className={GLASS_GHOST_BUTTON}
           >
             <RefreshCw aria-hidden />

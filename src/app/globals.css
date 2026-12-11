@@ -118,6 +118,9 @@
     @apply border-border outline-ring/50;
   }
   html {
+    /* Framer Motion measures scroll-linked targets against the scrolling
+       element; a static <html> makes those offsets unreliable in dev. */
+    position: relative;
     scroll-behavior: smooth;
   }
   body {
@@ -126,7 +129,21 @@
   }
 }
 
-/* ---------- Liquid glass system (pure glassmorphism) ---------- */
+/* ---------- Liquid glass system ----------------------------------------
+   Dark "smoked" liquid glass, split into two jobs:
+
+     FILL — neutral, desaturated near-black. The panel body must never read
+            as navy, so the tint carries no blue of its own and stays partly
+            transparent so the card feels liquid. The blur does the work and
+            `brightness()` darkens what shows through, so ivory text keeps a
+            high contrast ratio on every frame.
+
+     EDGE — the blue lives here. A soft blue hairline border, a cool inset
+            highlight and a blue specular rim, so the card is outlined in
+            blue while its body stays neutral.
+
+   Keep the blue restrained: it is a rim, not a wash.
+   ---------------------------------------------------------------------- */
 
 @layer utilities {
   /* ambient light behind sections — soft, never neon */
@@ -138,74 +155,86 @@
     pointer-events: none;
   }
 
-  /* primary frosted panel */
+  /* ---- shared recipe pieces ------------------------------------------ */
+
+  /* primary frosted panel — translucent water glass, bright inset edges */
   .glass {
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.028)
-    );
-    backdrop-filter: blur(22px) saturate(1.35);
-    -webkit-backdrop-filter: blur(22px) saturate(1.35);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    position: relative;
+    background:
+      linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.06) 34%,
+        rgba(255, 255, 255, 0.02) 62%,
+        rgba(255, 255, 255, 0.12)
+      ),
+      rgba(10, 12, 16, 0.10);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.09),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-      0 18px 50px rgba(2, 4, 12, 0.5);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+      inset 0 12px 26px -26px rgba(255, 255, 255, 0.28),
+      inset 0 -16px 28px -28px rgba(0, 0, 0, 0.5),
+      0 30px 70px -28px rgba(0, 0, 0, 0.75);
   }
 
-  /* lighter chip / pill glass */
+  /* lighter chip / pill glass — translucent with a crisp light edge */
   .glass-chip {
-    background: rgba(255, 255, 255, 0.055);
-    backdrop-filter: blur(16px) saturate(1.25);
-    -webkit-backdrop-filter: blur(16px) saturate(1.25);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
+      rgba(10, 12, 16, 0.08);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.06);
   }
 
   /* deeper glass for overlays (menus, dialogs, HUD) */
   .glass-deep {
-    background: linear-gradient(
-      160deg,
-      rgba(12, 16, 32, 0.78),
-      rgba(7, 8, 17, 0.72)
-    );
-    backdrop-filter: blur(26px) saturate(1.3);
-    -webkit-backdrop-filter: blur(26px) saturate(1.3);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
+      rgba(10, 12, 16, 0.24);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 24px 70px rgba(2, 4, 12, 0.6);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+      0 30px 70px -28px rgba(0, 0, 0, 0.75);
   }
 
   /* legacy aliases kept for compatibility with existing components
      (plain CSS bodies — @apply cannot reference custom classes in v4) */
   .glass-panel {
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.028)
-    );
-    backdrop-filter: blur(22px) saturate(1.35);
-    -webkit-backdrop-filter: blur(22px) saturate(1.35);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    position: relative;
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
+      rgba(10, 12, 16, 0.10);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.09),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-      0 18px 50px rgba(2, 4, 12, 0.5);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+      inset 0 12px 26px -26px rgba(255, 255, 255, 0.28),
+      inset 0 -16px 28px -28px rgba(0, 0, 0, 0.5),
+      0 30px 70px -28px rgba(0, 0, 0, 0.75);
   }
   .hud-frame {
-    background: linear-gradient(
-      160deg,
-      rgba(12, 16, 32, 0.78),
-      rgba(7, 8, 17, 0.72)
-    );
-    backdrop-filter: blur(26px) saturate(1.3);
-    -webkit-backdrop-filter: blur(26px) saturate(1.3);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
+      rgba(10, 12, 16, 0.24);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 24px 70px rgba(2, 4, 12, 0.6);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+      0 30px 70px -28px rgba(0, 0, 0, 0.75);
   }
 
   /* soft brand text gradient — sunset-leaning, no glow */
@@ -228,38 +257,53 @@
     );
   }
 
-  /* rich liquid-glass card — deeper blur, warmer specular edge */
+  /* rich liquid-glass card — translucent water glass with a lit rim.
+     The backdrop stays visible; all of the material reads comes from the
+     diagonal sheen, bright inset edges and masked iridescent edge. */
   .glass-lg {
     position: relative;
     background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03)),
-      linear-gradient(155deg, rgba(255, 138, 61, 0.045), transparent 42%, rgba(141, 71, 232, 0.05));
-    backdrop-filter: blur(26px) saturate(1.45);
-    -webkit-backdrop-filter: blur(26px) saturate(1.45);
+      linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.06) 34%,
+        rgba(255, 255, 255, 0.02) 62%,
+        rgba(255, 255, 255, 0.12)
+      ),
+      rgba(10, 12, 16, 0.12);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-      0 24px 60px rgba(2, 4, 12, 0.55);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.14),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+      inset 0 14px 26px -26px rgba(255, 255, 255, 0.3),
+      inset 0 -18px 30px -28px rgba(0, 0, 0, 0.5),
+      0 30px 70px -28px rgba(0, 0, 0, 0.75);
   }
-  /* specular top edge for liquid cards */
-  .glass-lg::before {
+  /* subtle iridescent rim — masked to a 1px edge. Uses ::after (not
+     ::before) so it survives on cards also carrying .glass-sheen. */
+  .glass-lg::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.22),
-      rgba(255, 255, 255, 0.04) 30%,
-      transparent 55%,
-      rgba(255, 209, 156, 0.12) 100%
+    background: conic-gradient(
+      from 25deg,
+      rgba(255, 190, 115, 0.7),
+      rgba(255, 255, 255, 0.45) 14%,
+      rgba(127, 214, 255, 0.7) 32%,
+      rgba(255, 255, 255, 0.4) 48%,
+      rgba(255, 190, 115, 0.6) 66%,
+      rgba(127, 214, 255, 0.65) 84%,
+      rgba(255, 190, 115, 0.7)
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
+    opacity: 0.18;
     pointer-events: none;
   }
 
@@ -341,7 +385,70 @@
       0 14px 50px rgba(0, 0, 0, 0.5);
   }
 
-  /* liquid glass sheen — a soft diagonal highlight sweep */
+  .hero-wordmark-math {
+    font-family: "Cambria Math", Cambria, "STIX Two Math", serif;
+  }
+
+  /* Hero wordmark: the I and X are enlarged and centred on the cap height
+     (I ≈ 1.37×, X ≈ 1.75×). Both hang outside the line box so the headline
+     keeps its rhythm; the X tucks over the E's lower-right corner. As
+     transformed boxes their shadows would paint over the neighbouring
+     letters, so they carry no text-shadow. */
+  .hero-wordmark-initial {
+    display: inline-block;
+    line-height: 0;
+    font-size: 1.31em;
+    letter-spacing: 0;
+    margin-left: -0.101em;
+    margin-right: -0.1em;
+    transform: translateY(0.07em);
+    -webkit-text-stroke: 0.032em currentColor;
+    /* "none" is stripped by the CSS pipeline, so use an invisible shadow */
+    text-shadow: 0 0 0 transparent;
+  }
+  .hero-wordmark-x {
+    display: inline-block;
+    line-height: 0;
+    font-size: 1.755em;
+    letter-spacing: 0;
+    margin-left: -0.155em;
+    transform: translateY(0.135em);
+    text-shadow: 0 0 0 transparent;
+  }
+
+  /* Header title — the hero wordmark, scaled down to fit the nav pill. */
+  .header-title {
+    font-family: "Cambria Math", Cambria, "STIX Two Math", serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .header-wordmark-initial {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .header-wordmark-x {
+    display: inline;
+    font-size: 1.16em;
+    line-height: inherit;
+    margin-left: -0.02em;
+    transform: none;
+  }
+  .header-title-edition {
+    margin-left: 0.28em;
+    font-family: var(--font-display), sans-serif;
+    font-size: 0.82em;
+    font-weight: 800;
+    letter-spacing: 0;
+    background: linear-gradient(120deg, #ff9b58, #e15aa8 50%, #8d47e8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* liquid glass sheen — a soft diagonal highlight sweep. Kept subtle so it
+     never lifts the panel toward white and washes out the text on top. */
   .glass-sheen {
     position: relative;
     overflow: hidden;
@@ -352,10 +459,10 @@
     inset: 0;
     background: linear-gradient(
       115deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.07) 38%,
-      rgba(255, 255, 255, 0.12) 50%,
-      rgba(255, 255, 255, 0.06) 62%,
+      transparent 22%,
+      rgba(255, 255, 255, 0.035) 38%,
+      rgba(255, 255, 255, 0.06) 50%,
+      rgba(255, 255, 255, 0.03) 62%,
       transparent 80%
     );
     pointer-events: none;
@@ -419,4 +526,1502 @@
 
 input[type="range"] {
   accent-color: #8d47e8;
+}
+
+/* ------------------------------------------------------------------ */
+/* GradientText — animated colour fill                                 */
+/* ------------------------------------------------------------------ */
+
+.gradient-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  isolation: isolate;
+}
+
+.gradient-text--border {
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+}
+
+.gradient-text--border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--gt-border);
+  border-radius: inherit;
+  background-image: var(--gt-gradient);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.gradient-text__inner {
+  position: relative;
+  display: inline-block;
+}
+
+.gradient-text__content {
+  display: inline-block;
+  background-image: var(--gt-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--gt-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: blur(0.3em) saturate(1.4);
+  opacity: var(--gt-glow);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The hero wordmark keeps its own block line box. The initial and the X use
+   negative margins / zero line-height and their ink overhangs the content
+   box, so the gradient box is extended with matching negative margins — the
+   glyphs stay exactly where they were and still receive the fill. */
+.gradient-text--block,
+.gradient-text--block .gradient-text__inner {
+  display: block;
+}
+
+.gradient-text--block .gradient-text__content {
+  display: block;
+  padding: 0.35em 0.28em;
+  margin: -0.35em -0.28em;
+}
+
+/* The hero wordmark's initial and X are inline-blocks with transforms and
+   zero line-height for the flat-ivory design. Under the gradient's
+   background-clip:text an inline-block descendant is cut out of the clip,
+   and the transformed X was being painted back at the start of the line.
+   Inside the gradient both must stay in the parent's inline formatting
+   context, so their text is clipped to the gradient at its real position. */
+.gradient-text__content .hero-wordmark-initial,
+.gradient-text__content .hero-wordmark-x {
+  display: inline;
+  line-height: inherit;
+  vertical-align: baseline;
+  transform: none;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  color: inherit;
+}
+
+/* Reference layout: both the leading I and the trailing X are oversized —
+   I ≈ 1.31× and X ≈ 1.755× the middle letters. The X sits so its left
+   diagonal just touches the E's right serif (about 9px at desktop size),
+   and extends slightly below the baseline like the reference image. */
+.gradient-text__content .hero-wordmark-initial {
+  font-size: 1.31em;
+  margin-left: -0.101em;
+  margin-right: -0.1em;
+}
+
+.gradient-text__content .hero-wordmark-x {
+  position: relative;
+  top: 0.14em;
+  margin-left: 0.04em;
+}
+
+/* On load the X travels in from the left to its resting place. Use a relative
+   `left` offset rather than a transform: a transform on this inline span is
+   what previously broke the parent's background-clip:text and painted the X
+   back at the start of the line. */
+@keyframes hero-wordmark-x-enter {
+  from {
+    left: -0.8em;
+  }
+  to {
+    left: 0;
+  }
+}
+
+.hero-wordmark-x {
+  animation: hero-wordmark-x-enter 1.2s cubic-bezier(0.45, 0, 0.2, 1) 0.85s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wordmark-x {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* StrokeReveal — outline layer for the headline entrance              */
+/* ------------------------------------------------------------------ */
+
+/* The outline copy sits exactly over the real headline and inherits its
+   font, size and tracking. Fills, gradients and shadows are stripped so only
+   the stroke is painted while it draws on. */
+.stroke-reveal__outline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The outline copy is a hair wider than the real text (each character is its
+     own inline box), which is enough to tip the trailing "X" — whose negative
+     margin lands it exactly on the container edge — over the wrap point and
+     drop it onto a second line. The wordmark never wraps, so pin it. */
+  white-space: nowrap;
+}
+
+/* The gradient's content box uses a negative top margin to bleed over the
+   overhanging glyphs. In the fill copy the gradient wrapper absorbs that
+   pull; the absolutely positioned outline copy does not, which would lift
+   the outline 0.35em above the real text. Keep the horizontal bleed but drop
+   the vertical pull so both copies start their text on the same baseline. */
+.stroke-reveal__outline .gradient-text__content {
+  padding: 0.35em 0.28em;
+  margin: 0 -0.28em -0.35em;
+}
+
+.stroke-reveal__outline,
+.stroke-reveal__outline * {
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: var(--stroke-reveal-width, 1.6px) var(--stroke-reveal-color, #ff9b58);
+}
+
+/* ------------------------------------------------------------------ */
+/* Run of Show — road, Mustang exhaust and headlamp glow               */
+/* ------------------------------------------------------------------ */
+
+/* core jets — a brief, thin wisp straight out of the tailpipes */
+@keyframes exhaust-puff {
+  0% {
+    transform: translate(-50%, 0) scale(0.32);
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(-50%, 48px) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes car-idle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(0.4px, -0.4px, 0);
+  }
+  50% {
+    transform: translate3d(-0.4px, 0.3px, 0);
+  }
+  75% {
+    transform: translate3d(0.3px, 0.4px, 0);
+  }
+}
+
+.exhaust-puff {
+  position: absolute;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(245, 246, 252, 0.8) 0%,
+    rgba(210, 214, 232, 0.42) 48%,
+    rgba(176, 181, 206, 0) 78%
+  );
+  filter: blur(3px);
+  animation: exhaust-puff 1s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.car-idle {
+  animation: car-idle 0.22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exhaust-puff,
+  .car-idle {
+    animation: none;
+  }
+}
+
+/* rolling billow — a faint, softened haze behind the jets */
+@keyframes exhaust-billow {
+  0% {
+    transform: translate(-50%, 0) scale(0.45);
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate(-50%, 80px) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.exhaust-billow {
+  position: absolute;
+  bottom: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(222, 226, 242, 0.6) 0%,
+    rgba(170, 174, 198, 0.3) 48%,
+    rgba(120, 124, 152, 0) 78%
+  );
+  filter: blur(6px);
+  animation: exhaust-billow 1.55s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exhaust-billow {
+    animation: none;
+  }
+}
+
+/* long plume — the smoke cloud that hangs in the car's wake */
+@keyframes exhaust-plume {
+  0% {
+    transform: translate(-50%, 0) scale(0.7, 0.35);
+    opacity: 0.92;
+  }
+  45% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(-50%, 232px) scale(2.2, 2);
+    opacity: 0;
+  }
+}
+
+.exhaust-plume {
+  position: absolute;
+  bottom: 0;
+  width: 50px;
+  height: 118px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at 50% 80%,
+    rgba(216, 220, 238, 0.85) 0%,
+    rgba(158, 164, 192, 0.5) 50%,
+    rgba(114, 120, 150, 0) 80%
+  );
+  filter: blur(9px);
+  animation: exhaust-plume 2.3s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exhaust-plume {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Flip countdown — split-flap digits for the hackathon start           */
+/* ------------------------------------------------------------------ */
+
+.flip-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 2.75rem);
+}
+
+.flip-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.flip-tile__card {
+  position: relative;
+  width: clamp(4.5rem, 11vw, 6.75rem);
+  aspect-ratio: 1 / 1.05;
+  perspective: 600px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+}
+
+.flip-tile__half,
+.flip-tile__flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b1a36 0%, #14132b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backface-visibility: hidden;
+}
+
+.flip-tile__half--top,
+.flip-tile__flap--top {
+  top: 0;
+  border-radius: 14px 14px 0 0;
+  border-bottom: none;
+}
+
+.flip-tile__half--bottom,
+.flip-tile__flap--bottom {
+  bottom: 0;
+  border-radius: 0 0 14px 14px;
+  border-top: none;
+  background: linear-gradient(180deg, #13122a 0%, #0d0c1e 100%);
+}
+
+.flip-tile__half span,
+.flip-tile__flap span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.6rem, 6vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f7f5ef;
+}
+
+.flip-tile__half--top span,
+.flip-tile__flap--top span {
+  top: 0;
+}
+
+.flip-tile__half--bottom span,
+.flip-tile__flap--bottom span {
+  bottom: 0;
+}
+
+.flip-tile__flap--top {
+  z-index: 4;
+  transform-origin: bottom center;
+  animation: flip-top 0.31s ease-in forwards;
+}
+
+.flip-tile__flap--bottom {
+  z-index: 4;
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  animation: flip-bottom 0.31s 0.31s ease-out forwards;
+}
+
+@keyframes flip-top {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flip-bottom {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+.flip-tile__hinge {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.flip-tile__pin {
+  position: absolute;
+  z-index: 7;
+  top: 50%;
+  width: 9px;
+  height: 15px;
+  transform: translateY(-50%);
+  background: #232249;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.flip-tile__pin--left {
+  left: -5px;
+  border-radius: 4px 2px 2px 4px;
+}
+
+.flip-tile__pin--right {
+  right: -5px;
+  border-radius: 2px 4px 4px 2px;
+}
+
+.flip-tile__label {
+  font-family: var(--font-hud), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-tile__flap--top,
+  .flip-tile__flap--bottom {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Experience cards — liquid glass with a circular image tile          */
+/* ------------------------------------------------------------------ */
+
+.experience-card {
+  position: relative;
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.06) 34%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.12)
+    ),
+    rgba(10, 12, 16, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 14px 26px -26px rgba(255, 255, 255, 0.25),
+    inset 0 -18px 30px -28px rgba(0, 0, 0, 0.5),
+    0 30px 70px -28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Solid cards — the darkest liquid glass. Used where dense body copy
+   sits directly over the cinematic background (fact sheet, playbook,
+   about pillars, resources). Still blurred glass, never fully opaque:
+   the tint is 0.80–0.88 so footage colour bleeds through, but no text
+   ever loses contrast.                                                */
+/* ------------------------------------------------------------------ */
+
+.solid-card {
+  position: relative;
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.06) 34%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.12)
+    ),
+    rgba(10, 12, 16, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 14px 26px -26px rgba(255, 255, 255, 0.25),
+    inset 0 -18px 30px -28px rgba(0, 0, 0, 0.5),
+    0 30px 70px -28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.solid-card .glass-chip {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.12)),
+    rgba(10, 12, 16, 0.10);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* LiquidGlassCard — reusable general card (`lg-` scoped)               */
+/* Translucent water glass: the backdrop shows through the body.        */
+/* The material reads from blur + a soft diagonal sheen + thin lit      */
+/* edges. No dark slab, and no bold white outline.                      */
+/* ------------------------------------------------------------------ */
+
+@property --lg-rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes lg-rim-spin {
+  to { --lg-rim-angle: 360deg; }
+}
+
+.lg-card {
+  position: relative;
+  isolation: isolate;
+  color: #f6f5f2;
+  border-radius: 1.5rem;
+  /* Faint veil + directional sheen. The 0.10 veil keeps the backdrop
+     readable while giving text just enough separation. */
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.06) 34%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.12)
+    ),
+    rgba(10, 12, 16, 0.1);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.14),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 12px 26px -26px rgba(255, 255, 255, 0.2),
+    inset 0 -16px 28px -28px rgba(0, 0, 0, 0.4),
+    0 30px 70px -28px rgba(0, 0, 0, 0.75);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.lg-card--interactive {
+  cursor: pointer;
+}
+
+.lg-card--interactive:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.lg-card__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Thin iridescent rim — 1px, low opacity, never a bold white outline. */
+.lg-card__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--lg-rim-angle, 0deg),
+    rgba(255, 190, 115, 0.75) 0%,
+    rgba(255, 255, 255, 0.5) 12%,
+    rgba(127, 214, 255, 0.75) 30%,
+    rgba(255, 255, 255, 0.45) 46%,
+    rgba(255, 190, 115, 0.7) 62%,
+    rgba(127, 214, 255, 0.7) 82%,
+    rgba(255, 190, 115, 0.75) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.18;
+  pointer-events: none;
+  animation: lg-rim-spin 10s linear infinite;
+  transition: opacity 0.35s ease;
+}
+
+.lg-card:hover .lg-card__rim,
+.lg-card--selected .lg-card__rim,
+.lg-card[aria-pressed="true"] .lg-card__rim {
+  opacity: 0.4;
+}
+
+/* Static sheen: top-left highlight, bottom-right reflection, diagonal streak. */
+.lg-card__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 8% 0%, rgba(255, 255, 255, 0.16), transparent 46%),
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.09), transparent 50%),
+    linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 62%, transparent 80%);
+  pointer-events: none;
+}
+
+/* Light sweep on state/content updates. */
+.lg-card__sweep {
+  position: absolute;
+  inset: -30%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 58%
+  );
+  transform: translateX(-120%);
+}
+
+/* Pointer-tracked radial glare — position comes from framer springs. */
+.lg-card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lg-card__body {
+  position: relative;
+  z-index: 4;
+  padding: 1.5rem;
+}
+
+.lg-card__badge,
+.lg-card__title,
+.lg-card__subtitle,
+.lg-card__action,
+.lg-card__items,
+.lg-card__body {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+
+.lg-card__badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-hud), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lg-card__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 1rem;
+}
+
+.lg-card__title {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #f6f5f2;
+  letter-spacing: -0.02em;
+}
+
+.lg-card__badge + .lg-card__title {
+  margin-top: 1rem;
+}
+
+.lg-card__subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(246, 245, 242, 0.92);
+}
+
+.lg-card__items {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: rgba(246, 245, 242, 0.92);
+}
+
+.lg-card__items li::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 190, 115, 0.9);
+  vertical-align: middle;
+}
+
+.lg-card__action {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6f5f2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.lg-card__action:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lg-card__action:focus-visible {
+  outline: 1px solid #f6f5f2;
+  outline-offset: 3px;
+}
+
+.lg-card--selected {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 12px 26px -26px rgba(255, 255, 255, 0.5),
+    inset 0 -16px 28px -28px rgba(0, 0, 0, 0.4),
+    0 34px 80px -28px rgba(0, 0, 0, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-card__rim { animation: none; --lg-rim-angle: 25deg; }
+  .lg-card__sweep { display: none; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .lg-card__glare { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .lg-card {
+    background: rgba(10, 12, 16, 0.78);
+    border-color: rgba(255, 255, 255, 0.55);
+    text-shadow: none;
+  }
+  .lg-card__rim,
+  .lg-card__sheen,
+  .lg-card__glare,
+  .lg-card__sweep { display: none; }
+}
+
+@media (forced-colors: active) {
+  .lg-card {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .lg-card__rim,
+  .lg-card__sheen,
+  .lg-card__glare,
+  .lg-card__sweep,
+  .lg-card__defs { display: none; }
+  .lg-card__title,
+  .lg-card__subtitle,
+  .lg-card__badge,
+  .lg-card__action { color: CanvasText; text-shadow: none; }
+}
+
+/* Light ink for translucent card surfaces                             */
+/* Text sits over moving footage visible through the glass, so a soft
+   dark shadow keeps it legible without reintroducing a dark slab.      */
+/* ------------------------------------------------------------------ */
+
+.glass,
+.glass-lg,
+.solid-card,
+.experience-card,
+.glass-chip,
+.lg-card {
+  color: #f6f5f2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Gradients must keep their own ink (text-shadow on transparent text would
+   paint the shadow over the glyph) — neutralise it there. */
+.glass .text-gradient-brand,
+.glass-lg .text-gradient-brand,
+.solid-card .text-gradient-brand,
+.experience-card .text-gradient-brand,
+.glass .text-gradient-pink-blue,
+.glass-lg .text-gradient-pink-blue,
+.solid-card .text-gradient-pink-blue,
+.experience-card .text-gradient-pink-blue {
+  text-shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  .glass,
+  .glass-lg,
+  .solid-card,
+  .experience-card,
+  .glass-chip,
+  .lg-card {
+    text-shadow: none;
+  }
+}
+
+/* From Uiverse.io by solid-metal - https://uiverse.io/solid-metal/modern-lizard-75
+   MIT License, Copyright (c) solid-metal (Anurag Vaibhav) */
+/* Scoped adaptation of the "modern lizard" card UI. The host container keeps
+   the page's dark design (no light demo background). Per request, the source's
+   animated gradient orbs and diagonal shine are NOT used — only the frosted
+   card surface and gradient ink are adapted, for Fact Sheet and Guidelines. */
+.uiverse-fact-container {
+  position: relative;
+  z-index: 0;
+}
+.uiverse-fact-card,
+.uiverse-guideline-card {
+  /* Tailwind v4 resets backdrop-filter through these variables. */
+  --tw-backdrop-blur: blur(10.5px);
+  --tw-backdrop-saturate: saturate(1);
+  border: 1px solid #ffffff56;
+  backdrop-filter: blur(10.5px);
+  -webkit-backdrop-filter: blur(10.5px);
+  box-shadow: inset 2px 1px 6px #ffffff45;
+  overflow: hidden;
+  z-index: 0;
+}
+/* Lightning CSS collapses the -webkit- and standard blur declarations into
+   one; keeping the standard one behind @supports guarantees it survives. */
+@supports (backdrop-filter: blur(1px)) {
+  .uiverse-fact-card,
+  .uiverse-guideline-card {
+    backdrop-filter: blur(10.5px);
+  }
+}
+.uiverse-fact-inner-text,
+.uiverse-guideline-inner-text {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(90deg, rgba(246, 245, 242, 1), rgba(214, 209, 203, 0.9));
+  font-weight: 800;
+  text-shadow: none;
+}
+
+/* Clear liquid-glass navigation — no backdrop blur. The glass reads from a
+   sheer body, lit edges and a masked iridescent hairline, so the backdrop
+   stays sharp and fully visible. Kept outside @layer utilities so Tailwind
+   v4 never tree-shakes it. */
+.nav-liquid {
+  position: relative;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.03) 64%, rgba(255, 255, 255, 0.18)),
+    rgba(10, 12, 16, 0);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.38),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 14px 30px -28px rgba(255, 255, 255, 0.6),
+    0 18px 48px -30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+.nav-liquid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.05) 38%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 64%,
+    transparent 82%
+  );
+}
+.nav-liquid--scrolled {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 36%, rgba(255, 255, 255, 0.02) 64%, rgba(255, 255, 255, 0.16)),
+    rgba(10, 12, 16, 0.14);
+}
+.nav-liquid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 190, 115, 0.6),
+    rgba(255, 255, 255, 0.5) 30%,
+    rgba(127, 214, 255, 0.55) 60%,
+    rgba(255, 255, 255, 0.4)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.28;
+  pointer-events: none;
+}
+.nav-liquid .header-title-edition {
+  text-shadow: none;
+}
+
+
+/* From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+   MIT License, Copyright (c) dylanharriscameron (Dylan) */
+/* Scoped adaptation of the "stupid mole" card UI for the Run of Show cards.
+   Card size, shape, padding and content are untouched; the light demo palette
+   is translated to the site's dark glass so all existing text stays readable. */
+.uiverse-mole-card {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.05),
+    20px 20px 60px rgba(0, 0, 0, 0.55),
+    -20px -20px 60px rgba(255, 255, 255, 0.05);
+}
+.uiverse-mole-bg {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  border-radius: inherit;
+  background: rgba(10, 12, 16, 0.62);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  overflow: hidden;
+  outline: 2px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .uiverse-mole-bg {
+    backdrop-filter: blur(24px);
+  }
+}
+.uiverse-mole-card::after {
+  z-index: 5;
+}
+.uiverse-mole-blob {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-color: #ff0000;
+  opacity: 0.55;
+  filter: blur(12px);
+  animation: uiverse-mole-blob-bounce 5s infinite ease;
+  pointer-events: none;
+}
+.uiverse-mole-card > :not(.uiverse-mole-bg):not(.uiverse-mole-blob) {
+  position: relative;
+  z-index: 3;
+}
+@keyframes uiverse-mole-blob-bounce {
+  0% { transform: translate(-100%, -100%) translate3d(0, 0, 0); }
+  25% { transform: translate(-100%, -100%) translate3d(100%, 0, 0); }
+  50% { transform: translate(-100%, -100%) translate3d(100%, 100%, 0); }
+  75% { transform: translate(-100%, -100%) translate3d(0, 100%, 0); }
+  100% { transform: translate(-100%, -100%) translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-mole-blob { animation: none; }
+}
+
+/* ==========================================================================
+   05 / The Rewards — Winners Stage Showcase
+   --------------------------------------------------------------------------
+   All rules live outside `@layer` on purpose: Tailwind v4 tree-shakes custom
+   classes declared inside `@layer utilities`, and these are component styles
+   rather than utilities.
+
+   The stage is authored in a fixed 1920 × 1400 logical canvas and positioned
+   with percentages, so every viewport renders the same composition. The
+   cash cards and folders are authored in a 500-unit space and scaled with
+   `--u`, which resolves against the slot's own inline size (container query
+   units). That keeps the overlay and the stacked mobile layout identical.
+   ========================================================================== */
+
+.awards-showcase {
+  position: relative;
+}
+
+/* ---- scaling unit ------------------------------------------------------ */
+/* 1 unit = 1/500th of the slot width. A 500-unit card fills its slot. */
+.awards-slot {
+  container-type: inline-size;
+  --u: calc(100cqw / 500);
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Desktop-only podium overlay. The logical-pixel values are passed in as
+   custom properties so they never leak into the stacked mobile layout. */
+@media (min-width: 1024px) {
+  .awards-slot {
+    position: absolute;
+    left: var(--slot-left);
+    top: var(--slot-top);
+    width: var(--slot-width);
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* ---- stage atmosphere -------------------------------------------------- */
+.awards-stage__bloom {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 155, 88, 0.34),
+    rgba(225, 90, 168, 0.2) 46%,
+    rgba(141, 71, 232, 0.1) 66%,
+    transparent 78%
+  );
+  filter: blur(58px);
+  opacity: 0.9;
+}
+
+.awards-stage__haze {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 26, 0) 0%,
+    rgba(10, 8, 26, 0.3) 46%,
+    rgba(10, 8, 26, 0) 100%
+  );
+}
+
+.awards-stage__shaft {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 218, 160, 0) 0%,
+    rgba(255, 218, 160, 0.2) 24%,
+    rgba(255, 210, 150, 0.1) 68%,
+    rgba(255, 210, 150, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 34%,
+    #000 66%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 66%, transparent 100%);
+  filter: blur(16px);
+  mix-blend-mode: screen;
+}
+
+.awards-stage__floor {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 18, 0) 0%,
+    rgba(6, 6, 18, 0.62) 34%,
+    rgba(5, 5, 14, 0.82) 66%,
+    rgba(6, 6, 18, 0) 100%
+  );
+  /* feather the left/right edges so the floor never reads as a box */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
+
+.awards-stage__reflection {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 168, 110, 0.3),
+    rgba(225, 90, 168, 0.14) 55%,
+    transparent 78%
+  );
+  filter: blur(22px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.awards-stage__contact {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.78), transparent 74%);
+  filter: blur(9px);
+}
+
+.awards-stage__vignette {
+  background: radial-gradient(
+    118% 88% at 50% 46%,
+    transparent 54%,
+    rgba(4, 4, 14, 0.5) 100%
+  );
+}
+
+/* ---- prize cash card --------------------------------------------------- */
+.awards-card__body {
+  border: 1.5px solid color-mix(in srgb, var(--award-accent) 74%, transparent);
+  background:
+    linear-gradient(
+      158deg,
+      color-mix(in srgb, var(--award-accent) 36%, transparent) 0%,
+      color-mix(in srgb, var(--award-accent) 12%, transparent) 32%,
+      rgba(13, 16, 34, 0.9) 58%,
+      rgba(8, 10, 24, 0.95) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 2px 22px -6px color-mix(in srgb, var(--award-accent) 48%, transparent),
+    inset 0 -20px 36px -24px color-mix(in srgb, var(--award-accent) 62%, transparent),
+    0 26px 60px -26px rgba(0, 0, 0, 0.9),
+    0 0 52px -14px color-mix(in srgb, var(--award-accent) 68%, transparent);
+  transition:
+    transform 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    box-shadow 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    border-color 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .awards-card__body {
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+}
+.awards-card:hover .awards-card__body,
+.awards-card:focus-visible .awards-card__body {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--award-accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -18px 34px -24px color-mix(in srgb, var(--award-accent) 70%, transparent),
+    0 32px 68px -24px rgba(0, 0, 0, 0.92),
+    0 0 58px -12px color-mix(in srgb, var(--award-accent) 75%, transparent);
+}
+
+.awards-card__rank {
+  color: color-mix(in srgb, var(--award-accent) 16%, transparent);
+}
+
+.awards-card__accent {
+  color: var(--award-accent);
+  display: inline-flex;
+}
+
+.awards-card__amount {
+  color: var(--award-accent);
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--award-accent) 45%, transparent);
+}
+
+.awards-card__badge {
+  color: #0b0d1c;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--award-accent) 100%, white 18%),
+    var(--award-accent)
+  );
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--award-accent) 80%, transparent);
+}
+
+/* ---- team gallery folder ----------------------------------------------- */
+.awards-folder__body {
+  border: 1px solid color-mix(in srgb, var(--folder-accent) 52%, transparent);
+  background: linear-gradient(
+    152deg,
+    color-mix(in srgb, var(--folder-accent) 14%, transparent) 0%,
+    rgba(13, 16, 34, 0.86) 44%,
+    rgba(8, 10, 24, 0.94) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 52px -24px rgba(0, 0, 0, 0.88);
+  transition:
+    transform 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    border-color 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .awards-folder__body {
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+.awards-folder:not(:disabled):hover .awards-folder__body,
+.awards-folder:not(:disabled):focus-visible .awards-folder__body {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--folder-accent) 82%, transparent);
+}
+
+.awards-folder__photo {
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.9);
+}
+
+.awards-folder__action {
+  color: var(--folder-accent);
+  border: 1px solid color-mix(in srgb, var(--folder-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--folder-accent) 16%, transparent);
+}
+.awards-folder:not(:disabled):hover .awards-folder__action {
+  background: color-mix(in srgb, var(--folder-accent) 30%, transparent);
+}
+.awards-folder:disabled .awards-folder__action {
+  color: rgba(242, 240, 234, 0.45);
+  border-color: rgba(242, 240, 234, 0.18);
+  background: rgba(242, 240, 234, 0.05);
+}
+
+/* ---- theme filter chips ------------------------------------------------ */
+.awards-chip--active {
+  border-color: color-mix(in srgb, var(--chip-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--chip-accent) 18%, transparent);
+  color: #f2f0ea;
+}
+
+/* ---- leaderboard ------------------------------------------------------- */
+.awards-leaderboard {
+  border: 1px solid rgba(242, 240, 234, 0.12);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 40%),
+    rgba(10, 12, 22, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 34px 80px -34px rgba(0, 0, 0, 0.85);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .awards-leaderboard {
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+}
+
+.awards-leaderboard__aside {
+  background: linear-gradient(
+    155deg,
+    rgba(141, 71, 232, 0.2) 0%,
+    rgba(225, 90, 168, 0.1) 44%,
+    rgba(10, 12, 22, 0) 78%
+  );
+}
+
+.awards-trophy {
+  border: 1px solid rgba(255, 155, 88, 0.4);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 155, 88, 0.28),
+    rgba(141, 71, 232, 0.14) 62%,
+    rgba(10, 12, 22, 0.4) 100%
+  );
+}
+
+.awards-row--podium {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 155, 88, 0.1),
+    rgba(225, 90, 168, 0.05) 40%,
+    rgba(10, 12, 22, 0) 80%
+  );
+}
+
+/* ---- dialogs ----------------------------------------------------------- */
+.awards-dialog {
+  border: 1px solid rgba(242, 240, 234, 0.14);
+  background: linear-gradient(160deg, rgba(22, 26, 50, 0.96), rgba(8, 10, 22, 0.98));
+  color: #f2f0ea;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .awards-card__body,
+  .awards-folder__body {
+    transition: none;
+  }
+  .awards-card:hover .awards-card__body,
+  .awards-card:focus-visible .awards-card__body,
+  .awards-folder:not(:disabled):hover .awards-folder__body,
+  .awards-folder:not(:disabled):focus-visible .awards-folder__body {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   06 / Partners — generated monogram logo marks + partnership enquiry
+   ========================================================================== */
+
+.partner-logo {
+  display: inline-flex;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  color: var(--partner-accent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--partner-accent) 28%, transparent),
+    rgba(10, 12, 22, 0.78) 78%
+  );
+  border: 1px solid color-mix(in srgb, var(--partner-accent) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 24px -12px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    box-shadow 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+.group:hover .partner-logo {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 30px -12px color-mix(in srgb, var(--partner-accent) 55%, transparent);
+}
+
+.partner-logo__mono {
+  fill: color-mix(in srgb, var(--partner-accent) 80%, white);
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.015em;
+}
+
+.partners-cta {
+  border: 1px solid rgba(242, 240, 234, 0.14);
+  background:
+    linear-gradient(
+      132deg,
+      rgba(255, 155, 88, 0.12) 0%,
+      rgba(225, 90, 168, 0.07) 38%,
+      rgba(141, 71, 232, 0.05) 66%,
+      rgba(12, 14, 28, 0.82) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 30px 70px -30px rgba(0, 0, 0, 0.82);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .partners-cta {
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+}
+
+.partners-cta__icon {
+  border: 1px solid rgba(255, 155, 88, 0.4);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 155, 88, 0.26),
+    rgba(141, 71, 232, 0.12) 64%,
+    rgba(10, 12, 22, 0.4) 100%
+  );
+}
+
+.partners-cta__button {
+  color: #0b0d1c;
+  background: linear-gradient(100deg, #ff9b58 0%, #e15aa8 100%);
+  box-shadow: 0 12px 30px -12px rgba(225, 90, 168, 0.72);
+  transition:
+    transform 0.35s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    filter 0.35s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+.partners-cta__button:hover,
+.partners-cta__button:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-logo,
+  .partners-cta__button {
+    transition: none;
+  }
+  .group:hover .partner-logo,
+  .partners-cta__button:hover,
+  .partners-cta__button:focus-visible {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   10 / The Home Base — fruit-sticker venue headline
+   --------------------------------------------------------------------------
+   The component injects its own scoped `<style>`; these overrides sit in a
+   stricter selector so they win the cascade without touching the shared
+   footer implementation.
+   ========================================================================== */
+
+.home-base-fruit .fsf-stage {
+  padding: clamp(1.75rem, 5cqw, 3.25rem) 0 clamp(1rem, 3cqw, 2rem);
+}
+
+.home-base-fruit .fsf-cluster {
+  font-size: min(8.6cqw, 4.5rem);
+  align-items: flex-start;
+}
+
+.home-base-fruit .fsf-head {
+  letter-spacing: -0.035em;
+  max-width: 100%;
+}
+
+.home-base-fruit .fsf-sub {
+  max-width: 34rem;
+  margin-top: 0.85em;
+  font-size: max(1rem, 0.25em);
+  line-height: 1.65;
+  text-align: left;
+  color: rgba(242, 240, 234, 0.92);
+  text-shadow: 0 1px 12px rgba(4, 5, 15, 0.55);
+}
+
+.home-base-fruit .fsf-script {
+  margin-left: 0.22em;
+}
+
+/* The script word keeps the old gradient's warm-to-pink feel as a stroke. */
+.home-base-fruit .fsf-m .fsf-p,
+.home-base-fruit .fsf-m .fsf-dot {
+  stroke: var(--fsf-accent);
+  fill: var(--fsf-accent);
+}
+
+.home-base-fruit .fsf-script:focus-visible {
+  outline-color: var(--fsf-accent);
+}
+
+@container (max-width: 640px) {
+  .home-base-fruit .fsf-cluster {
+    font-size: 10.4cqw;
+  }
+  .home-base-fruit .fsf-stage {
+    padding: 3.5cqw 0 4cqw;
+  }
+  .home-base-fruit .fsf-head {
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-base-fruit .fsf-sub {
+    color: rgba(242, 240, 234, 0.92);
+  }
 }

@@ -29,6 +29,7 @@ import { Protagonist, animateCharacter } from "./game/character/protagonist";
 import type { CharacterRig } from "./game/character/protagonist";
 import { CoastalGT, animateVehicle } from "./game/vehicle/coastal-gt";
 import type { VehicleModel } from "./game/vehicle/coastal-gt";
+import { ExhaustSystem } from "./game/vehicle/exhaust";
 import { IntroButterfly, animateButterflyWings, updateButterflyTrail } from "./game/butterfly";
 import type { ButterflyRig } from "./game/butterfly";
 import {
@@ -37,10 +38,13 @@ import {
   landmarks,
   playerSpawn,
   vehicleSpawn,
+  vehicleSpawnHeading,
   introEndCamera,
   worldBounds,
   shorelineZ,
   oceanStartX,
+  nearestRoadPose,
+  roadSurfaceHeight,
 } from "@/lib/game/world-config";
 import { runtime, useGameStore, OBJECTIVES } from "@/lib/game/state";
 import { input, consume, resetTransientInput } from "@/lib/game/input";
@@ -160,6 +164,8 @@ function GameSystems({
   butterflyRef: React.MutableRefObject<ButterflyRig | null>;
 }) {
   const { camera, gl, scene } = useThree();
+  const exhaust = useMemo(() => new ExhaustSystem(), []);
+  useEffect(() => () => exhaust.dispose(), [exhaust]);
 
   const phase = useGameStore((s) => s.phase);
   const phaseRef = useRef(phase);
@@ -189,10 +195,16 @@ function GameSystems({
     camPitch: 0.22,
     // vehicle
     vehPos: new THREE.Vector3(vehicleSpawn[0], vehicleSpawn[1], vehicleSpawn[2]),
-    vehHeading: Math.PI * 0.5,
+    vehHeading: vehicleSpawnHeading,
     vehSpeed: 0,
-    vehVelDir: new THREE.Vector3(1, 0, 0),
+    vehY: 0,
+    vehVelDir: new THREE.Vector3(
+      Math.sin(vehicleSpawnHeading),
+      0,
+      Math.cos(vehicleSpawnHeading)
+    ),
     steerInput: 0,
+    throttle: 0,
     // transitions
     seqStart: -1,
     camMode: "intro" as "intro" | "walk" | "drive" | "photo",
@@ -221,7 +233,7 @@ function GameSystems({
     rig.root.position.copy(m.playerPos);
     rig.root.rotation.y = m.playerHeading;
     veh.root.position.copy(m.vehPos);
-    veh.root.rotation.y = m.vehHeading;
+    veh.root.rotation.y = m.vehHeading + Math.PI;
     m.initialized = true;
   });
 
@@ -246,21 +258,25 @@ function GameSystems({
       const t = runtime.pendingTeleport;
       if (t && mem.current.initialized) {
         const m = mem.current;
+        // always arrive on the carriageway, centred in the lane and pointing
+        // the way the road runs
+        const pose = nearestRoadPose(t.x, t.z);
         if (phaseRef.current === "DRIVING") {
-          // driving: bring the Coastal GT to the destination
-          m.vehPos.set(t.x, 0, t.z);
+          m.vehPos.set(pose.x, 0, pose.z);
+          m.vehHeading = pose.heading;
           m.vehSpeed = 0;
-          m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
+          m.vehVelDir.set(Math.sin(pose.heading), 0, Math.cos(pose.heading));
           vehicleRef.current?.root.position.copy(m.vehPos);
-          m.playerPos.set(t.x, 0, t.z);
+          m.playerPos.set(pose.x, 0, pose.z);
         } else {
-          // on foot: move the player and park the GT within interaction range
+          // on foot: stand at the destination, GT parked on the road beside them
           m.playerPos.set(t.x, 0, t.z);
           m.playerVel.set(0, 0, 0);
           rigRef.current?.root.position.copy(m.playerPos);
-          m.vehPos.set(t.x + 3, 0, t.z + 3);
+          m.vehPos.set(pose.x, 0, pose.z);
+          m.vehHeading = pose.heading;
           m.vehSpeed = 0;
-          m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
+          m.vehVelDir.set(Math.sin(pose.heading), 0, Math.cos(pose.heading));
           vehicleRef.current?.root.position.copy(m.vehPos);
         }
         runtime.pendingTeleport = null;
@@ -289,6 +305,7 @@ function GameSystems({
       m.camMode = "intro";
       m.playerPos.set(playerSpawn[0], playerSpawn[1], playerSpawn[2]);
       m.vehPos.set(vehicleSpawn[0], vehicleSpawn[1], vehicleSpawn[2]);
+      m.vehHeading = vehicleSpawnHeading;
       m.vehSpeed = 0;
       m.vehVelDir.set(Math.sin(m.vehHeading), 0, Math.cos(m.vehHeading));
       m.playerVel.set(0, 0, 0);
@@ -445,11 +462,13 @@ function GameSystems({
         m.playerVel.set(0, 0, 0);
       }
       const k = clamp((m.time - m.seqStart) / 1.6, 0, 1);
-      // character walks to the driver door
+      // character walks to the driver door (front-left of the car)
+      const sideX = Math.cos(m.vehHeading);
+      const sideZ = -Math.sin(m.vehHeading);
       const doorPos = _v1.set(
-        m.vehPos.x - Math.sin(m.vehHeading) * 1.6,
+        m.vehPos.x + sideX * 1.7 + Math.sin(m.vehHeading) * 0.9,
         0,
-        m.vehPos.z - Math.cos(m.vehHeading) * 1.6
+        m.vehPos.z + sideZ * 1.7 + Math.cos(m.vehHeading) * 0.9
       );
       if (k < 0.45) {
         m.playerPos.lerp(doorPos, Math.min(dt * 4, 1));
@@ -471,6 +490,7 @@ function GameSystems({
         m.camTransition = 0;
         setPhase("DRIVING");
         audio.startEngine();
+        audio.ignition(m.vehPos.x, m.vehPos.y + 0.5, m.vehPos.z);
       }
       updateCamera(m, camera, dt, rig, veh, currentPhase);
       return;
@@ -641,6 +661,10 @@ function GameSystems({
       rig.root.rotation.y = m.playerHeading;
       animateCharacter(rig, speed, m.time);
 
+      // walk on the road crown / kerb / verge rather than through it
+      m.playerPos.y = roadSurfaceHeight(m.playerPos.x, m.playerPos.z);
+      rig.root.position.y = m.playerPos.y;
+
       runtime.player.x = m.playerPos.x;
       runtime.player.y = m.playerPos.y;
       runtime.player.z = m.playerPos.z;
@@ -775,10 +799,23 @@ function GameSystems({
         m.vehSpeed *= -0.25;
       }
 
+      // ride on the crowned road surface (kerbs and verge included)
+      const surfaceY = roadSurfaceHeight(m.vehPos.x, m.vehPos.z);
+      m.vehY += (surfaceY - m.vehY) * (1 - Math.exp(-14 * dt));
+      m.vehPos.y = m.vehY;
       veh.root.position.copy(m.vehPos);
-      veh.root.rotation.y = m.vehHeading;
+      // the model is authored nose-first toward -z
+      veh.root.rotation.y = m.vehHeading + Math.PI;
       animateVehicle(veh, m.vehSpeed, m.steerInput, throttle, dt, isBraking || handbrake);
-      audio.updateEngine(m.vehSpeed, throttle > 0, m.vehPos.x, 1, m.vehPos.z);
+      m.throttle += ((throttle > 0 ? 1 : 0) - m.throttle) * (1 - Math.exp(-10 * dt));
+      audio.updateEngine(
+        m.vehSpeed,
+        throttle > 0,
+        m.vehPos.x,
+        m.vehPos.y + 0.6,
+        m.vehPos.z,
+        m.throttle
+      );
 
       runtime.vehicle.x = m.vehPos.x;
       runtime.vehicle.y = m.vehPos.y;
@@ -817,6 +854,27 @@ function GameSystems({
        ================================================== */
     updateCamera(m, camera, dt, rig, veh, currentPhase);
 
+    /* exhaust gas — emitted only while the engine is running */
+    {
+      const fwdX = Math.sin(m.vehHeading);
+      const fwdZ = Math.cos(m.vehHeading);
+      const cam = camera as THREE.PerspectiveCamera;
+      exhaust.setViewport(gl.domElement.height, cam.fov);
+      exhaust.update(
+        dt,
+        m.vehPos.x - fwdX * 2.36,
+        m.vehPos.y + 0.27,
+        m.vehPos.z - fwdZ * 2.36,
+        -fwdX,
+        -fwdZ,
+        m.vehVelDir.x * m.vehSpeed,
+        m.vehVelDir.z * m.vehSpeed,
+        m.throttle,
+        Math.min(1, Math.abs(m.vehSpeed) / 38),
+        currentPhase === "DRIVING"
+      );
+    }
+
     // audio listener
     camera.getWorldDirection(_listenerFwd);
     audio.updateListener(
@@ -829,7 +887,7 @@ function GameSystems({
     );
   });
 
-  return null;
+  return <primitive object={exhaust.points} />;
 }
 
 /* ------------------------------------------------------------------ */

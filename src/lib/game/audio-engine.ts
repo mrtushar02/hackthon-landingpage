@@ -27,13 +27,24 @@ class AudioEngine {
   private campusGain: GainNode | null = null;
   private bellTimer: number | null = null;
 
+  /* ---------------- vehicle engine + exhaust ---------------- */
+
   // engine
   private engineOsc: OscillatorNode | null = null;
   private engineSub: OscillatorNode | null = null;
+  private engineHarm: OscillatorNode | null = null;
   private engineGain: GainNode | null = null;
   private engineFilter: BiquadFilterNode | null = null;
   private enginePanner: PannerNode | null = null;
   private engineRunning = false;
+  // exhaust + tyres
+  private exhaustSrc: AudioBufferSourceNode | null = null;
+  private exhaustFilter: BiquadFilterNode | null = null;
+  private exhaustGain: GainNode | null = null;
+  private roadFilter: BiquadFilterNode | null = null;
+  private roadGain: GainNode | null = null;
+  private lastThrottle = 0;
+  private popBudget = 0;
 
   private listenerPos = { x: 0, y: 0, z: 0 };
 
@@ -244,6 +255,8 @@ class AudioEngine {
     const ctx = this.ctx;
     this.engineRunning = true;
     const panner = this.makePanner(0, 1, 0, 10, 220);
+
+    /* --- combustion: saw + sub + a detuned harmonic for the growl --- */
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = 700;
@@ -257,32 +270,142 @@ class AudioEngine {
     const sub = ctx.createOscillator();
     sub.type = "sine";
     sub.frequency.value = 27;
+    const harm = ctx.createOscillator();
+    harm.type = "square";
+    harm.frequency.value = 110;
+    const harmGain = ctx.createGain();
+    harmGain.gain.value = 0.22;
 
     const subGain = ctx.createGain();
     subGain.gain.value = 0.5;
     osc.connect(filter);
     sub.connect(subGain).connect(filter);
-    filter.connect(gain).connect(panner).connect(this.sfxBus!);
+    harm.connect(harmGain).connect(filter);
+    filter.connect(gain).connect(panner);
+
+    /* --- exhaust: band-passed noise that burbles with the firing rate --- */
+    const noise = this.noiseBuffer(3);
+    const exhaustSrc = ctx.createBufferSource();
+    exhaustSrc.buffer = noise;
+    exhaustSrc.loop = true;
+    const exhaustFilter = ctx.createBiquadFilter();
+    exhaustFilter.type = "bandpass";
+    exhaustFilter.frequency.value = 260;
+    exhaustFilter.Q.value = 0.9;
+    const exhaustGain = ctx.createGain();
+    exhaustGain.gain.value = 0;
+    exhaustSrc.connect(exhaustFilter).connect(exhaustGain).connect(panner);
+
+    /* --- tyres on the road surface --- */
+    const roadSrc = ctx.createBufferSource();
+    roadSrc.buffer = noise;
+    roadSrc.loop = true;
+    roadSrc.playbackRate.value = 0.8;
+    const roadFilter = ctx.createBiquadFilter();
+    roadFilter.type = "lowpass";
+    roadFilter.frequency.value = 300;
+    const roadGain = ctx.createGain();
+    roadGain.gain.value = 0;
+    roadSrc.connect(roadFilter).connect(roadGain).connect(panner);
+
+    panner.connect(this.sfxBus!);
 
     osc.start();
     sub.start();
+    harm.start();
+    exhaustSrc.start();
+    roadSrc.start();
+
     this.engineOsc = osc;
     this.engineSub = sub;
+    this.engineHarm = harm;
     this.engineGain = gain;
     this.engineFilter = filter;
     this.enginePanner = panner;
+    this.exhaustSrc = exhaustSrc;
+    this.exhaustFilter = exhaustFilter;
+    this.exhaustGain = exhaustGain;
+    this.roadFilter = roadFilter;
+    this.roadGain = roadGain;
+    this.lastThrottle = 0;
+    this.popBudget = 0;
   }
 
-  updateEngine(speed: number, throttle: boolean, x: number, y: number, z: number) {
+  /** one exhaust pop / backfire crack */
+  private exhaustPop(x: number, y: number, z: number, strength: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.sfxBus) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer(0.25);
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = 380 + Math.random() * 900;
+    f.Q.value = 1.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.16 * strength, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07 + Math.random() * 0.06);
+    const p = this.makePanner(x, y, z, 10, 220);
+    src.connect(f).connect(g).connect(p).connect(this.sfxBus);
+    src.start(now);
+    src.stop(now + 0.2);
+  }
+
+  /**
+   * @param speed      m/s (signed)
+   * @param throttle   true while the accelerator is held
+   * @param amount     0..1 throttle strength (drives exhaust load)
+   */
+  updateEngine(
+    speed: number,
+    throttle: boolean,
+    x: number,
+    y: number,
+    z: number,
+    amount = throttle ? 1 : 0
+  ) {
     if (!this.engineRunning || !this.ctx || !this.engineOsc || !this.engineGain) return;
     const t = this.ctx.currentTime;
-    const rpm = Math.min(Math.abs(speed) / 42, 1);
-    const freq = 46 + rpm * 160 + (throttle ? 14 : 0);
-    this.engineOsc.frequency.setTargetAtTime(freq, t, 0.08);
-    this.engineSub?.frequency.setTargetAtTime(freq / 2, t, 0.08);
-    this.engineFilter?.frequency.setTargetAtTime(500 + rpm * 2200 + (throttle ? 300 : 0), t, 0.1);
-    const vol = 0.05 + rpm * 0.16;
-    this.engineGain.gain.setTargetAtTime(vol, t, 0.1);
+    const abs = Math.abs(speed);
+    const top = 38;
+
+    /* five ratios: revs climb through each gear and drop on the shift */
+    const ratios = [0, 0.16, 0.34, 0.56, 0.78, 1.02];
+    let gear = 1;
+    while (gear < 5 && abs > ratios[gear] * top) gear++;
+    const lo = ratios[gear - 1] * top;
+    const hi = ratios[gear] * top;
+    const inGear = Math.min(1, Math.max(0, (abs - lo) / (hi - lo)));
+    const rpm = Math.min(1, 0.24 + inGear * 0.62 + (throttle ? 0.08 : 0));
+
+    const freq = 48 + rpm * 172 + (throttle ? 12 : 0);
+    this.engineOsc.frequency.setTargetAtTime(freq, t, 0.07);
+    this.engineSub?.frequency.setTargetAtTime(freq / 2, t, 0.07);
+    this.engineHarm?.frequency.setTargetAtTime(freq * 2.01, t, 0.07);
+    this.engineFilter?.frequency.setTargetAtTime(480 + rpm * 2300 + (throttle ? 320 : 0), t, 0.09);
+    this.engineGain.gain.setTargetAtTime(0.045 + rpm * 0.15, t, 0.09);
+
+    /* exhaust: louder and brighter under load */
+    const load = Math.min(1, amount * 0.7 + rpm * 0.4);
+    this.exhaustFilter?.frequency.setTargetAtTime(210 + rpm * 900 + load * 500, t, 0.08);
+    this.exhaustGain?.gain.setTargetAtTime(0.05 + load * 0.34, t, 0.08);
+
+    /* tyres */
+    const speedFrac = Math.min(1, abs / top);
+    this.roadFilter?.frequency.setTargetAtTime(240 + speedFrac * 1700, t, 0.1);
+    this.roadGain?.gain.setTargetAtTime(speedFrac * 0.13, t, 0.1);
+
+    /* lift-off crackle: fuel cut on a closed throttle at high revs */
+    if (this.lastThrottle > 0.5 && amount < 0.2 && rpm > 0.45) {
+      this.popBudget = 3 + Math.floor(Math.random() * 4);
+    }
+    if (this.popBudget > 0 && amount < 0.2 && Math.random() < 0.09) {
+      this.popBudget--;
+      this.exhaustPop(x, y, z, 0.5 + rpm * 0.8);
+    }
+    this.lastThrottle = amount;
+
     if (this.enginePanner) {
       this.enginePanner.positionX.setTargetAtTime(x, t, 0.05);
       this.enginePanner.positionY.setTargetAtTime(y, t, 0.05);
@@ -290,23 +413,59 @@ class AudioEngine {
     }
   }
 
+  /** starter bark + exhaust flare when the ignition comes on */
+  ignition(x: number, y: number, z: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.sfxBus) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(38, now);
+    o.frequency.exponentialRampToValueAtTime(96, now + 0.22);
+    o.frequency.exponentialRampToValueAtTime(52, now + 0.7);
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = 900;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.2, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+    const p = this.makePanner(x, y, z, 10, 220);
+    o.connect(f).connect(g).connect(p).connect(this.sfxBus);
+    o.start(now);
+    o.stop(now + 0.9);
+    this.exhaustPop(x, y, z, 1.1);
+  }
+
   stopEngine() {
     if (!this.ctx || !this.engineRunning) return;
     const t = this.ctx.currentTime;
     this.engineGain?.gain.setTargetAtTime(0, t, 0.1);
-    const osc = this.engineOsc;
-    const sub = this.engineSub;
+    this.exhaustGain?.gain.setTargetAtTime(0, t, 0.12);
+    this.roadGain?.gain.setTargetAtTime(0, t, 0.12);
+    const nodes = [
+      this.engineOsc,
+      this.engineSub,
+      this.engineHarm,
+      this.exhaustSrc,
+    ];
     setTimeout(() => {
-      try {
-        osc?.stop();
-        sub?.stop();
-      } catch {
-        /* already stopped */
+      for (const n of nodes) {
+        try {
+          n?.stop();
+        } catch {
+          /* already stopped */
+        }
       }
-    }, 400);
+    }, 500);
     this.engineRunning = false;
     this.engineOsc = null;
     this.engineSub = null;
+    this.engineHarm = null;
+    this.engineGain = null;
+    this.exhaustSrc = null;
+    this.exhaustGain = null;
+    this.roadGain = null;
   }
 
   /* ---------------- one-shot SFX ---------------- */

@@ -52,3 +52,14 @@ prompt
 server.log
 # Skills directory
 /skills/
+
+# Local tooling, debug captures, and SQLite database runtime files
+.playwright-cli/
+.workbuddy-ai/
+.zcode/
+.zcode-tools/
+/*.png
+/*.yaml
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm

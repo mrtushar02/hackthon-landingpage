@@ -1,5 +1,7 @@
 "use client";
+import { useEffect, useState } from 'react';
 
+import { About } from "./sections/about";
 import { EventWhy } from "./sections/event";
 import { EndlessGallery } from "./sections/endless-gallery";
 import { FinalCta } from "./sections/final-cta";
@@ -8,6 +10,7 @@ import { Guidelines } from "./sections/guidelines";
 import { Giet } from "./sections/giet";
 import { Hero } from "./sections/hero";
 import { Journey } from "./sections/journey";
+import { LiveAnnouncements } from "./sections/live-announcements";
 import { Marquee } from "./sections/marquee";
 import { NavBar } from "./sections/nav";
 import { Prizes } from "./sections/prizes";
@@ -15,6 +18,7 @@ import { RunOfShow } from "./sections/run-of-show";
 import { ScrollProgress } from "./sections/scroll-progress";
 import { Sponsors } from "./sections/sponsors";
 import { Team } from "./sections/team";
+import { Crews } from "./sections/crew/crews";
 import { Tracks } from "./sections/tracks";
 
 /**
@@ -26,14 +30,27 @@ import { Tracks } from "./sections/tracks";
  * partners, followed by crew, home base and final CTA.
  */
 export function HomePage() {
+  const [crewOpen,setCrewOpen]=useState(false);
+  const [crewVisit,setCrewVisit]=useState(0);
+  useEffect(()=>{
+    if(!crewOpen)return;
+    const frame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const section=document.getElementById('team');
+      section?.scrollIntoView({behavior:'instant',block:'start'});
+      section?.focus({preventScroll:true});
+    }));
+    return ()=>cancelAnimationFrame(frame);
+  },[crewOpen,crewVisit]);
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-midnight text-ivory">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip text-ivory">
       <ScrollProgress />
       <NavBar />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
         <Marquee />
+        <LiveAnnouncements />
         <EventWhy />
+        <About />
         <RunOfShow />
         <Tracks />
         <Guidelines />
@@ -41,7 +58,8 @@ export function HomePage() {
         <Sponsors />
         <Journey />
         <EndlessGallery />
-        <Team />
+        {crewOpen && <Team />}
+        <Crews onMeetCrew={()=>{setCrewOpen(true);setCrewVisit(value=>value+1);}} />
         <Giet />
         <FinalCta />
       </main>

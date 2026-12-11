@@ -80,3 +80,60 @@ model AdminSession {
   token     String   @unique
   createdAt DateTime @default(now())
 }
+
+/// Single row of live event configuration edited from the admin console.
+model SiteConfig {
+  id                        String   @id @default("singleton")
+  registrationOpen          Boolean  @default(true)
+  dates                     String   @default("13–14 March 2027")
+  deadline                  String   @default("11 March 2027")
+  datesRevealed             Boolean  @default(true)
+  resultsStatus             String   @default("pre-event")
+  resultsDate               String   @default("2027-03-14")
+  resultsDateLabel          String   @default("14 March 2027")
+  /// JSON map of track id -> active.
+  trackAvailability         String   @default("{}")
+  /// Whether official problem statements are unlocked on the public site.
+  problemStatementsUnlocked Boolean  @default(false)
+  /// JSON map of track id -> array of { id, title, description }.
+  problemStatements         String   @default("{}")
+  /// JSON array of live schedule items (empty = use event-data.ts defaults).
+  scheduleItems             String   @default("[]")
+  /** Incremented on every live mutation; clients use it as a change token. */
+  revision                  Int      @default(0)
+  updatedAt                 DateTime @updatedAt
+}
+
+/// Published podium entry. Rank 1/2/3 maps to the three prize cards.
+model Winner {
+  id        String        @id @default(cuid())
+  rank      Int           @unique
+  teamName  String
+  project   String
+  themeId   String
+  score     Float         @default(0)
+  /// Confirmed cash prize for this placement; null shows the TBA placeholder.
+  prizeAmount Float?
+  /// JSON array of { name, role }.
+  members   String        @default("[]")
+  blurb     String        @default("")
+  projectUrl String       @default("")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  photos    WinnerPhoto[]
+}
+
+/// Image uploaded from the admin console. Kept in the database so a build
+/// or redeploy cannot silently drop the team gallery.
+model WinnerPhoto {
+  id        String   @id @default(cuid())
+  winnerId  String
+  winner    Winner   @relation(fields: [winnerId], references: [id], onDelete: Cascade)
+  name      String
+  mimeType  String
+  /// Base64 payload (without the data: prefix).
+  data      String
+  alt       String   @default("")
+  caption   String   @default("")
+  createdAt DateTime @default(now())
+}

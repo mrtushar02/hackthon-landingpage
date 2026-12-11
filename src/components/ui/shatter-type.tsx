@@ -3,23 +3,13 @@
 import {
   memo,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type RefObject,
 } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,11 +17,12 @@ import { cn } from "@/lib/utils";
  *
  * Behaviour (mirrors the React Bits Pro "Shatter Type" component):
  *   1. shards ASSEMBLE into the headline with a spring stagger on load;
- *   2. under the pointer the glass FLEXES — shards near the cursor are
- *      pushed apart while procedural crack rays and a specular glow
- *      track the cursor across the pane;
- *   3. on CLICK the headline SHATTERS — shards blast outward with a
+ *   2. on CLICK the headline SHATTERS — shards blast outward with a
  *      gravity bias, then reassemble automatically.
+ *
+ * Once every shard has settled, one uncut copy of the headline sits on top
+ * of the stage: twelve separately clipped copies can never join without
+ * antialiasing seams, however much they overlap.
  *
  * Adapted to the InnovateX liquid-glass system: all randomness is
  * seeded (SSR/CSR-stable), fonts/styles are inherited from the caller,
@@ -63,16 +54,9 @@ interface Shard {
 }
 
 interface ShardVectors {
-  scatter: { x: number; y: number; r: number };
-  explode: { x: number; y: number; r: number };
+  scatter: { x: number; y: number; r: number; rx: number; ry: number; z: number };
+  explode: { x: number; y: number; r: number; rx: number; ry: number; z: number; scale: number };
   delay: number;
-}
-
-interface CrackRay {
-  d: string;
-  stroke: string;
-  width: number;
-  opacity: number;
 }
 
 function centroid(poly: Pt[]): Pt {
@@ -162,237 +146,195 @@ function buildShards(count: number, seed: number): Shard[] {
 function buildVectors(shards: Shard[], seed: number): ShardVectors[] {
   const rnd = mulberry32(seed);
   return shards.map((s) => {
-    const ang = Math.atan2(s.cy - 0.5, s.cx - 0.5) + (rnd() - 0.5) * 0.9;
-    const scatterDist = 90 + rnd() * 160;
-    const blastDist = 150 + rnd() * 260;
+    const dx = s.cx - 0.5;
+    const dy = s.cy - 0.5;
+    const distance = Math.max(Math.hypot(dx, dy), 0.08);
+    const ang = Math.atan2(dy, dx) + (rnd() - 0.5) * 0.42;
+    const blastDist = 56 + distance * 100 + rnd() * 38;
+    const outward = 0.6 + distance * 0.4;
     return {
       scatter: {
-        x: Math.cos(ang) * scatterDist,
-        y: Math.sin(ang) * scatterDist - 70,
-        r: (rnd() - 0.5) * 80,
+        x: Math.cos(ang) * (38 + rnd() * 46),
+        y: Math.sin(ang) * (38 + rnd() * 46) - 20,
+        r: (rnd() - 0.5) * 18,
+        rx: (rnd() - 0.5) * 11,
+        ry: (rnd() - 0.5) * 11,
+        z: -20 - rnd() * 40,
       },
       explode: {
-        x: Math.cos(ang) * blastDist,
-        y: Math.sin(ang) * blastDist + 90 + rnd() * 130,
-        r: (rnd() - 0.5) * 220,
+        x: Math.cos(ang) * blastDist * outward,
+        y: Math.sin(ang) * blastDist * outward + 24 + rnd() * 46,
+        r: (rnd() - 0.5) * 78,
+        rx: (rnd() - 0.5) * 52,
+        ry: (rnd() - 0.5) * 52,
+        z: -70 - rnd() * 120,
+        scale: 0.78 + rnd() * 0.16,
       },
-      delay: rnd() * 0.45,
+      delay: distance * 0.16 + rnd() * 0.14,
     };
   });
 }
 
-/** Procedural jagged crack rays radiating from the pointer. */
-function buildCrackRays(seed: number): CrackRay[] {
-  const rnd = mulberry32(seed);
-  const rays: CrackRay[] = [];
-  const count = 9;
-  for (let i = 0; i < count; i++) {
-    const baseAng = (i / count) * Math.PI * 2 + rnd() * 0.7;
-    const segs = 3 + Math.floor(rnd() * 3);
-    let ang = baseAng;
-    let x = 0;
-    let y = 0;
-    let d = "M 0 0";
-    for (let s = 0; s < segs; s++) {
-      ang += (rnd() - 0.5) * 1.1;
-      const len = 24 + rnd() * 48;
-      x += Math.cos(ang) * len;
-      y += Math.sin(ang) * len;
-      d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    const kind = i % 3;
-    rays.push({
-      d,
-      stroke: kind === 0 ? "#e15aa8" : kind === 1 ? "#7fd4e0" : "#ffffff",
-      width: kind === 2 ? 1.6 : 1.1,
-      opacity: kind === 2 ? 0.85 : 0.5,
-    });
-  }
-  return rays;
-}
-
-/* ---------------- pointer state ---------------- */
-
-type CrackPos = { x: number; y: number };
+/* ---------------- shatter phase ---------------- */
 type Phase = "idle" | "shattered";
-
-/** Influence radius around the cursor (normalized units). */
-const CRACK_RADIUS = 0.55;
 
 /* ---------------- single glass shard ---------------- */
 
 const ShardPiece = memo(function ShardPiece({
   shard,
   vectors,
-  cursor,
   phase,
+  intro,
   textClassName,
   textStyle,
+  inset,
+  intact,
+  crack,
+  crackMask,
+  push,
+  onRest,
   children,
 }: {
   shard: Shard;
   vectors: ShardVectors;
-  cursor: MotionValue<CrackPos | null>;
   phase: Phase;
+  /** Play the assemble-on-load entrance. */
+  intro: boolean;
   textClassName?: string;
   textStyle?: CSSProperties;
+  /** Offsets the text copy by the stage bleed so it lines up with the layout copy. */
+  inset?: string;
+  /** True while the uncut copy covers the stage — the shard then paints no text. */
+  intact: boolean;
+  /** 0..1 — how hard the cursor is pressing on this shard. */
+  crack: number;
+  /** Radial mask that keeps fracture lines local to the cursor. */
+  crackMask?: string;
+  /** Direction the shard is nudged in when it cracks. */
+  push: { x: number; y: number; r: number };
+  /** Called once the shard has come to rest in the idle phase. */
+  onRest: () => void;
   children: ReactNode;
 }) {
   // flips true after the first assemble completes — later idle animations
   // (reassemble after a shatter) then start without the load stagger
-  const [assembled, setAssembled] = useState(false);
-  const clip = useMemo(
-    () =>
-      `polygon(${shard.poly
-        .map((p) => `${(p.x * 100).toFixed(2)}% ${(p.y * 100).toFixed(2)}%`)
-        .join(", ")})`,
+  const [assembled, setAssembled] = useState(!intro);
+  const clip = useMemo(() => {
+    // Slightly overlap neighboring clips so the browser's polygon antialiasing
+    // cannot reveal hairline gaps in the assembled headline.
+    const overlap = 0.006;
+    return `polygon(${shard.poly
+      .map((p) => {
+        const x = shard.cx + (p.x - shard.cx) * (1 + overlap);
+        const y = shard.cy + (p.y - shard.cy) * (1 + overlap);
+        return `${(x * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`;
+      })
+      .join(", ")})`;
+  }, [shard]);
+
+  const outline = useMemo(
+    () => shard.poly.map((p) => `${(p.x * 100).toFixed(2)},${(p.y * 100).toFixed(2)}`).join(" "),
     [shard]
   );
 
-  // Glass flexes under the cursor: shards near the pointer are pushed away.
-  const pushFor = (p: CrackPos | null) => {
-    if (!p) return { f: 0, ux: 0, uy: 0 };
-    const dx = shard.cx - p.x;
-    const dy = shard.cy - p.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > CRACK_RADIUS || dist < 1e-5) return { f: 0, ux: 0, uy: 0 };
-    return { f: (1 - dist / CRACK_RADIUS) ** 2, ux: dx / dist, uy: dy / dist };
-  };
-  const dx = useTransform(cursor, (p) => pushFor(p).f * 14 * pushFor(p).ux);
-  const dy = useTransform(cursor, (p) => pushFor(p).f * 14 * pushFor(p).uy);
-  const dr = useTransform(cursor, (p) => pushFor(p).f * 5 * Math.sign(pushFor(p).ux || 1));
-  const sx = useSpring(dx, { stiffness: 260, damping: 24 });
-  const sy = useSpring(dy, { stiffness: 260, damping: 24 });
-  const srot = useSpring(dr, { stiffness: 200, damping: 20 });
-  const glow = useTransform(cursor, (p) => {
-    const { f } = pushFor(p);
-    return 0.16 + f * 0.42;
-  });
-
   return (
-    // L1 — assemble / shatter choreography
+    // L1 — assemble / crack / shatter choreography
     <motion.div
       className="absolute inset-0 will-change-transform"
-      initial={{
-        x: vectors.scatter.x,
-        y: vectors.scatter.y,
-        rotate: vectors.scatter.r,
-        opacity: 0,
-      }}
+      style={{ transformPerspective: 900, transformStyle: "preserve-3d" }}
+      initial={
+        intro
+          ? {
+              x: vectors.scatter.x,
+              y: vectors.scatter.y,
+              rotate: vectors.scatter.r,
+              rotateX: vectors.scatter.rx,
+              rotateY: vectors.scatter.ry,
+              z: vectors.scatter.z,
+              scale: 0.94,
+              opacity: 0,
+            }
+          : false
+      }
       animate={
         phase === "shattered"
           ? {
               x: vectors.explode.x,
               y: vectors.explode.y,
               rotate: vectors.explode.r,
+              rotateX: vectors.explode.rx,
+              rotateY: vectors.explode.ry,
+              z: vectors.explode.z,
+              scale: vectors.explode.scale,
               opacity: 0,
             }
-          : { x: 0, y: 0, rotate: 0, opacity: 1 }
+          : {
+              // at rest, nudged off the centreline while the cursor cracks it
+              x: push.x * crack,
+              y: push.y * crack,
+              z: 0,
+              rotate: push.r * crack,
+              rotateX: 0,
+              rotateY: 0,
+              scale: 1 + 0.012 * crack,
+              opacity: 1,
+            }
       }
       transition={
         phase === "shattered"
           ? {
-              duration: 0.92,
-              ease: [0.1, 0.72, 0.24, 1],
-              opacity: { duration: 0.7, delay: 0.03 },
+              duration: 1.12,
+              delay: vectors.delay * 0.18,
+              ease: [0.18, 0.68, 0.22, 1],
+              opacity: { duration: 0.88, delay: 0.08 + vectors.delay * 0.12 },
             }
           : {
               type: "spring",
-              stiffness: 105,
-              damping: 16,
-              mass: 0.9,
+              stiffness: assembled ? 155 : 105,
+              damping: assembled ? 21 : 18,
+              mass: 0.82,
               delay: assembled ? 0 : vectors.delay,
             }
       }
-      onAnimationComplete={() => setAssembled(true)}
+      onAnimationComplete={() => {
+        setAssembled(true);
+        if (phase === "idle") onRest();
+      }}
     >
-      {/* L2 — cursor-driven crack displacement */}
-      <motion.div
-        className="absolute inset-0 will-change-transform"
-        style={{ x: sx, y: sy, rotate: srot }}
-      >
-        {/* L3 — the shard window itself */}
-        <div className="absolute inset-0" style={{ clipPath: clip }}>
-          <div className={cn("absolute inset-0", textClassName)} style={textStyle}>
-            {children}
-          </div>
-          {/* glass body — lights up as the cursor approaches */}
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-white/10"
-            style={{ opacity: glow }}
-          />
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-});
-
-/* ---------------- crack rays that track the cursor ---------------- */
-
-const CrackOverlay = memo(function CrackOverlay({
-  cursor,
-  rays,
-  glowId,
-  visible,
-}: {
-  cursor: MotionValue<CrackPos | null>;
-  rays: CrackRay[];
-  glowId: string;
-  visible: boolean;
-}) {
-  const tx = useSpring(useTransform(cursor, (p) => (p ? p.x * 100 : 50)), {
-    stiffness: 340,
-    damping: 30,
-  });
-  const ty = useSpring(useTransform(cursor, (p) => (p ? p.y * 100 : 50)), {
-    stiffness: 340,
-    damping: 30,
-  });
-  const o = useSpring(useTransform(cursor, (p): number => (p ? 1 : 0)), {
-    stiffness: 220,
-    damping: 26,
-  });
-  const left = useTransform(tx, (v) => `${v}%`);
-  const top = useTransform(ty, (v) => `${v}%`);
-
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "pointer-events-none absolute inset-0 transition-opacity duration-300",
-        visible ? "opacity-100" : "opacity-0"
-      )}
-    >
-      <motion.div className="absolute size-0" style={{ left, top, opacity: o }}>
+      {/* fracture lines — only drawn while the cursor is cracking this shard */}
+      {crack > 0.02 ? (
         <svg
-          viewBox="-210 -210 420 420"
-          width={420}
-          height={420}
-          className="absolute left-1/2 top-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+          aria-hidden
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          style={{
+            opacity: Math.min(1, crack * 1.25),
+            maskImage: crackMask,
+            WebkitMaskImage: crackMask,
+          }}
         >
-          <defs>
-            <radialGradient id={glowId}>
-              <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
-              <stop offset="55%" stopColor="rgba(255,255,255,0.12)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-            </radialGradient>
-          </defs>
-          <circle r={90} fill={`url(#${glowId})`} opacity={0.5} />
-          {rays.map((ray, i) => (
-            <path
-              key={i}
-              d={ray.d}
-              fill="none"
-              stroke={ray.stroke}
-              strokeWidth={ray.width}
-              opacity={ray.opacity}
-              strokeLinecap="round"
-            />
-          ))}
+          <polygon
+            points={outline}
+            fill="none"
+            stroke="#ffffff"
+            strokeOpacity="0.75"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
-      </motion.div>
-    </div>
+      ) : null}
+
+      {/* L2 — slightly overlapping clip paths hide antialiasing hairlines. */}
+      <div className="absolute inset-0" style={{ clipPath: clip }}>
+        <div
+          className={cn("absolute", !inset && "inset-0", textClassName)}
+          style={{ ...textStyle, inset, visibility: intact ? "hidden" : undefined }}
+        >
+          {children}
+        </div>
+      </div>
+    </motion.div>
   );
 });
 
@@ -409,6 +351,20 @@ export interface ShatterTypeProps {
   textStyle?: CSSProperties;
   shardCount?: number;
   seed?: number;
+  /**
+   * Space kept around the headline inside the shard stage, as a CSS length in
+   * em (relative to `textStyle`). Lets overhanging glyphs and their shadows
+   * render without being clipped; the layout box itself is unchanged.
+   */
+  bleedX?: string;
+  bleedY?: string;
+  /**
+   * Play the assemble-on-load entrance. Turn it off when an outer animation
+   * (e.g. StrokeReveal) already introduces the headline.
+   */
+  intro?: boolean;
+  /** Pointer distance, as a fraction of the stage, inside which a shard cracks. */
+  crackRadius?: number;
 }
 
 export function ShatterType({
@@ -419,40 +375,107 @@ export function ShatterType({
   textStyle,
   shardCount = 12,
   seed = 20260313,
+  bleedX,
+  bleedY,
+  intro = true,
+  crackRadius = 0.14,
 }: ShatterTypeProps) {
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  // Keep the first render identical on server and client. The media query is
+  // only trustworthy after hydration, and the shard stage is built entirely
+  // on the client so Framer Motion's generated styles can't cause a mismatch.
+  const reduce = mounted && Boolean(prefersReducedMotion);
   const ref = useRef<HTMLDivElement>(null);
-  const cursor = useMotionValue<CrackPos | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
+  // shards that have come to rest; once all of them have, the uncut copy
+  // takes over and the assembled headline shows no clip-path seams
+  const [resting, setResting] = useState<ReadonlySet<number>>(() => new Set());
+  // pointer position over the stage, normalised to 0..1, plus the stage width
+  const [pointer, setPointer] = useState<(Pt & { w: number }) | null>(null);
   const timerRef = useRef<number | null>(null);
+
+  // The stage extends past the layout box by the bleed; matching negative
+  // margins keep the headline exactly where it was.
+  const inset = bleedX || bleedY ? `${bleedY ?? "0px"} ${bleedX ?? "0px"}` : undefined;
+  const stageStyle: CSSProperties | undefined = inset
+    ? {
+        ...textStyle,
+        padding: inset,
+        margin: inset.split(" ").map((v) => `calc(${v} * -1)`).join(" "),
+      }
+    : undefined;
 
   const shards = useMemo(() => buildShards(shardCount, seed), [shardCount, seed]);
   const vectors = useMemo(() => buildVectors(shards, seed + 7), [shards, seed]);
-  const rays = useMemo(() => buildCrackRays(seed + 13), [seed]);
-  const glowId = `${useId().replace(/:/g, "")}-shatter-glow`;
+
+  /** How hard each shard is being cracked by the cursor, 0..1. */
+  const cracks = useMemo(() => {
+    if (!pointer) return shards.map(() => 0);
+    return shards.map((s) => {
+      const d = Math.hypot(s.cx - pointer.x, s.cy - pointer.y);
+      return Math.max(0, 1 - d / crackRadius);
+    });
+  }, [shards, pointer, crackRadius]);
+
+  /** Direction each shard is nudged in — away from the centre of the stage. */
+  const pushes = useMemo(
+    () =>
+      shards.map((s, i) => {
+        const dx = s.cx - 0.5;
+        const dy = s.cy - 0.5;
+        const d = Math.max(Math.hypot(dx, dy), 0.05);
+        return { x: (dx / d) * 3, y: (dy / d) * 3, r: (i % 2 === 0 ? 1 : -1) * 1.1 };
+      }),
+    [shards]
+  );
+
+  const cracking = cracks.some((c) => c > 0.02);
+  const intact = phase === "idle" && resting.size === shards.length && !cracking;
+
+  /**
+   * Shards tile the whole stage, but the headline only fills part of it, so a
+   * cracked shard's outline would otherwise draw long stray lines through the
+   * empty space around the type. Masking to a disc around the cursor keeps the
+   * fractures where the glass is actually being stressed.
+   */
+  const crackMask = useMemo(() => {
+    if (!pointer) return undefined;
+    const r = Math.round(crackRadius * pointer.w);
+    return `radial-gradient(circle ${r}px at ${(pointer.x * 100).toFixed(1)}% ${(pointer.y * 100).toFixed(1)}%, #000 0%, #000 28%, transparent 100%)`;
+  }, [pointer, crackRadius]);
 
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setMounted(true));
     return () => {
+      window.cancelAnimationFrame(frame);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, []);
 
-  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduce || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    cursor.set({
-      x: (e.clientX - r.left) / Math.max(r.width, 1),
-      y: (e.clientY - r.top) / Math.max(r.height, 1),
-    });
-  };
-  const onLeave = () => cursor.set(null);
+  // Without an entrance animation the shards never "complete" a tween, so
+  // mark them as resting up front.
+  useEffect(() => {
+    if (!intro) setResting(new Set(shards.map((_, i) => i)));
+  }, [intro, shards]);
 
   const shatter = () => {
     if (reduce || phase === "shattered") return;
-    cursor.set(null);
     setPhase("shattered");
+    setResting(new Set());
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setPhase("idle"), 1500);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    setPointer({
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
+      w: rect.width,
+    });
   };
 
   if (reduce) {
@@ -469,37 +492,62 @@ export function ShatterType({
     <div
       ref={ref}
       className={cn("relative cursor-pointer select-none", className)}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      style={stageStyle}
       onClick={shatter}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setPointer(null)}
     >
       {text ? <span className="sr-only">{text}</span> : null}
       {/* invisible copy — defines the layout box the shards clip against */}
       <div aria-hidden className={cn("invisible", textClassName)} style={textStyle}>
         {children}
       </div>
-      {/* shard stage */}
-      <div aria-hidden className="absolute inset-0">
-        {shards.map((shard, i) => (
-          <ShardPiece
-            key={i}
-            shard={shard}
-            vectors={vectors[i]}
-            cursor={cursor}
-            phase={phase}
-            textClassName={textClassName}
-            textStyle={textStyle}
+      {/* The shard stage is client-only: its inline styles are generated by
+          Framer Motion and cannot be reproduced byte-for-byte by SSR. */}
+      {mounted ? (
+        <div aria-hidden className="absolute inset-0">
+          {shards.map((shard, i) => (
+            <ShardPiece
+              key={i}
+              shard={shard}
+              vectors={vectors[i]}
+              phase={phase}
+              intro={intro}
+              textClassName={textClassName}
+              textStyle={textStyle}
+              inset={inset}
+              intact={intact}
+              crack={cracks[i]}
+              crackMask={crackMask}
+              push={pushes[i]}
+              onRest={() =>
+                setResting((prev) => (prev.has(i) ? prev : new Set(prev).add(i)))
+              }
+            >
+              {children}
+            </ShardPiece>
+          ))}
+          {/* uncut copy — sits on top once every shard has settled, so the
+              assembled headline is one seamless piece of type. */}
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute will-change-transform",
+              !inset && "inset-0",
+              textClassName
+            )}
+            style={{
+              ...textStyle,
+              inset,
+              // composited like the shards, so the text antialiases the same way
+              transform: "perspective(900px)",
+              opacity: intact ? 1 : 0,
+            }}
           >
             {children}
-          </ShardPiece>
-        ))}
-        <CrackOverlay
-          cursor={cursor}
-          rays={rays}
-          glowId={glowId}
-          visible={phase === "idle"}
-        />
-      </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

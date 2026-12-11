@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRoute } from "@/lib/router";
+import { SiteStateProvider } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import { GlobalVideoBackground } from "@/components/shell/global-video-background";
 
 function ViewLoader() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-midnight">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-midnight/70 backdrop-blur-sm">
       <ButterflyMark size={72} className="animate-pulse-glow" />
       <div className="font-hud tracking-[0.4em] text-cyan-brand/80 text-sm uppercase">
         Loading experience
@@ -57,15 +59,20 @@ export function Shell() {
   }, [route.view, route.sub]);
 
   return (
-    <>
-      {/* the site root is the cinematic opening that lands in the world */}
-      {route.view === "opening" && <WorldView />}
-      {route.view === "home" && <HomePage />}
-      {route.view === "world" && <WorldView />}
-      {route.view === "register" && <RegistrationPage />}
-      {route.view === "login" && <LoginPage />}
-      {route.view === "participant" && <ParticipantPage />}
-      {route.view === "admin" && <AdminView />}
-    </>
+    <SiteStateProvider>
+      {/* One frame-sequence instance for the entire session: route changes
+          only swap the view below, never the background. */}
+      <GlobalVideoBackground />
+      <div className="relative z-10">
+        {/* the site root is the public landing page */}
+        {route.view === "opening" && <HomePage />}
+        {route.view === "home" && <HomePage />}
+        {route.view === "world" && <WorldView />}
+        {route.view === "register" && <RegistrationPage />}
+        {route.view === "login" && <LoginPage />}
+        {route.view === "participant" && <ParticipantPage />}
+        {route.view === "admin" && <AdminView />}
+      </div>
+    </SiteStateProvider>
   );
 }

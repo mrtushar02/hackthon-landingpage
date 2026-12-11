@@ -74,20 +74,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-midnight p-4 py-10">
-      {/* Faint hero backdrop, masked to fade at the edges */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-25"
-        style={{
-          backgroundImage: "url('/images/hero-bg.png')",
-          maskImage:
-            "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 62%, transparent 92%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 62%, transparent 92%)",
-        }}
-      />
-
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-midnight/50 p-4 py-10">
       {/* Ambient light orbs */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <div className="ambient-orb -top-32 left-1/2 size-[520px] -translate-x-1/2 bg-electric-purple/35" />

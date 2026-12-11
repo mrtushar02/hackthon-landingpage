@@ -5,7 +5,7 @@
  * Plain fetch + optimistic mutations with rollback on failure.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type {
   AdminStats,
@@ -15,6 +15,7 @@ import type {
   RegistrationRecord,
   RegistrationStatus,
 } from "@/lib/contracts";
+import { broadcastSiteChange, useSiteState } from "@/lib/live/site-state-context";
 import { apiFetch, errorMessage, STATUS_META } from "./utils";
 
 /* ------------------------------------------------------------------ */
@@ -35,28 +36,31 @@ export function useDebouncedValue<T>(value: T, delay = 300): T {
 /* ------------------------------------------------------------------ */
 
 export function useAdminStats() {
+  const { state } = useSiteState();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasLoaded = useRef(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await apiFetch<{ ok: boolean; stats: AdminStats }>("/api/admin/stats");
       setStats(res.stats);
       setError(null);
+      hasLoaded.current = true;
     } catch (err) {
       setError(errorMessage(err, "Failed to load dashboard stats."));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(hasLoaded.current);
+  }, [load, state?.version]);
 
-  return { stats, loading, error, reload: load };
+  return { stats, loading, error, reload: () => load(false) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -66,30 +70,36 @@ export function useAdminStats() {
 type RegistrationsResponse = { ok: boolean; registrations: RegistrationRecord[] };
 
 export function useRegistrationsData() {
+  const { state, refresh: refreshSite } = useSiteState();
   const [registrations, setRegistrations] = useState<RegistrationRecord[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasLoaded = useRef(false);
 
   const fetchList = useCallback(async () => {
     const res = await apiFetch<RegistrationsResponse>("/api/registrations");
     return res.registrations;
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setRegistrations(await fetchList());
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err, "Failed to load registrations."));
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchList]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        setRegistrations(await fetchList());
+        setError(null);
+        hasLoaded.current = true;
+      } catch (err) {
+        setError(errorMessage(err, "Failed to load registrations."));
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [fetchList]
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(hasLoaded.current);
+  }, [load, state?.version]);
 
   /** Optimistic status update with rollback + toast. */
   const setStatus = useCallback(
@@ -107,13 +117,15 @@ export function useRegistrationsData() {
           method: "PATCH",
           body: JSON.stringify({ status }),
         });
+        broadcastSiteChange();
+        await refreshSite();
         toast.success(`Status updated — ${STATUS_META[status].label}`);
       } catch (err) {
         setRegistrations(snapshot);
         toast.error(errorMessage(err, "Failed to update status."));
       }
     },
-    [registrations]
+    [registrations, refreshSite]
   );
 
   /** Optimistic delete with rollback + toast. Resolves true on success. */
@@ -125,6 +137,8 @@ export function useRegistrationsData() {
         await apiFetch<{ ok: boolean }>(`/api/registrations?id=${encodeURIComponent(id)}`, {
           method: "DELETE",
         });
+        broadcastSiteChange();
+        await refreshSite();
         toast.success("Registration deleted.");
         return true;
       } catch (err) {
@@ -133,10 +147,10 @@ export function useRegistrationsData() {
         return false;
       }
     },
-    [registrations]
+    [registrations, refreshSite]
   );
 
-  return { registrations, loading, error, reload: load, setStatus, remove };
+  return { registrations, loading, error, reload: () => load(false), setStatus, remove };
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,30 +169,36 @@ export interface AnnouncementPayload {
 }
 
 export function useAnnouncementsData() {
+  const { state, refresh: refreshSite } = useSiteState();
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasLoaded = useRef(false);
 
   const fetchList = useCallback(async () => {
     const res = await apiFetch<AnnouncementsResponse>("/api/announcements");
     return res.announcements;
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setAnnouncements(await fetchList());
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err, "Failed to load announcements."));
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchList]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        setAnnouncements(await fetchList());
+        setError(null);
+        hasLoaded.current = true;
+      } catch (err) {
+        setError(errorMessage(err, "Failed to load announcements."));
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [fetchList]
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(hasLoaded.current);
+  }, [load, state?.version]);
 
   /** Silent resync after a mutation (keeps optimistic state on failure). */
   const refresh = useCallback(async () => {
@@ -197,14 +217,16 @@ export function useAnnouncementsData() {
           body: JSON.stringify(payload),
         });
         await refresh();
-        toast.success("Announcement published.");
+        broadcastSiteChange();
+        await refreshSite();
+        toast.success(payload.published ? "Announcement published." : "Announcement saved as draft.");
         return true;
       } catch (err) {
         toast.error(errorMessage(err, "Failed to create announcement."));
         return false;
       }
     },
-    [refresh]
+    [refresh, refreshSite]
   );
 
   const update = useCallback(
@@ -222,6 +244,8 @@ export function useAnnouncementsData() {
           body: JSON.stringify(patch),
         });
         await refresh();
+        broadcastSiteChange();
+        await refreshSite();
         toast.success("Announcement updated.");
         return true;
       } catch (err) {
@@ -230,7 +254,7 @@ export function useAnnouncementsData() {
         return false;
       }
     },
-    [announcements, refresh]
+    [announcements, refresh, refreshSite]
   );
 
   const togglePublished = useCallback(
@@ -244,13 +268,15 @@ export function useAnnouncementsData() {
           method: "PATCH",
           body: JSON.stringify({ published }),
         });
+        broadcastSiteChange();
+        await refreshSite();
         toast.success(published ? "Announcement published." : "Announcement unpublished.");
       } catch (err) {
         setAnnouncements(snapshot);
         toast.error(errorMessage(err, "Failed to update announcement."));
       }
     },
-    [announcements]
+    [announcements, refreshSite]
   );
 
   const remove = useCallback(
@@ -261,6 +287,8 @@ export function useAnnouncementsData() {
         await apiFetch<{ ok: boolean }>(`/api/announcements?id=${encodeURIComponent(id)}`, {
           method: "DELETE",
         });
+        broadcastSiteChange();
+        await refreshSite();
         toast.success("Announcement deleted.");
         return true;
       } catch (err) {
@@ -269,14 +297,14 @@ export function useAnnouncementsData() {
         return false;
       }
     },
-    [announcements]
+    [announcements, refreshSite]
   );
 
   return {
     announcements,
     loading,
     error,
-    reload: load,
+    reload: () => load(false),
     create,
     update,
     togglePublished,

@@ -62,17 +62,162 @@ export function makeSandTexture(): THREE.CanvasTexture {
 /** asphalt */
 export function makeAsphaltTexture(): THREE.CanvasTexture {
   return canvasTexture(
+    256,
+    256,
+    (g) => {
+      g.fillStyle = "#2b2c33";
+      g.fillRect(0, 0, 256, 256);
+      // aggregate speckle
+      for (let i = 0; i < 5200; i++) {
+        const v = Math.random();
+        g.fillStyle = v > 0.66 ? "#3b3d46" : v > 0.33 ? "#24252c" : "#33353d";
+        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      // long-wavelength wear so large surfaces are not uniform
+      for (let i = 0; i < 26; i++) {
+        g.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},0.035)`;
+        const w = 30 + Math.random() * 90;
+        const h = 20 + Math.random() * 70;
+        g.fillRect(Math.random() * 256, Math.random() * 256, w, h);
+      }
+      // fine cracks
+      g.strokeStyle = "rgba(10,10,14,0.5)";
+      g.lineWidth = 1;
+      for (let i = 0; i < 14; i++) {
+        let x = Math.random() * 256;
+        let y = Math.random() * 256;
+        g.beginPath();
+        g.moveTo(x, y);
+        for (let s = 0; s < 6; s++) {
+          x += (Math.random() - 0.5) * 34;
+          y += (Math.random() - 0.5) * 34;
+          g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    },
+    1
+  );
+}
+
+/**
+ * Tangent-space normal map for the asphalt — coarse aggregate plus a few
+ * cracks, so the low sun rakes across the surface instead of hitting a
+ * perfectly flat plane.
+ */
+export function makeAsphaltNormalMap(): THREE.CanvasTexture {
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d")!;
+  // height field
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 6000; i++) {
+    const v = Math.floor(105 + Math.random() * 50);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(Math.random() * size, Math.random() * size, 2, 2);
+  }
+  for (let i = 0; i < 30; i++) {
+    const v = Math.floor(112 + Math.random() * 34);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    const w = 30 + Math.random() * 80;
+    const h = 20 + Math.random() * 60;
+    g.fillRect(Math.random() * size, Math.random() * size, w, h);
+  }
+  g.strokeStyle = "rgb(40,40,40)";
+  g.lineWidth = 1.6;
+  for (let i = 0; i < 12; i++) {
+    let x = Math.random() * size;
+    let y = Math.random() * size;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      x += (Math.random() - 0.5) * 34;
+      y += (Math.random() - 0.5) * 34;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  const src = g.getImageData(0, 0, size, size).data;
+  const out = g.createImageData(size, size);
+  const h = (x: number, y: number) =>
+    src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (h(x + 1, y) - h(x - 1, y)) * 2.6;
+      const dy = (h(x, y + 1) - h(x, y - 1)) * 2.6;
+      const len = Math.hypot(dx, dy, 1);
+      const i = (y * size + x) * 4;
+      out.data[i] = Math.round((-dx / len) * 127.5 + 127.5);
+      out.data[i + 1] = Math.round((-dy / len) * 127.5 + 127.5);
+      out.data[i + 2] = Math.round((1 / len) * 127.5 + 127.5);
+      out.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(out, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** precast concrete kerb */
+export function makeCurbTexture(): THREE.CanvasTexture {
+  return canvasTexture(
     128,
     128,
     (g) => {
-      g.fillStyle = "#2e2f36";
+      g.fillStyle = "#b4b1a8";
       g.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 700; i++) {
-        g.fillStyle = Math.random() > 0.5 ? "#383a42" : "#282930";
+      for (let i = 0; i < 1400; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "#a5a299" : "#c2bfb6";
         g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
       }
+      // joint between kerb stones
+      g.fillStyle = "rgba(40,40,44,0.55)";
+      g.fillRect(0, 0, 128, 3);
+      g.fillRect(0, 64, 128, 2);
     },
-    8
+    1
+  );
+}
+
+/** gravel verge */
+export function makeGravelTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    128,
+    128,
+    (g) => {
+      g.fillStyle = "#5d574c";
+      g.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 2200; i++) {
+        const v = Math.random();
+        g.fillStyle = v > 0.7 ? "#7b7467" : v > 0.35 ? "#4a453c" : "#6b6558";
+        const s = 1 + Math.random() * 2.5;
+        g.fillRect(Math.random() * 128, Math.random() * 128, s, s);
+      }
+    },
+    1
+  );
+}
+
+/** worn road paint — used for lines, patches and crossings */
+export function makePaintTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    64,
+    64,
+    (g) => {
+      g.fillStyle = "#e6e3d8";
+      g.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 500; i++) {
+        g.fillStyle = `rgba(60,60,66,${Math.random() * 0.28})`;
+        g.fillRect(Math.random() * 64, Math.random() * 64, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+    },
+    1
   );
 }
 

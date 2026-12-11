@@ -28,8 +28,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RegistrationRecord } from "@/lib/contracts";
-import { demoAnnouncements, schedule, tracks } from "@/lib/content/event-data";
+import { schedule as defaultSchedule, tracks } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { cn } from "@/lib/utils";
 import { STATUS_META, StatusPipeline } from "@/components/participant/status-pipeline";
 
@@ -100,6 +101,7 @@ function ProfileRow({ label, value }: { label: string; value: string | null }) {
 }
 
 export function ParticipantPage() {
+  const { state: siteState } = useSiteState();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [noSession, setNoSession] = useState(false);
@@ -121,8 +123,8 @@ export function ParticipantPage() {
     (async () => {
       try {
         const [regResult, annResult] = await Promise.allSettled([
-          fetch(`/api/registrations?email=${encodeURIComponent(stored)}`),
-          fetch("/api/announcements"),
+          fetch(`/api/registrations?email=${encodeURIComponent(stored)}`, { cache: "no-store" }),
+          fetch("/api/announcements?published=true", { cache: "no-store" }),
         ]);
         if (cancelled) return;
         if (regResult.status !== "fulfilled" || !regResult.value.ok) {
@@ -137,14 +139,25 @@ export function ParticipantPage() {
           return;
         }
         setRegistration(record);
-        if (annResult.status === "fulfilled" && annResult.value.ok) {
+        if (siteState?.announcements) {
+          setAnnouncements(
+            siteState.announcements.map((item) => ({
+              id: item.id,
+              category: item.category,
+              title: item.title,
+              description: item.description,
+              date: item.date,
+              priority: item.priority,
+            }))
+          );
+        } else if (annResult.status === "fulfilled" && annResult.value.ok) {
           const annJson = await annResult.value.json();
           const list: AnnouncementItem[] = Array.isArray(annJson?.announcements)
             ? annJson.announcements
             : [];
-          setAnnouncements(list.length > 0 ? list : demoAnnouncements);
+          setAnnouncements(list);
         } else {
-          setAnnouncements(demoAnnouncements);
+          setAnnouncements([]);
         }
         setLoading(false);
       } catch {
@@ -157,7 +170,23 @@ export function ParticipantPage() {
     return () => {
       cancelled = true;
     };
-  }, [retryTick]);
+  }, [retryTick, siteState?.version]);
+
+  // Published announcements and status changes are pushed to this view by the
+  // shared live channel; registration is refetched by the effect above.
+  useEffect(() => {
+    if (!siteState?.announcements) return;
+    setAnnouncements(
+      siteState.announcements.map((item) => ({
+        id: item.id,
+        category: item.category,
+        title: item.title,
+        description: item.description,
+        date: item.date,
+        priority: item.priority,
+      }))
+    );
+  }, [siteState]);
 
   const handleLogout = () => {
     localStorage.removeItem("ix6_email");
@@ -169,6 +198,11 @@ export function ParticipantPage() {
   const selectedTrack = registration
     ? tracks.find((track) => track.id === registration.trackId)
     : undefined;
+  const liveSchedule = siteState?.config.schedule ?? defaultSchedule;
+  const unlockedStatements =
+    selectedTrack && siteState?.config.problemStatementsUnlocked
+      ? (siteState.config.problemStatements[selectedTrack.id] ?? [])
+      : [];
 
   /* ------------------------------ Bar ------------------------------ */
 
@@ -222,7 +256,7 @@ export function ParticipantPage() {
 
   if (noSession && !loading) {
     return (
-      <div className="flex min-h-screen flex-col bg-midnight">
+      <div className="flex min-h-screen flex-col bg-midnight/50">
         {topBar}
         <main className="relative flex flex-1 items-center justify-center overflow-hidden p-4 py-10">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -265,7 +299,7 @@ export function ParticipantPage() {
 
   if (error && !loading) {
     return (
-      <div className="flex min-h-screen flex-col bg-midnight">
+      <div className="flex min-h-screen flex-col bg-midnight/50">
         {topBar}
         <main className="flex flex-1 items-center justify-center p-4">
           <Card className="glass w-full max-w-md rounded-3xl text-center">
@@ -296,7 +330,7 @@ export function ParticipantPage() {
   /* ---------------------------- Content ---------------------------- */
 
   return (
-    <div className="flex min-h-screen flex-col bg-midnight">
+    <div className="flex min-h-screen flex-col bg-midnight/50">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -422,6 +456,23 @@ export function ParticipantPage() {
                     {registration.problemStatement ||
                       "Open — the team will bring its own idea."}
                   </p>
+                  {unlockedStatements.length > 0 && (
+                    <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
+                      <p className="font-hud text-[10px] tracking-[0.25em] text-emerald-300 uppercase">
+                        Unlocked Track Statements
+                      </p>
+                      <ul className="space-y-1.5">
+                        {unlockedStatements.map((stmt) => (
+                          <li key={stmt.id} className="glass-chip rounded-lg px-3 py-2 text-xs text-ivory/85">
+                            <span className="font-semibold text-ivory">{stmt.title}</span>
+                            {stmt.description ? (
+                              <span className="mt-0.5 block text-ivory/65">{stmt.description}</span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -465,7 +516,7 @@ export function ParticipantPage() {
             {/* Schedule */}
             <DashboardCard title="Schedule" accent="#7ef29d" className="md:col-span-2 xl:col-span-1">
               <ol className="max-h-72 space-y-3.5 overflow-y-auto pr-1 scrollbar-cinematic">
-                {schedule.map((item) => (
+                {liveSchedule.map((item) => (
                   <li key={item.id} className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
@@ -475,7 +526,7 @@ export function ParticipantPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium text-ivory">{item.activity}</p>
                         <span className="glass-chip inline-flex items-center rounded-full px-2.5 py-0.5 font-hud text-[10px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
-                          TBA
+                          {item.status}
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground">{item.description}</p>
