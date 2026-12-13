@@ -6,6 +6,7 @@ import { Gamepad2, Sparkles } from "lucide-react";
 import { eventConfig } from "@/lib/content/event-data";
 import { navigate } from "@/lib/router";
 import { useSiteState } from "@/lib/live/site-state-context";
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
 import { ShatterType } from "@/components/ui/shatter-type";
 import { StrokeReveal } from "@/components/ui/stroke-reveal";
 import { GradientText } from "@/components/ui/gradient-text";
@@ -13,18 +14,18 @@ import { EASE } from "../shared";
 
 const container = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.14, delayChildren: 0.15 } },
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.03 } },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.52, ease: EASE } },
 };
 
 const HERO_TITLE_CLASS =
   "hero-title-shadow font-display font-black leading-[0.92] tracking-tight text-ivory";
 
-const HERO_TITLE_STYLE = { fontSize: "clamp(3.5rem, 9vw, 8rem)" };
+const HERO_TITLE_STYLE = { fontSize: "clamp(3rem, 7.2vw, 6.75rem)" };
 
 /**
  * The four colours from the React Bits example. White is repeated and placed
@@ -73,9 +74,36 @@ const HEADLINE = (
  */
 export function Hero() {
   const { state } = useSiteState();
+  const sc = state?.config.siteContent ?? DEFAULT_SITE_CONTENT;
+  const heroCopy = sc.hero;
   const registrationOpen = state?.config.registrationOpen ?? eventConfig.registrationOpen;
   const bannerActive = state?.config.bannerActive ?? false;
   const bannerText = state?.config.bannerText ?? "";
+  const dynamicHeadline = (
+    <>
+      <GradientText
+        className="gradient-text--block"
+        colors={WORDMARK_COLORS}
+        variant="flow"
+        animationSpeed={9}
+        scale={2}
+        angle={90}
+      >
+        <span className="block">
+          {heroCopy.titlePrefix === "INNOVATE" ? (
+            <>
+              <span className="hero-wordmark-initial">𝙸</span>
+              <span className="hero-wordmark-math">NNOVATE</span>
+            </>
+          ) : (
+            <span className="hero-wordmark-math">{heroCopy.titlePrefix}</span>
+          )}
+          <span className="hero-wordmark-math hero-wordmark-x">{heroCopy.titleAccent}</span>
+        </span>
+      </GradientText>
+      <span className="text-gradient-pink-blue block">{heroCopy.version}</span>
+    </>
+  );
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -103,7 +131,7 @@ export function Hero() {
 
       {/* Content */}
       <motion.div
-        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 pb-40 pt-32 sm:pb-44"
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 pb-20 pt-20 sm:pb-24 sm:pt-24"
         style={{ opacity: contentOpacity, y: contentY }}
       >
         <motion.div
@@ -113,7 +141,15 @@ export function Hero() {
           className="max-w-3xl"
         >
           <motion.div variants={item} className="flex flex-wrap items-center gap-2.5">
-            <span className="section-pill">GIET · Baniatangi · Odisha</span>
+            <span className="section-pill inline-flex items-center gap-2.5">
+              <img
+                src="/images/giet-logo.png"
+                alt="GIET Bhubaneswar crest"
+                className="size-5 shrink-0 rounded-full bg-white/95 object-contain p-[1.5px] shadow-sm"
+                draggable={false}
+              />
+              <span>{heroCopy.locationBadge}</span>
+            </span>
             {bannerActive && bannerText ? (
               <span
                 role="status"
@@ -125,8 +161,10 @@ export function Hero() {
             ) : null}
           </motion.div>
 
-          <motion.div variants={item} className="mt-6">
-            <h1 className="sr-only">INNOVATEX 6.0 — the open world hackathon at GIET, Baniatangi, Odisha</h1>
+          <motion.div variants={item} className="mt-4">
+            <h1 className="sr-only">
+              {heroCopy.titlePrefix}{heroCopy.titleAccent} {heroCopy.version} — {heroCopy.locationBadge}
+            </h1>
             <ShatterType
               shardCount={16}
               className={HERO_TITLE_CLASS}
@@ -148,42 +186,42 @@ export function Hero() {
                 wipeFrom="left"
                 delay={0.35}
               >
-                {HEADLINE}
+                {dynamicHeadline}
               </StrokeReveal>
             </ShatterType>
           </motion.div>
 
           <motion.p
             variants={item}
-            className="mt-7 max-w-xl text-base leading-relaxed text-ivory/75 sm:text-lg"
+            className="mt-5 max-w-xl text-base leading-relaxed text-ivory/75 sm:text-lg"
           >
-            {eventConfig.description}
+            {heroCopy.description}
           </motion.p>
 
-          <motion.div variants={item} className="mt-9 flex flex-wrap items-center gap-3.5">
+          <motion.div variants={item} className="mt-6 flex flex-wrap items-center gap-3.5">
             <button
               type="button"
               onClick={() => navigate("world")}
               className="group inline-flex items-center gap-2.5 rounded-full bg-ivory px-7 py-3.5 text-sm font-semibold text-midnight transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
             >
               <Gamepad2 className="size-[18px] transition group-hover:scale-110" aria-hidden />
-              Enter the innovate world
+              {heroCopy.primaryCta}
             </button>
             <button
               type="button"
               onClick={() => navigate("register")}
               className="glass-chip inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-ivory transition hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50"
             >
-              {registrationOpen ? "Register now" : "Registration closed"}
+              {registrationOpen ? heroCopy.secondaryCtaOpen : heroCopy.secondaryCtaClosed}
             </button>
           </motion.div>
         </motion.div>
       </motion.div>
 
       {/* Bottom chrome: scroll cue */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end px-6 pb-7 sm:px-10">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex items-end justify-end px-6 pb-6 sm:px-10">
         <div
-          className="mx-auto flex flex-col items-center gap-3 sm:mx-0 sm:items-start"
+          className="hidden flex-col items-center gap-2 sm:flex"
           aria-hidden
         >
           <span className="font-hud text-[10px] font-semibold uppercase tracking-[0.45em] text-ivory/55">

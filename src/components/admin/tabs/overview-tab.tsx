@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { navigate } from "@/lib/router";
 import { tracks } from "@/lib/content/event-data";
 import { broadcastSiteChange, useSiteState } from "@/lib/live/site-state-context";
 import type { RegistrationStatus } from "@/lib/contracts";
@@ -43,6 +42,7 @@ import {
   apiFetch,
   errorMessage,
   formatDate,
+  navigateAdminTab,
   STATUS_META,
   STATUS_ORDER,
   trackShortLabel,
@@ -248,14 +248,14 @@ export function OverviewTab() {
             <button
               type="button"
               className="gd-primary"
-              onClick={() => navigate("admin", "registrations")}
+              onClick={() => navigateAdminTab("registrations")}
             >
               Registrations <ArrowUpRight aria-hidden="true" />
             </button>
             <button
               type="button"
               className="gd-secondary"
-              onClick={() => navigate("admin", "live")}
+              onClick={() => navigateAdminTab("live")}
             >
               Live controls <ArrowRight aria-hidden="true" />
             </button>

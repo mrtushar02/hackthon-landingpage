@@ -382,6 +382,9 @@ export function ShatterType({
 }: ShatterTypeProps) {
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
+  // Keep the 16 shard duplicates unmounted until the user hovers/clicks the headline
+  // when `intro` is false, preventing 16x duplicate GSAP/GradientText launch work.
+  const [engaged, setEngaged] = useState(intro);
   // Keep the first render identical on server and client. The media query is
   // only trustworthy after hydration, and the shard stage is built entirely
   // on the client so Framer Motion's generated styles can't cause a mismatch.
@@ -431,7 +434,7 @@ export function ShatterType({
   );
 
   const cracking = cracks.some((c) => c > 0.02);
-  const intact = phase === "idle" && resting.size === shards.length && !cracking;
+  const intact = phase === "idle" && !cracking && ((!intro && !engaged) || resting.size === shards.length);
 
   /**
    * Shards tile the whole stage, but the headline only fills part of it, so a
@@ -453,14 +456,9 @@ export function ShatterType({
     };
   }, []);
 
-  // Without an entrance animation the shards never "complete" a tween, so
-  // mark them as resting up front.
-  useEffect(() => {
-    if (!intro) setResting(new Set(shards.map((_, i) => i)));
-  }, [intro, shards]);
-
   const shatter = () => {
     if (reduce || phase === "shattered") return;
+    setEngaged(true);
     setPhase("shattered");
     setResting(new Set());
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -469,6 +467,7 @@ export function ShatterType({
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduce) return;
+    if (!engaged) setEngaged(true);
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     setPointer({
@@ -506,27 +505,29 @@ export function ShatterType({
           Framer Motion and cannot be reproduced byte-for-byte by SSR. */}
       {mounted ? (
         <div aria-hidden className="absolute inset-0">
-          {shards.map((shard, i) => (
-            <ShardPiece
-              key={i}
-              shard={shard}
-              vectors={vectors[i]}
-              phase={phase}
-              intro={intro}
-              textClassName={textClassName}
-              textStyle={textStyle}
-              inset={inset}
-              intact={intact}
-              crack={cracks[i]}
-              crackMask={crackMask}
-              push={pushes[i]}
-              onRest={() =>
-                setResting((prev) => (prev.has(i) ? prev : new Set(prev).add(i)))
-              }
-            >
-              {children}
-            </ShardPiece>
-          ))}
+          {engaged
+            ? shards.map((shard, i) => (
+                <ShardPiece
+                  key={i}
+                  shard={shard}
+                  vectors={vectors[i]}
+                  phase={phase}
+                  intro={intro}
+                  textClassName={textClassName}
+                  textStyle={textStyle}
+                  inset={inset}
+                  intact={intact}
+                  crack={cracks[i]}
+                  crackMask={crackMask}
+                  push={pushes[i]}
+                  onRest={() =>
+                    setResting((prev) => (prev.has(i) ? prev : new Set(prev).add(i)))
+                  }
+                >
+                  {children}
+                </ShardPiece>
+              ))
+            : null}
           {/* uncut copy — sits on top once every shard has settled, so the
               assembled headline is one seamless piece of type. */}
           <div

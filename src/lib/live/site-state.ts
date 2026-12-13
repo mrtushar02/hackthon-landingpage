@@ -1,3 +1,8 @@
+import {
+  DEFAULT_SITE_CONTENT,
+  normalizeSiteContent,
+  type LiveSiteContent,
+} from "@/lib/live/site-content";
 import { db } from "@/lib/db";
 import { awardsData as staticAwards } from "@/lib/content/awards-data";
 import {
@@ -31,6 +36,7 @@ export interface LiveSponsorItem {
   description: string;
   icon: string;
   accent: string;
+  logoUrl?: string;
   logo: {
     monogram: string;
     shape: PartnerLogoShape;
@@ -67,6 +73,7 @@ export interface LiveEventConfig {
   schedule: ScheduleItem[];
   sponsors: LiveSponsorItem[];
   eventSettings: LiveEventSettings;
+  siteContent: LiveSiteContent;
 }
 
 export interface LiveSiteState {
@@ -95,9 +102,10 @@ const DEFAULT_SPONSORS: LiveSponsorItem[] = defaultSponsors.map((s, idx) => ({
   name: s.name,
   category: s.category,
   description: s.description,
-  icon: "Handshake",
+  icon: "Brand",
   accent: DEFAULT_SPONSOR_ACCENTS[idx % DEFAULT_SPONSOR_ACCENTS.length],
   logo: s.logo,
+  logoUrl: s.logoUrl,
   confirmed: !s.placeholder,
 }));
 
@@ -130,6 +138,7 @@ const DEFAULT_CONFIG: LiveEventConfig = {
   schedule: defaultSchedule,
   sponsors: DEFAULT_SPONSORS,
   eventSettings: DEFAULT_EVENT_SETTINGS,
+  siteContent: DEFAULT_SITE_CONTENT,
 };
 
 const PRIORITY_RANK: Record<string, number> = {
@@ -268,13 +277,24 @@ export function normalizeSponsors(raw: unknown): LiveSponsorItem[] {
       const accent = /^#[0-9a-fA-F]{3,8}$/.test(String(item.accent ?? ""))
         ? String(item.accent)
         : DEFAULT_SPONSOR_ACCENTS[idx % DEFAULT_SPONSOR_ACCENTS.length];
+      const rawLogoUrl = typeof item.logoUrl === "string" ? item.logoUrl.trim() : "";
+      const isSafeLogoUrl =
+        rawLogoUrl.length > 0 &&
+        rawLogoUrl.length <= 380_000 &&
+        (/^https?:\/\//i.test(rawLogoUrl) ||
+          /^\/[a-zA-Z0-9/_\-.%]+$/.test(rawLogoUrl) ||
+          /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,[a-zA-Z0-9+/=]+$/i.test(
+            rawLogoUrl
+          ));
+      const logoUrl = isSafeLogoUrl ? rawLogoUrl : undefined;
       return {
         id: String(item.id ?? `sp-${idx + 1}`).trim() || `sp-${idx + 1}`,
         name: name.slice(0, 80),
         category: category.slice(0, 80),
         description: String(item.description ?? "").trim().slice(0, 240),
-        icon: String(item.icon ?? "Handshake").trim() || "Handshake",
+        icon: String(item.icon ?? "Brand").trim() || "Brand",
         accent,
+        ...(logoUrl ? { logoUrl } : {}),
         logo: {
           monogram,
           shape: VALID_SHAPES.has(rawShape) ? rawShape : "hex",
@@ -322,6 +342,7 @@ export function toLiveConfig(row: {
   scheduleItems: string;
   sponsorsJson: string;
   eventSettingsJson: string;
+  siteContentJson?: string;
   updatedAt: Date;
 }): LiveEventConfig {
   const saved = parseJson<Record<string, boolean>>(
@@ -332,6 +353,7 @@ export function toLiveConfig(row: {
   const rawSchedule = parseJson<unknown[]>(row.scheduleItems, []);
   const rawSponsors = parseJson<unknown>(row.sponsorsJson, []);
   const rawEventSettings = parseJson<unknown>(row.eventSettingsJson, {});
+  const rawSiteContent = parseJson<unknown>(row.siteContentJson ?? "{}", {});
   return {
     registrationOpen: row.registrationOpen,
     dates: row.dates,
@@ -350,6 +372,7 @@ export function toLiveConfig(row: {
     schedule: normalizeScheduleItems(rawSchedule),
     sponsors: normalizeSponsors(rawSponsors),
     eventSettings: normalizeEventSettings(rawEventSettings),
+    siteContent: normalizeSiteContent(rawSiteContent),
   };
 }
 
@@ -376,6 +399,7 @@ export async function getConfigRow() {
       scheduleItems: "[]",
       sponsorsJson: "[]",
       eventSettingsJson: "{}",
+      siteContentJson: "{}",
     },
   });
 }
@@ -414,7 +438,9 @@ function buildAwards(
       accent: track.accent,
     }));
 
-  const teams: Team[] = winners.map((winner) => ({
+  const podiumWinners = winners.filter((winner) => winner.rank === 1 || winner.rank === 2);
+
+  const teams: Team[] = podiumWinners.map((winner) => ({
     id: `winner-${winner.rank}`,
     name: winner.teamName,
     project: winner.project,
@@ -433,7 +459,7 @@ function buildAwards(
   }));
 
   const rankings: Ranking[] = published
-    ? winners.map((winner) => ({
+    ? podiumWinners.map((winner) => ({
         id: `ranking-${winner.rank}`,
         teamId: `winner-${winner.rank}`,
         score: winner.score,
@@ -448,7 +474,7 @@ function buildAwards(
     resultsDateLabel: config.resultsDateLabel,
     themes,
     awards: staticAwards.awards.map((award) => {
-      const winner = winners.find((entry) => entry.rank === award.rank);
+      const winner = podiumWinners.find((entry) => entry.rank === award.rank);
       return { ...award, amount: winner?.prizeAmount ?? award.amount };
     }),
     teams,
@@ -491,8 +517,8 @@ export async function getLiveSiteState(): Promise<LiveSiteState> {
 
 export function normalizeWinnerInput(body: Record<string, unknown>): WinnerInput {
   const rank = Number(body.rank);
-  if (!Number.isInteger(rank) || rank < 1 || rank > 3) {
-    throw new Error("Rank must be 1, 2 or 3.");
+  if (!Number.isInteger(rank) || (rank !== 1 && rank !== 2)) {
+    throw new Error("Rank must be 1 (Champion) or 2 (1st Runners Up).");
   }
   const teamName = String(body.teamName ?? "").trim();
   const project = String(body.project ?? "").trim();

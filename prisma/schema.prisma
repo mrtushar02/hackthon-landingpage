@@ -44,6 +44,7 @@ model Registration {
   course           String
   year             String
   teamName         String
+  teamBadge        String?
   trackId          String
   problemStatement String?
   passwordHash     String?
@@ -54,6 +55,7 @@ model Registration {
 }
 
 model TeamMember {
+  avatarId       Int?
   id             String       @id @default(cuid())
   name           String
   email          String
@@ -106,6 +108,8 @@ model SiteConfig {
   sponsorsJson              String   @default("[]")
   /// JSON object of editable event profile metadata.
   eventSettingsJson         String   @default("{}")
+  /// JSON object of full-site CMS content (texts, images, places, cards, leadership, crew, footer).
+  siteContentJson           String   @default("{}")
   /** Incremented on every live mutation; clients use it as a change token. */
   revision                  Int      @default(0)
   updatedAt                 DateTime @updatedAt
@@ -142,5 +146,17 @@ model WinnerPhoto {
   data      String
   alt       String   @default("")
   caption   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+/// Public feedback & complaint submissions sent from the footer support box.
+model SupportSubmission {
+  id        String   @id @default(cuid())
+  reference String   @unique
+  type      String
+  name      String
+  contact   String   @default("")
+  message   String
+  status    String   @default("NEW")
   createdAt DateTime @default(now())
 }

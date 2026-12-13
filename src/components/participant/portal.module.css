@@ -1,0 +1,342 @@
+.login,
+.dashboard {
+  --x: 0;
+  --y: 0;
+  --aqua: #7fd4e0;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  color: #f6f5f2;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  overflow: hidden;
+  background: #100e23;
+}
+
+.login::before {
+  content: "";
+  position: fixed;
+  inset: -3%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #14092415, #12082710 36%, #0b0e23a8),
+    url("/images/ix-lounge.webp") center / cover;
+  transform: translate(calc(var(--x) * -3%), calc(var(--y) * -2%));
+  transition: transform 0.85s ease-out;
+}
+
+.login main {
+  position: relative;
+  width: min(88%, 478px);
+  margin: 40px auto;
+  z-index: 1;
+}
+
+.art {
+  align-self: stretch;
+  position: relative;
+  perspective: 1200px;
+}
+
+.wordmark {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  text-align: center;
+  font: italic 900 min(6.2vw, 10vh) / 1 var(--font-archivo), sans-serif;
+  letter-spacing: -0.07em;
+  color: #fff3db;
+  text-shadow:
+    0 0.045em #ff4182,
+    0 0.095em #601049,
+    0 0 24px #ff2269;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
+
+.wordmark em {
+  color: #ffbd79;
+}
+
+.wordmark small {
+  display: block;
+  font: 700 min(1.6vw, 3.2vh) var(--font-rajdhani), sans-serif;
+  letter-spacing: 0.36em;
+  margin-top: 0.55em;
+  color: white;
+  text-shadow: 0 2px 9px #110620;
+}
+
+.cast {
+  position: absolute;
+  inset: 29% 0 0 4%;
+  transform: translate3d(calc(var(--x) * 6%), calc(var(--y) * 2%), 36px);
+  transition: transform 0.48s ease-out;
+  mask-image: linear-gradient(#000 87%, transparent);
+}
+
+.cast > div {
+  position: absolute;
+  left: 3%;
+  width: 36%;
+  height: 100%;
+  top: 10%;
+  animation: enter 0.95s both;
+}
+
+.cast > div:nth-child(2) {
+  left: 29%;
+  width: 40%;
+  top: 0;
+  z-index: 2;
+  animation-delay: 0.14s;
+}
+
+.cast > div:last-child {
+  left: 61%;
+  top: 14%;
+  animation-delay: 0.25s;
+}
+
+.cast span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center top / 100% auto no-repeat;
+  animation: sway 4s ease-in-out infinite alternate;
+  transform-origin: bottom;
+}
+
+.cast > div:nth-child(2) span {
+  animation-delay: -2.4s;
+}
+
+.login .loginCard {
+  background: linear-gradient(135deg, #58325461, #120f26a6 60%), #11102785;
+  backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid #ffedff38;
+  border-top-color: #fff5;
+  box-shadow:
+    inset 0 1px 1px #fff1,
+    0 22px 55px #0503154d;
+  border-radius: 24px;
+  padding: clamp(24px, 3vw, 42px);
+  animation: enter 0.6s both;
+}
+
+.kicker {
+  font: 700 13px var(--font-rajdhani), sans-serif;
+  letter-spacing: 0.15em;
+  color: var(--aqua);
+  text-transform: uppercase;
+}
+
+.login [data-slot="card-title"] {
+  margin-top: 6px;
+  font: 900 clamp(30px, 3.3vw, 48px) / 1.12 var(--font-archivo);
+  letter-spacing: -0.055em;
+}
+
+.login [data-slot="card-description"],
+.login :global(.text-muted-foreground),
+.dashboard :global(.text-muted-foreground) {
+  color: #cbd5e1;
+}
+
+.login label {
+  color: #fff5f2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login input {
+  min-height: 48px;
+  color: white;
+  font-size: 16px;
+  background: #0e0b21ab !important;
+  border: 1px solid #fff4 !important;
+}
+
+.login input:focus {
+  border-color: var(--aqua) !important;
+  box-shadow: 0 0 0 3px #54ffff25;
+}
+
+.login input::placeholder {
+  color: #b5a8c7;
+}
+
+.login :global(.text-electric-purple),
+.login :global(.text-cyan-brand) {
+  color: var(--aqua);
+}
+
+.login :global(.text-destructive) {
+  color: #ffacb8;
+}
+
+.login button[type="submit"] {
+  min-height: 48px;
+  background: linear-gradient(115deg, #ffce88, #ff809e);
+  color: #280f2d;
+  font-weight: 800;
+  box-shadow:
+    0 4px #a83968,
+    0 10px 25px #ff387626;
+  transition:
+    translate 0.2s,
+    filter 0.2s;
+}
+
+.login button[type="submit"]:hover {
+  filter: brightness(1.1);
+  translate: 0 -2px;
+}
+
+/* ---------------- Redesigned Participant Spatial Cockpit ---------------- */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  background:
+    radial-gradient(ellipse 68% 45% at 14% 0%, rgba(141, 71, 232, 0.22), transparent 65%),
+    radial-gradient(ellipse 62% 45% at 86% 12%, rgba(255, 77, 157, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(7, 8, 17, 0.72), rgba(10, 12, 24, 0.84));
+}
+
+.dashboard button {
+  cursor: pointer;
+}
+
+.glassSurface {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.025) 36%,
+    rgba(10, 12, 24, 0.76) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -22px rgba(0, 0, 0, 0.75);
+}
+
+.glassSubcard {
+  background: rgba(8, 10, 21, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.lineupGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  gap: 16px;
+}
+
+.crewCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(10, 12, 24, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 36px -18px rgba(0, 0, 0, 0.72);
+  transition:
+    transform 0.3s ease,
+    border-color 0.25s ease;
+  perspective: 900px;
+}
+
+.crewCard:hover {
+  transform: perspective(900px) rotateY(calc(var(--x) * 6deg)) rotateX(calc(var(--y) * -5deg))
+    translateY(-3px);
+  border-color: rgba(255, 155, 88, 0.5);
+}
+
+.crewFrame {
+  position: relative;
+  height: 224px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 77, 157, 0.2), transparent 62%),
+    linear-gradient(180deg, rgba(28, 18, 52, 0.85), rgba(9, 10, 20, 0.96));
+}
+
+.crewPortrait {
+  position: absolute;
+  inset: 4% 0 0;
+  background: center top / auto 155% no-repeat;
+  transform: translateX(calc(var(--x) * 4%));
+  transition: transform 0.35s ease-out;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@keyframes sway {
+  to {
+    transform: translateY(1.6%) rotate(0.8deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .login {
+    display: block;
+    padding: 0 16px 28px;
+  }
+  .login main {
+    margin: -25px auto 0;
+    width: min(100%, 500px);
+  }
+  .art {
+    height: clamp(265px, 63vw, 380px);
+    max-width: 520px;
+    margin: auto;
+  }
+  .wordmark {
+    font-size: clamp(32px, 10vw, 56px);
+    top: 9%;
+  }
+  .wordmark small {
+    font-size: 13px;
+  }
+  .cast {
+    inset: 37% 0 0;
+  }
+  .login .loginCard {
+    background-color: #140e28b5;
+  }
+}
+
+@media (max-width: 520px) {
+  .login .loginCard {
+    padding: 22px 18px;
+  }
+  .login [data-slot="card-footer"] button {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login::before,
+  .login *,
+  .dashboard * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

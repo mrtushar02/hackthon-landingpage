@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
+import { useSiteState } from "@/lib/live/site-state-context";
 
 /**
  * 08 / THE ENDLESS GALLERY — a GSAP perspective corridor.
@@ -213,13 +215,19 @@ function getLayout() {
 }
 
 export function EndlessGallery() {
+  const { state } = useSiteState();
+  const gs = state?.config.siteContent?.gallerySection ?? DEFAULT_SITE_CONTENT.gallerySection;
+  const images = gs.images.length > 0 ? gs.images : DEFAULT_SITE_CONTENT.gallerySection.images;
+  const total = images.length;
+  const imagesKey = images.map((i) => `${i.id}:${i.url}`).join("|");
+
   const rootRef = useRef<HTMLElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     const world = worldRef.current;
-    if (!root || !world) return;
+    if (!root || !world || total === 0) return;
 
     const planes = Array.from(world.querySelectorAll<HTMLElement>(".endless-plane"));
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,7 +257,7 @@ export function EndlessGallery() {
 
     planes.forEach((plane, index) => {
       const img = plane.querySelector("img") as HTMLImageElement;
-      const startProgress = index / TOTAL;
+      const startProgress = index / total;
 
       gsap.set(plane, { z: Z_FAR + startProgress * RANGE });
       img.style.opacity = String(opacityForProgress(startProgress));
@@ -301,7 +309,7 @@ export function EndlessGallery() {
       tweens.forEach((tween) => tween.kill());
       gsap.killTweensOf(planes);
     };
-  }, []);
+  }, [imagesKey, total]);
 
   return (
     <section
@@ -313,9 +321,9 @@ export function EndlessGallery() {
       <style>{css}</style>
       <div className="endless-scene">
         <div className="endless-world" ref={worldRef}>
-          {IMAGE_URLS.map((url) => (
-            <div className="endless-plane" key={url}>
-              <img src={url} alt="" loading="eager" decoding="async" />
+          {images.map((item) => (
+            <div className="endless-plane" key={item.id}>
+              <img src={item.url} alt={item.label} loading="eager" decoding="async" />
             </div>
           ))}
         </div>
@@ -324,9 +332,9 @@ export function EndlessGallery() {
         <p className="endless-eyebrow">
           <span className="endless-eyebrow-index">08</span>
           <span className="endless-eyebrow-slash">/</span>
-          The Gallery
+          {gs.eyebrow}
         </p>
-        <h1 className="endless-heading">Endless</h1>
+        <h1 className="endless-heading">{gs.heading}</h1>
       </div>
       <div className="endless-footer">
         <svg
@@ -344,7 +352,7 @@ export function EndlessGallery() {
             d="M23 12c0 -6.075 -4.925 -11 -11 -11m11 11c0 6.075 -4.925 11 -11 11m11 -11c0 2.21 -4.925 4 -11 4S1 14.21 1 12M12 1C5.925 1 1 5.925 1 12M12 1c2.761 0 5 4.925 5 11s-2.239 11 -5 11m0 -22C9.239 1 7 5.925 7 12s2.239 11 5 11M1 12c0 6.075 4.925 11 11 11"
           />
         </svg>
-        <p className="endless-caption">Ideas that move the world forward</p>
+        <p className="endless-caption">{gs.caption}</p>
       </div>
     </section>
   );

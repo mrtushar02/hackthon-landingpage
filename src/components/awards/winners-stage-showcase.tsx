@@ -10,7 +10,6 @@ import {
   isPublished,
 } from "@/lib/content/awards-data";
 import type { Award, AwardsData } from "@/types/awards";
-import { OVERLAY, PLATFORM_ANCHORS, px, py } from "./stage-geometry";
 import { WinnersStage } from "./winners-stage";
 import { PrizeCashCard } from "./prize-cash-card";
 import { TeamGalleryFolder } from "./team-gallery-folder";
@@ -21,8 +20,8 @@ import {
   TeamGalleryDialog,
 } from "./awards-dialogs";
 
-/** Podium order as it appears left → right on the artwork. */
-const SLOT_ORDER = [2, 1, 3] as const;
+/** Podium order as it appears left → right on the 2-tier artwork (Runners Up left, Winner right). */
+const SLOT_ORDER = [2, 1] as const;
 
 export interface WinnersStageShowcaseProps {
   data?: AwardsData;
@@ -64,36 +63,22 @@ export function WinnersStageShowcase({ data: overrideData }: WinnersStageShowcas
   return (
     <div className="awards-showcase">
       {/* ---------------------------------------------------------------- */}
-      {/* Stage + podium overlay                                           */}
+      {/* 2-Tier Podium Stage + Winner & Runner-Up Prize Cards             */}
       {/* ---------------------------------------------------------------- */}
       <div className="relative">
         <WinnersStage />
 
-        {/*
-          On `lg` and up the cash cards and folders are pinned over the
-          podium front faces and floor. Below `lg` they fall back to a
-          stacked grid under the stage so the type stays readable.
-        */}
-        <div className="awards-slots mt-8 grid grid-cols-1 gap-5 min-[900px]:grid-cols-3 lg:absolute lg:inset-0 lg:mt-0 lg:block lg:gap-0">
+        <div className="awards-slots mx-auto mt-6 grid max-w-4xl grid-cols-1 justify-items-center gap-6 md:grid-cols-2">
           {SLOT_ORDER.map((rank) => {
             const slot = slots.find((candidate) => candidate.award.rank === rank);
             if (!slot) return null;
-            const anchor = PLATFORM_ANCHORS[rank];
             const isChampion = rank === 1;
-            const top = OVERLAY.cardTop - (isChampion ? OVERLAY.championLift : 0);
 
             return (
               <div
                 key={slot.award.id}
-                className="awards-slot mx-auto flex w-full max-w-[500px] flex-col"
-                style={
-                  {
-                    "--slot-left": px(anchor.x - OVERLAY.cardWidth / 2),
-                    "--slot-top": py(top),
-                    "--slot-width": px(OVERLAY.cardWidth),
-                    gap: `calc(var(--u) * 16)`,
-                  } as React.CSSProperties
-                }
+                className="awards-slot flex w-full max-w-[440px] flex-col"
+                style={{ gap: `calc(var(--u) * 16)` }}
               >
                 <PrizeCashCard
                   award={slot.award}

@@ -125,7 +125,7 @@
   }
   body {
     @apply bg-midnight text-ivory antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -1709,20 +1709,7 @@ input[type="range"] {
   container-type: inline-size;
   --u: calc(100cqw / 500);
   width: 100%;
-  max-width: 500px;
-}
-
-/* Desktop-only podium overlay. The logical-pixel values are passed in as
-   custom properties so they never leak into the stacked mobile layout. */
-@media (min-width: 1024px) {
-  .awards-slot {
-    position: absolute;
-    left: var(--slot-left);
-    top: var(--slot-top);
-    width: var(--slot-width);
-    max-width: none;
-    margin: 0;
-  }
+  max-width: 440px;
 }
 
 /* ---- stage atmosphere -------------------------------------------------- */
@@ -1998,9 +1985,9 @@ input[type="range"] {
 .partner-logo {
   display: inline-flex;
   flex: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
   color: var(--partner-accent);
   background: linear-gradient(
     145deg,
@@ -2014,6 +2001,11 @@ input[type="range"] {
   transition:
     transform 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98),
     box-shadow 0.4s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+.partner-logo--sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
 }
 .group:hover .partner-logo {
   transform: translateY(-2px) scale(1.04);

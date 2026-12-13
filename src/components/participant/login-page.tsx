@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { ButterflyMark } from "@/components/shell/butterfly-mark";
+import {LoginArt, parallax} from "./crew-lounge";
+import s from "./portal.module.css";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -63,7 +64,6 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [needsPassword, setNeedsPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -83,10 +83,14 @@ export function LoginPage() {
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
-    const result = loginSchema.safeParse({ email });
+    const result = loginSchema.safeParse({ email: email.trim() });
     if (!result.success) {
       setError(result.error.issues[0]?.message ?? "Enter a valid email address");
       setNotFound(false);
+      return;
+    }
+    if (!password) {
+      setError("Enter your team password or use Forgot password to set one.");
       return;
     }
     setError(null);
@@ -95,6 +99,7 @@ export function LoginPage() {
     try {
       const response = await fetch("/api/registrations/recover", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "verify",
@@ -105,6 +110,7 @@ export function LoginPage() {
       const json = (await response.json()) as {
         ok?: boolean;
         needsPassword?: boolean;
+        needsRecovery?: boolean;
         error?: string;
         registration?: {
           name: string;
@@ -118,8 +124,12 @@ export function LoginPage() {
         return;
       }
 
+      if (response.status === 401 && json.needsRecovery) {
+        setError(json.error ?? "Use Forgot password to set your team portal password.");
+        return;
+      }
+
       if (response.status === 401 && json.needsPassword) {
-        setNeedsPassword(true);
         setError(json.error ?? "Enter your team portal password.");
         return;
       }
@@ -190,7 +200,6 @@ export function LoginPage() {
       });
       setEmail(json.email ?? parsed.data.email.trim().toLowerCase());
       setPassword(parsed.data.newPassword);
-      setNeedsPassword(true);
       toast.success("Password reset! Sign in below with your new password.");
     } catch {
       setRecError("Could not reach the registration desk. Please retry.");
@@ -200,24 +209,19 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-midnight/50 p-4 py-10">
-      {/* Ambient light orbs */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <div className="ambient-orb -top-32 left-1/2 size-[520px] -translate-x-1/2 bg-electric-purple/35" />
-        <div className="ambient-orb -bottom-24 -right-16 size-[420px] bg-neon-pink/25" />
-      </div>
-
-      <main className="relative z-10 w-full max-w-md">
-        <Card className="glass glass-sheen w-full rounded-3xl p-8">
-          <CardHeader className="items-center px-0 text-center">
-            <ButterflyMark size={56} glow={false} className="mx-auto" />
-            <CardTitle className="mt-2 font-hud text-xl font-semibold tracking-[0.3em] text-ivory uppercase">
-              {mode === "login" ? "Participant Login" : "Recover Team Access"}
+    <div className={s.login} onPointerMove={parallax}>
+      <LoginArt/>
+      <main>
+        <Card key={mode} className={s.loginCard}>
+          <CardHeader className="px-0">
+            <span className={s.kicker}>InnovateX 6.0 &nbsp; / &nbsp; Team access</span>
+            <CardTitle role="heading" aria-level={1}>
+              {mode === "login" ? "Welcome back" : "Recover access"}
             </CardTitle>
-            <CardDescription className="text-sm text-muted-foreground">
+            <CardDescription>
               {mode === "login"
-                ? "Access your INNOVATEX 6.0 dashboard"
-                : "Verify your team to reset your portal password and retrieve your reference"}
+                ? "Sign in with your team leader’s email and password."
+                : "Verify your team to reset your password and retrieve your reference."}
             </CardDescription>
           </CardHeader>
 
@@ -251,7 +255,7 @@ export function LoginPage() {
                 <div className="grid gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="login-password" className={loginLabelClass}>
-                      {needsPassword ? "Team Password" : "Password (if set)"}
+                      Team Password
                     </Label>
                     <button
                       type="button"
@@ -272,7 +276,8 @@ export function LoginPage() {
                       className={`${loginInputClass} pr-10`}
                       type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
-                      placeholder={needsPassword ? "Enter your team password" : "Optional if not yet set"}
+                      placeholder="Enter your team password"
+                      aria-describedby={error ? "login-email-error" : undefined}
                       value={password}
                       onChange={(event) => {
                         setPassword(event.target.value);

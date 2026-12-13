@@ -1,46 +1,33 @@
 "use client";
 
 import {
+  Globe,
   Instagram,
   Linkedin,
   MessageCircle,
   QrCode,
+  Send,
+  Youtube,
+  type LucideIcon,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
-import { eventConfig } from "@/lib/content/event-data";
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
+import { useSiteState } from "@/lib/live/site-state-context";
+
+const CHANNEL_ICON_MAP: Record<string, LucideIcon> = {
+  whatsapp: MessageCircle,
+  instagram: Instagram,
+  linkedin: Linkedin,
+  telegram: Send,
+  youtube: Youtube,
+  globe: Globe,
+};
 
 /**
- * OFFICIAL CHANNELS (07) — the ways to stay connected with InnovateX.
- * A scannable QR joins the main WhatsApp corridor, with direct cards
- * underneath for WhatsApp, Instagram and LinkedIn.
+ * OFFICIAL CHANNELS (07) — live-editable QR code & direct communication channels.
  */
 export function Journey() {
-  const channels = [
-    {
-      id: "whatsapp",
-      label: "WhatsApp",
-      handle: "Event desk broadcasts",
-      href: eventConfig.socials.whatsapp,
-      icon: MessageCircle,
-      accent: "#7ef29d",
-    },
-    {
-      id: "instagram",
-      label: "Instagram",
-      handle: "@innovatex_5.0_giet",
-      href: eventConfig.socials.instagram,
-      icon: Instagram,
-      accent: "#e15aa8",
-    },
-    {
-      id: "linkedin",
-      label: "LinkedIn",
-      handle: "GIET Hackathon Club",
-      href: eventConfig.socials.linkedin,
-      icon: Linkedin,
-      accent: "#7fd4e0",
-    },
-  ] as const;
+  const { state } = useSiteState();
+  const cs = state?.config.siteContent?.channelsSection ?? DEFAULT_SITE_CONTENT.channelsSection;
 
   return (
     <section
@@ -65,39 +52,45 @@ export function Journey() {
           <div className="text-center">
             <span className="glass-chip inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-hud text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/80">
               <span aria-hidden className="size-1.5 rounded-full bg-cyan-brand" />
-              Official Channels
+              {cs.badge}
             </span>
             <h3 className="mt-4 font-display text-3xl font-black leading-[1.02] tracking-tight text-ivory sm:text-5xl">
-              STAY <span className="text-gradient-brand">CONNECTED.</span>
+              {cs.headingLine1} <span className="text-gradient-brand">{cs.headingLine2}</span>
             </h3>
             <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-ivory/80 sm:text-base">
-              Scan the QR code or tap the direct button to join our official communication
-              corridors.
+              {cs.subtitle}
             </p>
           </div>
 
           <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center">
             {/* QR tile */}
-            <div className="glass mx-auto flex w-40 shrink-0 flex-col items-center rounded-2xl p-3.5 sm:mx-0">
-              <div className="rounded-xl bg-ivory p-2.5">
-                <QRCodeSVG
-                  value={eventConfig.socials.whatsapp}
-                  size={112}
-                  level="M"
-                  bgColor="#ffffff"
-                  fgColor="#070811"
+            <a
+              href={cs.qrHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Join the official community via QR code"
+              className="glass mx-auto flex w-40 shrink-0 flex-col items-center rounded-2xl p-3.5 transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/50 sm:mx-0"
+            >
+              <div className="overflow-hidden rounded-xl shadow-sm">
+                <img
+                  src={cs.qrImage}
+                  alt="Official Group QR Code"
+                  width={128}
+                  height={128}
+                  loading="lazy"
+                  className="size-28 rounded-xl object-cover sm:size-32"
                 />
               </div>
               <span className="mt-2.5 flex items-center gap-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory/75">
                 <QrCode className="size-3" aria-hidden />
-                Scan to join
+                {cs.qrCaption}
               </span>
-            </div>
+            </a>
 
             {/* Direct cards */}
             <div className="flex flex-1 flex-col gap-2.5">
-              {channels.map((channel) => {
-                const Icon = channel.icon;
+              {cs.channels.map((channel) => {
+                const Icon = CHANNEL_ICON_MAP[channel.icon.toLowerCase()] ?? Globe;
                 return (
                   <a
                     key={channel.id}

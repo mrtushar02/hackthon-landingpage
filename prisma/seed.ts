@@ -34,15 +34,6 @@ const announcements = [
     priority: "NORMAL" as const,
     published: true,
   },
-  {
-    category: "ALERT" as const,
-    title: "Demo data notice",
-    description:
-      "This site runs with demo content. Organizers can update announcements from the admin panel (demo access code: INNOVATEX6).",
-    date: new Date().toISOString().slice(0, 10),
-    priority: "LOW" as const,
-    published: true,
-  },
 ];
 
 async function main() {

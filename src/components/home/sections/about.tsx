@@ -1,35 +1,25 @@
 "use client";
 
-import { Rocket, Users, Wrench, type LucideIcon } from "lucide-react";
-import { aboutStats, aboutStory, coreTeam, patrons } from "@/lib/content/event-data";
+import { Rocket, Sparkles, Users, Wrench, type LucideIcon } from "lucide-react";
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { Counter } from "@/components/ui/counter";
 import { Eyebrow, Reveal3D, Section, SectionContainer, SlideIn } from "../shared";
 
-const PILLARS: { icon: LucideIcon; title: string; line: string; accent: string }[] = [
-  {
-    icon: Wrench,
-    title: "Build",
-    line: "Ship a working prototype in one 30-hour push.",
-    accent: "#ff9b58",
-  },
-  {
-    icon: Users,
-    title: "Mentor",
-    line: "Industry mentors at every table, all weekend.",
-    accent: "#7fd4e0",
-  },
-  {
-    icon: Rocket,
-    title: "Launch",
-    line: "Demo live before judges and the campus crowd.",
-    accent: "#e15aa8",
-  },
-];
+const PILLAR_ICONS: Record<string, LucideIcon> = {
+  wrench: Wrench,
+  users: Users,
+  rocket: Rocket,
+  sparkles: Sparkles,
+};
 
-/** About Us — the community behind InnovateX, shown right after the
- *  Experience section as a calm, single-panel read. */
+/** About Us — the community behind InnovateX, backed live by siteContent. */
 export function About() {
-  const builderCount = coreTeam.reduce((n, group) => n + group.members.length, 0);
+  const { state } = useSiteState();
+  const sc = state?.config.siteContent ?? DEFAULT_SITE_CONTENT;
+  const about = sc.about;
+  const builderCount = sc.crewsSection.members.length;
+  const visionaryCount = sc.leadershipSection.visionaries.length;
 
   return (
     <Section id="about" labelledBy="about-title" className="overflow-hidden">
@@ -45,23 +35,23 @@ export function About() {
 
             <div className="mx-auto max-w-3xl text-center">
               <SlideIn direction="up">
-                <Eyebrow index="02" label={aboutStory.chip} />
+                <Eyebrow index="02" label={about.chip} />
                 <h2
                   id="about-title"
                   className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
                 >
-                  BUILT BY THE
+                  {about.headingLine1}
                   <br />
-                  <span className="text-gradient-brand">COMMUNITY.</span>
+                  <span className="text-gradient-brand">{about.headingLine2}</span>
                 </h2>
                 <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-ivory/80 sm:text-base">
-                  {aboutStory.body}
+                  {about.body}
                 </p>
               </SlideIn>
             </div>
 
             <div className="mt-9 flex flex-wrap justify-center gap-10 sm:gap-16">
-              {aboutStats.map((stat) => (
+              {about.stats.map((stat) => (
                 <SlideIn key={stat.id} direction="up" delay={0.05}>
                   <div className="text-center">
                     <Counter
@@ -82,11 +72,12 @@ export function About() {
               ))}
             </div>
 
-            <div className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-2.5 sm:gap-4">
-              {PILLARS.map((pillar, i) => {
-                const Icon = pillar.icon;
+            <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
+              {about.pillars.map((pillar, i) => {
+                const Icon = PILLAR_ICONS[pillar.icon] ?? Sparkles;
+                const direction = i % 3 === 0 ? "left" : i % 3 === 1 ? "back" : "right";
                 return (
-                  <SlideIn key={pillar.title} direction="up" delay={0.05 * i}>
+                  <SlideIn key={pillar.id} direction={direction} delay={0.06 * i}>
                     <div className="solid-card h-full rounded-2xl p-3.5 text-center transition duration-300 hover:-translate-y-1 sm:p-5">
                       <span
                         className="glass-chip mx-auto flex size-9 items-center justify-center rounded-xl sm:size-10"
@@ -97,7 +88,7 @@ export function About() {
                       <p className="mt-2.5 font-hud text-[11px] font-bold uppercase tracking-[0.2em] text-ivory sm:text-sm">
                         {pillar.title}
                       </p>
-                      <p className="mt-1 hidden text-[11px] leading-relaxed text-ivory/80 sm:block">
+                      <p className="mt-1 text-[11px] leading-relaxed text-ivory/80">
                         {pillar.line}
                       </p>
                     </div>
@@ -109,7 +100,7 @@ export function About() {
             <p className="mt-9 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-ivory/10 pt-5 text-center font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/80">
               <span>{builderCount} core organizers</span>
               <span aria-hidden className="text-ivory/25">·</span>
-              <span>{patrons.length} faculty patrons</span>
+              <span>{visionaryCount} faculty patrons</span>
               <span aria-hidden className="text-ivory/25">·</span>
               <span>GIET Baniatangi</span>
             </p>

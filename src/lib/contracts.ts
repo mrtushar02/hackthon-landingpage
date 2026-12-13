@@ -21,6 +21,7 @@ export type AnnouncementCategory =
 export type AnnouncementPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
 
 export interface TeamMemberPayload {
+  avatarId?: number;
   name: string;
   email: string;
   phone: string;
@@ -36,6 +37,7 @@ export interface CreateRegistrationPayload {
   course: string;
   year: string;
   teamName: string;
+  teamBadge?: string;
   trackId: string;
   problemStatement?: string;
   password?: string;
@@ -53,6 +55,7 @@ export interface RegistrationRecord {
   course: string;
   year: string;
   teamName: string;
+  teamBadge?: string | null;
   trackId: string;
   problemStatement: string | null;
   hasPassword?: boolean;
@@ -60,6 +63,7 @@ export interface RegistrationRecord {
   createdAt: string;
   updatedAt: string;
   members: {
+    avatarId?: number | null;
     id: string;
     name: string;
     email: string;

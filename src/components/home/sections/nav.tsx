@@ -111,6 +111,16 @@ export function NavBar() {
               <span className="hero-wordmark-math header-wordmark-x">X</span>
               <span className="header-title-edition">6.0</span>
             </span>
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px bg-white/20 xl:inline-block"
+            />
+            <img
+              src="/images/giet-logo.png"
+              alt="GIET Bhubaneswar"
+              className="hidden size-6 shrink-0 rounded-full bg-white/95 object-contain p-[1.5px] shadow-sm xl:inline-block"
+              draggable={false}
+            />
           </button>
 
           {/* Liquid water droplet link rail */}

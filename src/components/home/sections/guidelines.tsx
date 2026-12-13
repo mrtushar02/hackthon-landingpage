@@ -12,12 +12,9 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import {
-  guidelines,
-  helpfulResources,
-  submissionProcess,
-  type GuidelineCard,
-} from "@/lib/content/event-data";
+import { type GuidelineCard } from "@/lib/content/event-data";
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
+import { useSiteState } from "@/lib/live/site-state-context";
 import { Eyebrow, Section, SectionContainer, SlideIn, TiltCard } from "../shared";
 
 const GUIDELINE_ICONS: Record<string, LucideIcon> = {
@@ -31,13 +28,15 @@ const GUIDELINE_ICONS: Record<string, LucideIcon> = {
 
 function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) {
   const Icon = GUIDELINE_ICONS[card.icon] ?? ShieldCheck;
-  const fromLeft = index % 2 === 0;
+  const col = index % 3;
+  const direction = col === 0 ? "left" : col === 1 ? "back" : "right";
+  const tilt = col === 0 ? -1.4 : col === 2 ? 1.4 : 0;
   return (
     <SlideIn
-      direction={fromLeft ? "left" : "right"}
-      delay={0.05 * index}
+      direction={direction}
+      delay={0.06 * col}
       distance={72}
-      tilt={fromLeft ? -1.2 : 1.2}
+      tilt={tilt}
       className="h-full"
     >
       <TiltCard className="h-full" max={5}>
@@ -93,6 +92,9 @@ function GuidelineTile({ card, index }: { card: GuidelineCard; index: number }) 
  * faint Odisha backdrop.
  */
 export function Guidelines() {
+  const { state } = useSiteState();
+  const gs = state?.config.siteContent?.guidelinesSection ?? DEFAULT_SITE_CONTENT.guidelinesSection;
+
   return (
     <Section id="guidelines" labelledBy="guidelines-title" className="overflow-hidden">
 
@@ -105,26 +107,26 @@ export function Guidelines() {
         </span>
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <SlideIn direction="left" className="lg:col-span-7">
-            <Eyebrow index="04" label="Guidelines" />
+            <Eyebrow index="04" label={gs.eyebrow} />
             <h2
               id="guidelines-title"
               className="mt-5 font-display text-4xl font-black leading-[1.02] tracking-tight text-ivory sm:text-6xl"
             >
-              THE OFFICIAL
+              {gs.headingLine1}
               <br />
-              <span className="text-gradient-pink-blue">PLAYBOOK.</span>
+              <span className="text-gradient-pink-blue">{gs.headingLine2}</span>
             </h2>
           </SlideIn>
           <SlideIn direction="right" delay={0.1} className="lg:col-span-5">
             <p className="max-w-sm text-base leading-relaxed text-ivory/85 lg:ml-auto">
-              Everything you need to know to make the most of InnovateX 6.0.
+              {gs.subtitle}
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5 lg:justify-end">
               <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory/80">
-                Official ruleset
+                {gs.badgeLeft}
               </span>
               <span className="glass-chip rounded-full px-3.5 py-1.5 font-hud text-[9px] font-semibold uppercase tracking-[0.24em] text-sunset-orange">
-                Judging 40 / 30 / 20 / 10
+                {gs.badgeRight}
               </span>
             </div>
           </SlideIn>
@@ -132,13 +134,13 @@ export function Guidelines() {
 
         {/* Playbook cards */}
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {guidelines.map((card, i) => (
+          {gs.cards.map((card, i) => (
             <GuidelineTile key={card.id} card={card} index={i} />
           ))}
         </div>
 
         {/* Submission & resources */}
-        <SlideIn direction="up" delay={0.1}>
+        <SlideIn direction="back" delay={0.08}>
           <div className="solid-card uiverse-guideline-card mt-12 grid gap-10 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-2">
             <div>
               <div className="flex items-center gap-3">
@@ -146,13 +148,13 @@ export function Guidelines() {
                   <CloudUpload className="size-5" aria-hidden />
                 </span>
                 <h3 className="uiverse-guideline-inner-text font-display text-xl font-black tracking-tight">
-                  Submission Process
+                  {gs.submissionTitle}
                 </h3>
               </div>
               <ul className="mt-5 space-y-3">
-                {submissionProcess.map((item) => (
+                {gs.submissionProcess.map((item, idx) => (
                   <li
-                    key={item}
+                    key={`${idx}-${item}`}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/95"
                   >
                     <span
@@ -170,13 +172,13 @@ export function Guidelines() {
                   <LifeBuoy className="size-5" aria-hidden />
                 </span>
                 <h3 className="uiverse-guideline-inner-text font-display text-xl font-black tracking-tight">
-                  Helpful Resources
+                  {gs.resourcesTitle}
                 </h3>
               </div>
               <ul className="mt-5 space-y-3">
-                {helpfulResources.map((item) => (
+                {gs.helpfulResources.map((item, idx) => (
                   <li
-                    key={item}
+                    key={`${idx}-${item}`}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-ivory/95"
                   >
                     <span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-neon-pink" />
@@ -187,7 +189,7 @@ export function Guidelines() {
             </div>
             <p className="flex items-center gap-2 font-hud text-[11px] font-semibold uppercase tracking-[0.26em] text-ivory/90 lg:col-span-2">
               <Wrench className="size-3.5" aria-hidden />
-              Final submission details are announced at the opening ceremony.
+              {gs.footerNote}
             </p>
           </div>
         </SlideIn>

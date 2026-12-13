@@ -28,14 +28,17 @@ const CHANNEL = "ix6-live-site-state";
 /**
  * One shared subscription for the whole SPA: an admin edit publishes an SSE
  * event which triggers an immediate refetch. BroadcastChannel makes changes
- * instant across tabs in the same browser; polling is a safety net if SSE is
- * unavailable behind a proxy.
+ * instant across tabs in the same browser; polling is a safety net only when SSE
+ * is unavailable. Skips `setState` whenever `version` is unchanged so already-loaded
+ * WebGL/3D sections never re-mount or flicker.
  */
 export function SiteStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LiveSiteState | null>(null);
   const [connected, setConnected] = useState(false);
   const inFlight = useRef(false);
   const queued = useRef(false);
+  const versionRef = useRef<number | null>(null);
+  const connectedRef = useRef(false);
 
   const refresh = useCallback(async () => {
     if (inFlight.current) {
@@ -49,7 +52,10 @@ export function SiteStateProvider({ children }: { children: ReactNode }) {
         const res = await fetch("/api/site", { cache: "no-store" });
         if (!res.ok) break;
         const json = (await res.json()) as { ok: boolean } & LiveSiteState;
-        if (json.ok) setState(json);
+        if (json.ok && json.version !== versionRef.current) {
+          versionRef.current = json.version;
+          setState(json);
+        }
       } while (queued.current);
     } catch {
       // keep the last good state — the next event/focus/poll will retry
@@ -62,12 +68,17 @@ export function SiteStateProvider({ children }: { children: ReactNode }) {
     void refresh();
 
     const source = new EventSource("/api/site/stream");
-    source.onopen = () => setConnected(true);
+    source.onopen = () => {
+      connectedRef.current = true;
+      setConnected(true);
+    };
     source.onmessage = () => {
+      connectedRef.current = true;
       setConnected(true);
       void refresh();
     };
     source.onerror = () => {
+      connectedRef.current = false;
       setConnected(false);
       // EventSource reconnects on its own; polling below covers the gap.
     };
@@ -76,19 +87,24 @@ export function SiteStateProvider({ children }: { children: ReactNode }) {
     const onMessage = () => void refresh();
     channel?.addEventListener("message", onMessage);
 
-    const onFocus = () => void refresh();
     const onVisibility = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible" && !connectedRef.current) {
+        void refresh();
+      }
     };
-    window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisibility);
-    const poll = setInterval(() => void refresh(), 15000);
+
+    // Only poll as fallback when SSE stream is disconnected
+    const poll = setInterval(() => {
+      if (!connectedRef.current) {
+        void refresh();
+      }
+    }, 20000);
 
     return () => {
       source.close();
       channel?.removeEventListener("message", onMessage);
       channel?.close();
-      window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
       clearInterval(poll);
     };

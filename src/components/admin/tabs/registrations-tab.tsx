@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { RegistrationRecord, RegistrationStatus } from "@/lib/contracts";
-import { navigate } from "@/lib/router";
 import {
   Download,
   Eye,
@@ -262,7 +261,7 @@ export function RegistrationsTab() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate("register")}
+              onClick={() => window.location.assign("/#/register")}
               className={GLASS_GHOST_BUTTON}
             >
               Open registration form

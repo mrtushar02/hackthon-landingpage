@@ -77,7 +77,7 @@ export async function DELETE(req: NextRequest) {
   const denied = await requireAdmin(req);
   if (denied) return denied;
   const rank = Number(req.nextUrl.searchParams.get("rank"));
-  if (!Number.isInteger(rank) || rank < 1 || rank > 3) {
+  if (!Number.isInteger(rank) || (rank !== 1 && rank !== 2)) {
     return NextResponse.json({ ok: false, error: "Invalid rank" }, { status: 400 });
   }
   await db.winner.deleteMany({ where: { rank } });

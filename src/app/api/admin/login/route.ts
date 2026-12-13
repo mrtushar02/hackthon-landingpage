@@ -1,35 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import {
+  clearAdminSessionCookie,
+  extractAdminToken,
+  generateAdminSessionToken,
+  setAdminSessionCookie,
+  verifyAdminAccessCode,
+  verifyAdminSession,
+} from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
-/**
- * Mock admin authentication — DEMO ONLY.
- * Access code: INNOVATEX6
- * This is a frontend-scope placeholder; real authorization must be
- * enforced by a future backend (e.g. Supabase Auth + RLS).
- */
+/** GET /api/admin/login — verify an active admin session against DB + cookie/token */
+export async function GET(req: NextRequest) {
+  const session = await verifyAdminSession(req);
+  if (!session) {
+    const res = NextResponse.json(
+      { ok: false, error: "Not authenticated" },
+      { status: 401 }
+    );
+    clearAdminSessionCookie(res);
+    return res;
+  }
+  return NextResponse.json({ ok: true });
+}
+
+/** POST /api/admin/login — exchange valid organizer access code for server session */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const code = (body.code ?? "").toString().trim().toUpperCase();
-    if (code !== "INNOVATEX6") {
-      return NextResponse.json({ ok: false, error: "Invalid access code" }, { status: 401 });
+    const code = typeof body?.code === "string" ? body.code : "";
+    if (!verifyAdminAccessCode(code)) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid access code" },
+        { status: 401 }
+      );
     }
-    const token = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
+    const token = generateAdminSessionToken();
     await db.adminSession.create({ data: { token } });
-    return NextResponse.json({ ok: true, token, demo: true });
+    const res = NextResponse.json({ ok: true, token });
+    setAdminSessionCookie(res, token);
+    return res;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
   }
 }
 
+/** DELETE /api/admin/login — revoke DB session and clear HttpOnly cookie */
 export async function DELETE(req: NextRequest) {
-  const header = req.headers.get("authorization") ?? "";
-  const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  const token = extractAdminToken(req);
   if (token) {
-    await db.adminSession.deleteMany({ where: { token } });
+    await db.adminSession.deleteMany({ where: { token } }).catch(() => {});
   }
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  clearAdminSessionCookie(res);
+  return res;
 }
-

@@ -1,67 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import type {
-  CreateRegistrationPayload,
-  RegistrationRecord,
-} from "@/lib/contracts";
+import { avatarId, teamBadge } from "@/lib/crew-identity";
+import type { CreateRegistrationPayload } from "@/lib/contracts";
 import { tracks } from "@/lib/content/event-data";
 import { getConfigRow, toLiveConfig } from "@/lib/live/site-state";
 import { markSiteChanged } from "@/lib/live/events";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin, verifyAdminSession } from "@/lib/admin-auth";
 import { hashTeamPassword } from "@/lib/password";
+import {
+  getParticipantSession,
+  setParticipantSessionCookie,
+  toRegistrationRecord,
+} from "@/lib/participant-auth";
 
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+]?[\d\s-]{8,16}$/;
-
-type RegistrationRow = {
-  id: string;
-  reference: string;
-  name: string;
-  email: string;
-  phone: string;
-  college: string;
-  department: string;
-  course: string;
-  year: string;
-  teamName: string;
-  trackId: string;
-  problemStatement: string | null;
-  passwordHash?: string | null;
-  status: string;
-  createdAt: Date;
-  updatedAt: Date;
-  members: {
-    id: string;
-    name: string;
-    email: string;
-    phone: string;
-    isLeader: boolean;
-  }[];
-};
-
-function toRecord(r: RegistrationRow): RegistrationRecord {
-  return {
-    id: r.id,
-    reference: r.reference,
-    name: r.name,
-    email: r.email,
-    phone: r.phone,
-    college: r.college,
-    department: r.department,
-    course: r.course,
-    year: r.year,
-    teamName: r.teamName,
-    trackId: r.trackId,
-    problemStatement: r.problemStatement,
-    hasPassword: Boolean(r.passwordHash),
-    status: r.status as RegistrationRecord["status"],
-    createdAt: r.createdAt.toISOString(),
-    updatedAt: r.updatedAt.toISOString(),
-    members: r.members,
-  };
-}
 
 function generateReference(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -70,21 +25,30 @@ function generateReference(): string {
   return ref;
 }
 
-/** GET /api/registrations — admin list or participant lookup (?email=) */
+/** GET /api/registrations — admin list or authenticated participant lookup (?email=) */
 export async function GET(req: NextRequest) {
   const email = req.nextUrl.searchParams.get("email");
   if (email) {
+    const normalized = email.trim().toLowerCase();
+    const participantSession = getParticipantSession(req);
+    const adminSession = participantSession?.email === normalized ? null : await verifyAdminSession(req);
+    if (participantSession?.email !== normalized && !adminSession) {
+      return NextResponse.json(
+        { ok: false, error: "Participant authentication required" },
+        { status: 401 }
+      );
+    }
     const registration = await db.registration.findUnique({
-      where: { email },
+      where: { email: normalized },
       include: { members: true },
     });
     return NextResponse.json({
       ok: true,
-      registration: registration ? toRecord(registration) : null,
+      registration: registration ? toRegistrationRecord(registration) : null,
     });
   }
 
-  // Participant email lookup above is public; the full list is admin-only.
+  // Full list is strictly admin-only.
   const denied = await requireAdmin(req);
   if (denied) return denied;
 
@@ -109,7 +73,7 @@ export async function GET(req: NextRequest) {
   });
   return NextResponse.json({
     ok: true,
-    registrations: registrations.map(toRecord),
+    registrations: registrations.map(toRegistrationRecord),
   });
 }
 
@@ -139,17 +103,19 @@ export async function POST(req: NextRequest) {
     if (!body.course?.trim()) errors.push("Course is required");
     if (!body.year?.trim()) errors.push("Year is required");
     if (!body.teamName?.trim()) errors.push("Team name is required");
+    if (!teamBadge.optional().safeParse(body.teamBadge).success) errors.push("Choose a valid team badge");
     if (!tracks.some((t) => t.id === body.trackId && config.trackAvailability[t.id] !== false))
       errors.push("A valid active track is required");
     if (!Array.isArray(body.members) || body.members.length === 0)
       errors.push("At least one team member is required");
     for (const m of body.members ?? []) {
+      if (!avatarId.optional().safeParse(m.avatarId).success) errors.push("Choose a valid character");
       if (!m.name?.trim()) errors.push("Member name is required");
       if (!m.email?.trim() || !EMAIL_RE.test(m.email))
         errors.push("Member email is invalid");
     }
     const rawPassword = typeof body.password === "string" ? body.password.trim() : "";
-    if (rawPassword && rawPassword.length < 6) {
+    if (!rawPassword || rawPassword.length < 6) {
       errors.push("Team portal password must be at least 6 characters");
     }
     if (errors.length > 0) {
@@ -182,12 +148,14 @@ export async function POST(req: NextRequest) {
         course: body.course.trim(),
         year: body.year.trim(),
         teamName: body.teamName.trim(),
+        teamBadge: body.teamBadge,
         trackId: body.trackId,
         problemStatement: body.problemStatement?.trim() || null,
         passwordHash: rawPassword ? hashTeamPassword(rawPassword) : null,
         status: "SUBMITTED",
         members: {
           create: body.members.map((m) => ({
+            avatarId: m.avatarId,
             name: m.name.trim(),
             email: m.email.trim().toLowerCase(),
             phone: m.phone?.trim() ?? "",
@@ -199,7 +167,12 @@ export async function POST(req: NextRequest) {
     });
 
     await markSiteChanged();
-    return NextResponse.json({ ok: true, registration: toRecord(registration) });
+    const res = NextResponse.json({
+      ok: true,
+      registration: toRegistrationRecord(registration),
+    });
+    setParticipantSessionCookie(res, registration.id, registration.email);
+    return res;
   } catch {
     return NextResponse.json(
       { ok: false, error: "Invalid request" },
@@ -232,7 +205,10 @@ export async function PATCH(req: NextRequest) {
     include: { members: true },
   });
   await markSiteChanged();
-  return NextResponse.json({ ok: true, registration: toRecord(registration) });
+  return NextResponse.json({
+    ok: true,
+    registration: toRegistrationRecord(registration),
+  });
 }
 
 /** DELETE /api/registrations?id= — admin demo cleanup */

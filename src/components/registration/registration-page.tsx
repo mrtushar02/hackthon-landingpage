@@ -39,16 +39,16 @@ import type {
 import { navigate } from "@/lib/router";
 import { useSiteState } from "@/lib/live/site-state-context";
 import { cn } from "@/lib/utils";
-import {
-  RegistrationSidebar,
-  WizardMobileBanner,
-} from "@/components/registration/registration-sidebar";
+import { Badge, BadgePicker, CharacterPicker, Desk, MemberArt, Progress } from "./check-in";
+import { castCrew } from "@/lib/crew-identity";
+import styles from "./check-in.module.css";
 
 /* ------------------------------------------------------------------ */
 /* Types + zod schemas                                                 */
 /* ------------------------------------------------------------------ */
 
 interface MemberRow {
+  avatarId?: number;
   name: string;
   email: string;
   phone: string;
@@ -65,6 +65,7 @@ interface RegistrationFormData {
   course: string;
   year: string;
   teamName: string;
+  teamBadge: string;
   members: MemberRow[];
   trackId: string;
   problemStatement: string;
@@ -85,6 +86,7 @@ const initialFormData: RegistrationFormData = {
   course: "",
   year: "",
   teamName: "",
+  teamBadge: "avatar-0",
   members: [{ ...EMPTY_MEMBER }],
   trackId: "",
   problemStatement: "",
@@ -110,8 +112,8 @@ const step1Schema = z
     name: z.string().trim().min(2, "Enter your full name"),
     email: z.email("Enter a valid email address"),
     phone: PHONE_SCHEMA,
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string(),
+    password: z.string().trim().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string().trim(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -267,7 +269,7 @@ export function RegistrationPage() {
   }, [currentStep, registration]);
 
   const patch = (values: Partial<RegistrationFormData>) =>
-    setFormData((prev) => ({ ...prev, ...values }));
+    setFormData((prev) => ({ ...prev, consent: false, ...values }));
 
   const markTouched = (key: string) =>
     setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
@@ -275,6 +277,7 @@ export function RegistrationPage() {
   const updateMember = (index: number, field: keyof MemberRow, value: string) => {
     setFormData((prev) => ({
       ...prev,
+      consent: false,
       members: prev.members.map((member, i) =>
         i === index ? { ...member, [field]: value } : member
       ),
@@ -282,14 +285,18 @@ export function RegistrationPage() {
   };
 
   const addMember = () =>
-    setFormData((prev) => ({ ...prev, members: [...prev.members, { ...EMPTY_MEMBER }] }));
+    setFormData((prev) => ({ ...prev, consent: false, members: [...prev.members, { ...EMPTY_MEMBER }] }));
 
   const removeMember = (index: number) =>
     setFormData((prev) => ({
       ...prev,
+      consent: false,
       members: prev.members.filter((_, i) => i !== index),
     }));
 
+  const [uploading,setUploading] = useState(false);
+  const names = formData.members.map(member => member.name);
+  const portraits = castCrew(names,formData.members.map(m=>m.avatarId));
   const stepChecks = stepSchemas.map((schema) => {
     const result = schema.safeParse(formData);
     return { valid: result.success, errors: validationErrors(result) };
@@ -330,7 +337,7 @@ export function RegistrationPage() {
       // The first member is always the leader — prefill with the account holder.
       setFormData((prev) => {
         const members = prev.members.length > 0 ? [...prev.members] : [{ ...EMPTY_MEMBER }];
-        members[0] = { name: prev.name.trim(), email: prev.email.trim(), phone: prev.phone.trim() };
+        members[0] = { ...members[0], name: prev.name.trim(), email: prev.email.trim(), phone: prev.phone.trim() };
         return { ...prev, members };
       });
     }
@@ -356,6 +363,8 @@ export function RegistrationPage() {
         course: formData.course.trim(),
         year: formData.year,
         teamName: formData.teamName.trim(),
+        password: formData.password.trim(),
+        teamBadge: formData.teamBadge,
         trackId: formData.trackId,
         problemStatement:
           formData.problemStatement === OPEN_PROBLEM
@@ -366,6 +375,7 @@ export function RegistrationPage() {
           email: member.email.trim().toLowerCase(),
           phone: member.phone.trim(),
           isLeader: index === 0,
+          avatarId: portraits[index],
         })),
       };
       const response = await fetch("/api/registrations", {
@@ -408,7 +418,7 @@ export function RegistrationPage() {
 
   if (registration) {
     return (
-      <div className="relative flex min-h-screen flex-col bg-midnight/50">
+      <div className={styles.result}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="ambient-orb -top-24 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/35" />
           <div className="ambient-orb bottom-0 right-1/4 size-[380px] bg-neon-pink/25" />
@@ -416,7 +426,7 @@ export function RegistrationPage() {
         <main className="relative flex flex-1 items-center justify-center p-4 py-10 md:p-8">
           <Card className="glass glass-sheen w-full max-w-xl rounded-3xl text-center">
             <CardHeader className="items-center">
-              <ButterflyMark size={72} glow={false} className="mx-auto" />
+              <Badge value={registration.teamBadge || formData.teamBadge}/>
               <CardTitle className="mt-2 font-display text-3xl font-bold">
                 <span className="text-gradient-brand">REGISTRATION SUBMITTED</span>
               </CardTitle>
@@ -437,8 +447,7 @@ export function RegistrationPage() {
                 {registration.status}
               </span>
               <p className="max-w-md text-xs text-muted-foreground">
-                Demo notice — registration data is stored in the event database for this preview;
-                official confirmation comes from the organizers.
+                The organizers will review your entry and confirm your place.
               </p>
               <Separator className="bg-white/10" />
               <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
@@ -468,7 +477,7 @@ export function RegistrationPage() {
 
   if (!registrationOpen) {
     return (
-      <div className="relative flex min-h-screen flex-col bg-midnight/50">
+      <div className={styles.result}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="ambient-orb top-1/4 left-1/2 size-[460px] -translate-x-1/2 bg-electric-purple/30" />
         </div>
@@ -506,7 +515,7 @@ export function RegistrationPage() {
         Back
       </Button>
       <Button
-        onClick={goNext}
+        onClick={goNext} disabled={uploading}
         aria-disabled={!stepValid}
         className={cn(
           "min-w-32 rounded-full bg-ivory px-6 font-semibold text-midnight hover:bg-white",
@@ -520,34 +529,25 @@ export function RegistrationPage() {
   );
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-midnight/50">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="ambient-orb top-1/4 right-0 size-[420px] bg-electric-purple/35" />
-        <div className="ambient-orb bottom-0 left-1/4 size-[360px] bg-neon-pink/25" />
-      </div>
-
-      <WizardMobileBanner current={currentStep} />
-
-      <div className="relative flex flex-1">
-        <RegistrationSidebar current={currentStep} />
-
-        <main className="flex flex-1 justify-center px-4 py-6 md:px-8 md:py-10">
-          <div className="w-full max-w-2xl">
-            <section
-              className="glass glass-sheen rounded-3xl p-7 md:p-8"
+    <div className={styles.page}>
+      <Desk step={currentStep} team={formData.teamName} badge={formData.teamBadge}
+        portraits={portraits} names={names} leader={formData.name}/>
+      <main>
+          <div className="mx-auto w-full max-w-2xl">
+            <Progress step={currentStep} jump={jumpToStep}/>
+            <section key={currentStep} className={styles.sheet}
               aria-label="Registration form"
             >
               {currentStep === 1 && (
                 <>
                   <StepHeader
                     n={1}
-                    title="Create Your Account"
-                    description="Every legend starts with an identity. Set up your rally driver profile."
+                    title="Team leader account"
+                    description="Enter your details first. You can add teammates in step 3."
                   />
                   <p className="glass-chip mb-5 flex items-start gap-2 rounded-xl px-3 py-2 text-xs text-muted-foreground">
                     <Info className="mt-0.5 size-3.5 shrink-0 text-cyan-brand" aria-hidden="true" />
-                    Demo only — accounts are mock in this preview. No real authentication is
-                    performed.
+                    Use your email and password to sign in to the participant dashboard.
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5 sm:col-span-2">
@@ -652,7 +652,7 @@ export function RegistrationPage() {
                   <StepHeader
                     n={2}
                     title="College Details"
-                    description="Tell us where you train — your campus, branch and year."
+                    description="Enter your college, department, course and year."
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5 sm:col-span-2">
@@ -742,8 +742,8 @@ export function RegistrationPage() {
                 <>
                   <StepHeader
                     n={3}
-                    title="Team Details"
-                    description="Assemble your crew. The account holder is always the team leader."
+                    title="Build your crew"
+                    description="Choose your team badge. Enter each name to reveal a character."
                   />
                   <div className="grid gap-1.5">
                     <Label htmlFor="reg-team-name" className={labelClass}>
@@ -762,6 +762,7 @@ export function RegistrationPage() {
                     <FieldError id="reg-team-name" message={showError("teamName")} />
                   </div>
 
+                  <BadgePicker onBusy={setUploading} value={formData.teamBadge} change={teamBadge=>patch({teamBadge})}/>
                   <div className="mt-6 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
@@ -810,8 +811,8 @@ export function RegistrationPage() {
                               </Button>
                             )}
                           </div>
-                          <div className="grid gap-3 sm:grid-cols-3">
-                            <div className="grid gap-1.5">
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-1.5 sm:col-span-2">
                               <Label
                                 htmlFor={`reg-member-${index}-name`}
                                 className={labelClass}
@@ -893,6 +894,11 @@ export function RegistrationPage() {
                               />
                             </div>
                           </div>
+                          {member.name.trim() && <>
+                            <div className="mt-4"><MemberArt name={member.name} id={portraits[index]}/></div>
+                            <CharacterPicker name={member.name} id={portraits[index]} change={avatarId=>
+                              patch({members:formData.members.map((m,i)=>i===index?{...m,avatarId}:m)})}/>
+                          </>}
                         </div>
                       );
                     })}
@@ -909,7 +915,7 @@ export function RegistrationPage() {
                   <StepHeader
                     n={4}
                     title="Hackathon Details"
-                    description="Pick your battleground — a track and the problem you want to solve."
+                    description="Select a track and the problem you want to solve."
                   />
                   <p className="mb-3 font-hud text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
                     Choose a Track
@@ -1024,7 +1030,7 @@ export function RegistrationPage() {
                   <StepHeader
                     n={5}
                     title="Review Your Entry"
-                    description="One last look at your dossier before you hit the road."
+                    description="Check everyone’s details before confirming your entry."
                   />
                   <div className="space-y-4">
                     <ReviewSection title="Account" step={1} onEdit={jumpToStep}>
@@ -1041,6 +1047,7 @@ export function RegistrationPage() {
                     </ReviewSection>
 
                     <ReviewSection title="Team" step={3} onEdit={jumpToStep}>
+                      <Badge value={formData.teamBadge}/>
                       <ReviewRow label="Team name" value={formData.teamName} />
                       <ul className="mt-1 space-y-1.5">
                         {formData.members.map((member, index) => (
@@ -1048,7 +1055,7 @@ export function RegistrationPage() {
                             key={index}
                             className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
                           >
-                            <span className="text-ivory">{member.name || "—"}</span>
+                            <Badge value={"avatar-"+portraits[index]}/><span className="text-ivory">{member.name || "—"}</span>
                             <span className="text-xs text-muted-foreground">({member.email || "no email"})</span>
                             {index === 0 && (
                               <span className={cn(chipBadge, "text-neon-pink")}>
@@ -1116,11 +1123,11 @@ export function RegistrationPage() {
                   <StepHeader
                     n={6}
                     title="Confirm Registration"
-                    description="Final checkpoint — submit your crew to INNOVATEX 6.0."
+                    description="Submit your team to InnovateX 6.0."
                   />
                   <div className="glass-chip rounded-xl p-5">
                     <div className="flex items-center gap-4">
-                      <ButterflyMark size={52} glow={false} />
+                      <Badge value={formData.teamBadge}/>
                       <div>
                         <p className="font-display text-lg font-semibold text-ivory">
                           {formData.teamName}
@@ -1135,8 +1142,7 @@ export function RegistrationPage() {
                       </div>
                     </div>
                     <p className="mt-4 text-xs text-muted-foreground">
-                      Demo notice — registration data is stored in the event database for this
-                      preview; official confirmation comes from the organizers.
+                      The organizers will review your entry and confirm your place.
                     </p>
                   </div>
 
@@ -1199,12 +1205,10 @@ export function RegistrationPage() {
             </section>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Demo notice — registration data is stored in the event database for this preview;
-              official confirmation comes from the organizers.
+              The organizers will review your entry and confirm your place.
             </p>
           </div>
-        </main>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,11 +1,7 @@
 "use client";
 
-const ITEMS = [
-  "IDEAS IN MOTION",
-  "ODISHA IN OUR DNA",
-  "BUILD WITHOUT LIMITS",
-  "INNOVATEX 6.0",
-];
+import { DEFAULT_SITE_CONTENT } from "@/lib/live/site-content";
+import { useSiteState } from "@/lib/live/site-state-context";
 
 const SEGMENT = 4; // items per half — the track is duplicated for a seamless loop
 
@@ -15,14 +11,20 @@ const SEGMENT = 4; // items per half — the track is duplicated for a seamless 
  * seamless loop, decorative copy hidden from screen readers.
  */
 export function Marquee() {
+  const { state } = useSiteState();
+  const items = state?.config.siteContent?.marqueeItems?.length
+    ? state.config.siteContent.marqueeItems
+    : DEFAULT_SITE_CONTENT.marqueeItems;
+  const repeatCount = Math.max(SEGMENT * 2, items.length * 2);
+
   return (
     <div aria-hidden className="relative z-10 -my-2 select-none overflow-hidden py-2">
       <div className="sunset-band -ml-[2%] w-[104%] -rotate-[0.6deg] shadow-[0_18px_50px_rgba(225,90,168,0.22)]">
         <div className="marquee-track py-3.5">
           {[0, 1].map((half) => (
             <div key={half} className="flex shrink-0 items-center">
-              {Array.from({ length: SEGMENT * 2 }).map((_, i) => {
-                const label = ITEMS[i % ITEMS.length];
+              {Array.from({ length: repeatCount }).map((_, i) => {
+                const label = items[i % items.length];
                 return (
                   <span key={`${half}-${i}`} className="flex items-center">
                     <span className="whitespace-nowrap px-6 font-display text-sm font-black uppercase tracking-[0.22em] text-white/95 sm:text-base">

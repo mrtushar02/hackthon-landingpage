@@ -1,6 +1,5 @@
 "use client";
 
-import { create } from "zustand";
 import { useSyncExternalStore } from "react";
 
 export type AppView =
@@ -9,12 +8,19 @@ export type AppView =
   | "world"
   | "register"
   | "login"
-  | "participant"
-  | "admin";
+  | "participant";
+
+const PUBLIC_VIEWS: ReadonlySet<string> = new Set<AppView>([
+  "opening",
+  "home",
+  "world",
+  "register",
+  "login",
+  "participant",
+]);
 
 export interface RouteState {
   view: AppView;
-  /** sub-path after the view, e.g. admin tab: "registrations" */
   sub: string;
   params: Record<string, string>;
   path: string;
@@ -24,11 +30,11 @@ function parseHash(hash: string): RouteState {
   const raw = hash.replace(/^#/, "") || "/";
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
-  // the root of the site is the cinematic opening → playable world
-  // The public entry point is the landing page. The playable experience is
-  // still available explicitly at /#/world.
-  const view = (segments[0] ?? "home") as AppView;
-  const sub = segments.slice(1).join("/");
+  const candidate = segments[0] ?? "home";
+  const view: AppView = PUBLIC_VIEWS.has(candidate)
+    ? (candidate as AppView)
+    : "home";
+  const sub = view === candidate ? segments.slice(1).join("/") : "";
   const params: Record<string, string> = {};
   if (queryPart) {
     for (const pair of queryPart.split("&")) {
@@ -59,9 +65,6 @@ function subscribe(cb: () => void) {
     cb();
   };
   window.addEventListener("hashchange", onHash);
-  // Sync the hydrated client snapshot when loading a deep hash route such as
-  // /#/home. Without this initial notification, React can remain on the
-  // server-rendered opening/world view until a second hash change occurs.
   currentRoute = parseHash(window.location.hash);
   cb();
   return () => {
@@ -75,10 +78,7 @@ export function useRoute(): RouteState {
 }
 
 /**
- * Navigate within the single-page application.
- * @param view target view, e.g. "world", "register", "admin"
- * @param sub optional sub path (e.g. admin tab "registrations")
- * @param params optional query params
+ * Navigate within the public single-page application.
  */
 export function navigate(
   view: AppView | "home",

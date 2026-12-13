@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { setParticipantSessionCookie } from "@/lib/participant-auth";
 import {
   generateRecoveryPasscode,
   hashTeamPassword,
@@ -83,21 +84,35 @@ export async function POST(req: NextRequest) {
 
   if (mode === "verify") {
     const password = typeof body.password === "string" ? body.password : "";
-    if (registration.passwordHash) {
-      if (!password) {
-        return NextResponse.json(
-          { ok: false, needsPassword: true, error: "Enter your team portal password." },
-          { status: 401 }
-        );
-      }
-      if (!verifyTeamPassword(password, registration.passwordHash)) {
-        return NextResponse.json(
-          { ok: false, needsPassword: true, error: "Incorrect password. Use Forgot password to recover access." },
-          { status: 401 }
-        );
-      }
+    if (!registration.passwordHash) {
+      return NextResponse.json(
+        {
+          ok: false,
+          needsPassword: false,
+          needsRecovery: true,
+          error:
+            "This team has no portal password set yet. Use Forgot password to verify your team and create a password.",
+        },
+        { status: 401 }
+      );
     }
-    return NextResponse.json({
+    if (!password) {
+      return NextResponse.json(
+        { ok: false, needsPassword: true, error: "Enter your team portal password." },
+        { status: 401 }
+      );
+    }
+    if (!verifyTeamPassword(password, registration.passwordHash)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          needsPassword: true,
+          error: "Incorrect password. Use Forgot password to recover access.",
+        },
+        { status: 401 }
+      );
+    }
+    const res = NextResponse.json({
       ok: true,
       registration: {
         id: registration.id,
@@ -105,9 +120,11 @@ export async function POST(req: NextRequest) {
         name: registration.name,
         email: registration.email,
         teamName: registration.teamName,
-        hasPassword: Boolean(registration.passwordHash),
+        hasPassword: true,
       },
     });
+    setParticipantSessionCookie(res, registration.id, registration.email);
+    return res;
   }
 
   // Self-service password recovery
@@ -142,11 +159,13 @@ export async function POST(req: NextRequest) {
     data: { passwordHash: hashTeamPassword(newPassword) },
   });
 
-  return NextResponse.json({
+  const res = NextResponse.json({
     ok: true,
     reference: registration.reference,
     teamName: registration.teamName,
     email: registration.email,
     message: "Password updated! You can now sign in.",
   });
+  setParticipantSessionCookie(res, registration.id, registration.email);
+  return res;
 }

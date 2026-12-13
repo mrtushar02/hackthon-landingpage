@@ -106,6 +106,8 @@ export interface DuneMustangFooterProps {
   brandHref?: string
   /** Replace the built-in pony roundel. */
   logo?: React.ReactNode
+  /** Optional institutional or host badge aligned beside the brand mark. */
+  brandAccessory?: React.ReactNode
   /** Link columns, top right of the card. */
   columns?: DuneMustangColumn[]
   /** Round social buttons, bottom right of the card. */
@@ -136,6 +138,10 @@ export interface DuneMustangFooterProps {
   height?: string
   /** The least height of landscape kept clear under the card. Defaults to "300px". */
   sceneMinHeight?: string
+  /** Optional backdrop photograph rendered behind the sunset road and glass card. */
+  backgroundImage?: string
+  /** Extra interactive panels rendered inside the frosted footer card. */
+  extraContent?: React.ReactNode
   /** Extra root class names. */
   className?: string
 }
@@ -474,6 +480,29 @@ export function dmfBand(road: DmfSample[], a: number, b: number, upto: number) {
   return "M" + left.join("L") + "L" + right.reverse().join("L") + "Z"
 }
 
+/** Dashed perspective highway centerline along the road spine. */
+export function dmfCenterDashes(road: DmfSample[], upto: number, halfW = 0.018) {
+  if (upto <= 0) return ""
+  const maxS = Math.min(upto, road[road.length - 1].s)
+  let d = ""
+  let cur = 0.35
+  while (cur < maxS) {
+    const p0 = dmfAt(road, cur)
+    const len = Math.max(0.14, Math.min(1.5, p0.Z * 0.11))
+    const end = Math.min(maxS, cur + len)
+    if (end - cur > 0.04) {
+      const p1 = dmfAt(road, end)
+      const l0 = dmfProject(p0.X - p0.nX * halfW, p0.Z - p0.nZ * halfW)
+      const r0 = dmfProject(p0.X + p0.nX * halfW, p0.Z + p0.nZ * halfW)
+      const l1 = dmfProject(p1.X - p1.nX * halfW, p1.Z - p1.nZ * halfW)
+      const r1 = dmfProject(p1.X + p1.nX * halfW, p1.Z + p1.nZ * halfW)
+      d += `M${l0[0].toFixed(1)} ${l0[1].toFixed(1)}L${l1[0].toFixed(1)} ${l1[1].toFixed(1)}L${r1[0].toFixed(1)} ${r1[1].toFixed(1)}L${r0[0].toFixed(1)} ${r0[1].toFixed(1)}Z`
+    }
+    cur += len * 2.2
+  }
+  return d
+}
+
 /**
  * How fast the car covers ground at depth Z, relative to at your feet. A car at
  * constant speed would crawl for ages near the horizon; easing it keeps the far
@@ -543,6 +572,14 @@ export interface DmfWheel {
 export interface DmfCarGeo {
   /** The whole silhouette, filled with the shaded flank tone. */
   hull: number[][]
+  /** Raised rear GT decklid wing. */
+  spoiler: number[][]
+  /** Left & right aerodynamic wing mirrors. */
+  mirrors: number[][][]
+  /** Hood heat-extractor vents flanking the stripes. */
+  vents: number[][][]
+  /** Windshield diagonal specular glint. */
+  screenGlare: number[][]
   /** The front face: bumper, grille surround, bonnet lip. */
   face: number[][]
   /** The bonnet's top surface, from the lip back to the windscreen. */
@@ -558,6 +595,11 @@ export interface DmfCarGeo {
   /** The twin racing stripes down the bonnet. */
   stripeA: number[][]
   stripeB: number[][]
+  /** Roofline racing stripe extensions. */
+  roofStripeA: number[][]
+  roofStripeB: number[][]
+  /** Underglow pool on tarmac. */
+  underglow: number[][]
   /** The contact shadow. */
   shadow: number[][]
   wheels: DmfWheel[]
@@ -579,99 +621,191 @@ export interface DmfCarGeo {
  * Local units: ground at y = 0, up is negative, the car is 47 wide and 35 tall.
  */
 export function dmfCar(dx: number, dy: number): DmfCarGeo {
-  // how far the bend leans the greenhouse, and how much the nose lifts as it nears
-  const side = Math.min(1, Math.abs(dx) * 1.6)
-  // A car does not lean into a bend, it yaws. In a front view that mostly reads
-  // as a whisper of offset, so the shear stays small — push it and the roof
-  // slants off like a hatchback parked on a hill.
-  const shear = Math.sign(dx) * Math.min(2.2, Math.abs(dx) * 2.6)
-  const lift = Math.min(1.4, Math.abs(dy) * 1.7)
-  const back = [-shear * 0.55, -lift]
+  // Clamp turn tangent so the chassis never warps or bends into a parallelogram;
+  // perspective turn depth shows only through rigid rear-haunch peek, wing offset & wheel turn.
+  const yaw = Math.max(-0.85, Math.min(0.85, dx))
+  const side = Math.min(1, Math.abs(yaw) * 1.15)
+  const lift = Math.min(1.3, Math.abs(dy) * 1.1)
+  const back = [-yaw * 2.4, -lift * 1.15]
 
-  const SHOULDER = -24.6
-  const ROOF = -35
+  const SHOULDER = -20.6
+  const ROOF = -29.8
+  // Strictly vertical pitch relief on the greenhouse — zero horizontal shear so A-pillars & roof stay rigid.
   const D = (x: number, y: number): number[] => {
     const h = Math.max(0, SHOULDER - y) / (SHOULDER - ROOF)
-    return [x + shear * h, y - lift * h]
+    return [x, y - lift * 0.25 * h]
   }
 
-  // The whole car in one outline: rocker, flank, fender peak, shoulder,
-  // A-pillar, roof, then back down the other side.
-  const outline = [
-    [-20.2, -4.4],
-    [-22.9, -7.6],
-    [-23.5, -13.6],
-    [-23.3, -19.8],
-    [-22.6, -23.2],
-    [-18.8, -24.6],
-    [-16, -27.4],
-    [-11.2, -34.4],
-    [-9.4, -35],
-    [9.4, -35],
-    [11.2, -34.4],
-    [16, -27.4],
-    [18.8, -24.6],
-    [22.6, -23.2],
-    [23.3, -19.8],
-    [23.5, -13.6],
-    [22.9, -7.6],
-    [20.2, -4.4],
+  // Low, wide S650 / Shelby Mustang Fastback front fascia & greenhouse silhouette (~51.2 wide x 29.8 tall).
+  const faceOutline = [
+    [-23.0, -4.0],
+    [-25.2, -7.8],
+    [-25.6, -13.2],
+    [-24.8, -18.2],
+    [-21.2, -20.6],
+    [21.2, -20.6],
+    [24.8, -18.2],
+    [25.6, -13.2],
+    [25.2, -7.8],
+    [23.0, -4.0],
   ]
-  const hull = outline.map(([x, y]) => D(x, y))
-  // the front face: rocker up to the shoulder, across, and back down
-  const face = outline.slice(0, 6).concat(outline.slice(12)).map(([x, y]) => D(x, y))
 
-  // the bonnet, from the shoulder line back to the base of the windscreen
-  const bonnet = [D(-18.8, -24.6), D(18.8, -24.6), D(16, -27.4), D(-16, -27.4)]
+  // Include subtle rear-quarter haunch peek on the trailing side when curving along the road.
+  const haunchX = back[0] * 0.42
+  const hull = [
+    [-23.0 + Math.min(0, haunchX), -4.0],
+    [-25.6 + Math.min(0, haunchX * 1.1), -12.6],
+    [-24.8 + Math.min(0, haunchX * 0.7), -18.2],
+    [-21.2, -20.6],
+    D(-17.0, -24.0),
+    D(-11.4, -29.2),
+    D(-10.0, -29.8),
+    D(10.0, -29.8),
+    D(11.4, -29.2),
+    D(17.0, -24.0),
+    [21.2, -20.6],
+    [24.8 + Math.max(0, haunchX * 0.7), -18.2],
+    [25.6 + Math.max(0, haunchX * 1.1), -12.6],
+    [23.0 + Math.max(0, haunchX), -4.0],
+  ]
+  const face = faceOutline.map(([x, y]) => [x, y])
 
-  // twin racing stripes, narrowing with the bonnet's perspective
+  // Sculpted long GT hood from front fender shoulder up to the cowl.
+  const bonnet = [
+    [-21.2, -20.6],
+    [21.2, -20.6],
+    D(17.0, -24.0),
+    D(-17.0, -24.0),
+  ]
+
+  // Twin Shelby racing stripes tapering naturally up the bonnet.
   const stripe = (x0: number, x1: number) => [
-    D(x0, -24.5),
-    D(x1, -24.5),
-    D(x1 * 0.855, -27.4),
-    D(x0 * 0.855, -27.4),
+    [x0, -20.55],
+    [x1, -20.55],
+    D(x1 * 0.84, -24.0),
+    D(x0 * 0.84, -24.0),
   ]
 
-  // the greenhouse: a raked windscreen under a thin lit roof
-  const screen = [D(-15, -27.4), D(15, -27.4), D(10.6, -33.8), D(-10.6, -33.8)]
-  const roof = [D(-10.6, -33.8), D(10.6, -33.8), D(9.4, -35), D(-9.4, -35)]
+  // Matching twin stripes across the fastback roof crown.
+  const roofStripe = (x0: number, x1: number) => [
+    D(x0 * 0.68, -29.2),
+    D(x1 * 0.68, -29.2),
+    D(x1 * 0.64, -29.8),
+    D(x0 * 0.64, -29.8),
+  ]
+
+  // Low-drag aerodynamic wing mirrors flanking the A-pillars.
+  const mirrors: number[][][] = [
+    [D(-17.4, -23.6), D(-23.2, -24.5), D(-22.7, -22.5), D(-17.8, -22.3)],
+    [D(17.4, -23.6), D(23.2, -24.5), D(22.7, -22.5), D(17.8, -22.3)],
+  ]
+
+  // Dual functional GT heat-extractor vents flanking the twin stripes.
+  const vents: number[][][] = [
+    [[-12.6, -21.2], [-8.6, -21.2], D(-7.9, -22.8), D(-11.4, -22.8)],
+    [[8.6, -21.2], [12.6, -21.2], D(11.4, -22.8), D(7.9, -22.8)],
+  ]
+
+  // Pedestal carbon rear GT wing peeking cleanly above the rear decklid.
+  const wingShift = back[0] * 0.45
+  const wingLift = -lift * 0.45
+  const spoiler = [
+    [-16.4 + wingShift, -25.4 + wingLift],
+    [16.4 + wingShift, -25.4 + wingLift],
+    [15.4 + wingShift, -26.8 + wingLift],
+    [-15.4 + wingShift, -26.8 + wingLift],
+  ]
+
+  // Raked fastback windscreen + specular glare + thin lit roof.
+  const screen = [D(-16.0, -24.0), D(16.0, -24.0), D(11.4, -29.2), D(-11.4, -29.2)]
+  const screenGlare = [D(-12.6, -24.4), D(-5.8, -24.4), D(-3.2, -28.8), D(-8.0, -28.8)]
+  const roof = [D(-11.4, -29.2), D(11.4, -29.2), D(10.0, -29.8), D(-10.0, -29.8)]
   const cabHull = dmfHull(screen.concat(roof))
 
-  // wheels: a tread face head-on, a rim in profile. The rear pair hides behind
-  // the front one head-on and steps out as the bend widens.
-  // A tyre is a narrow tread seen head-on and a rim in profile — but only ever
-  // a little wider. Let rx grow with the bend and it turns into a black disc
-  // bolted to the fender.
-  const ry = 8.2
-  const rx = 3.1 + 2.3 * side
+  // Subtle side-glass sliver visible only on the trailing flank in turns.
+  const cabSide =
+    Math.abs(yaw) > 0.14
+      ? (() => {
+          const sx = yaw < 0 ? 1 : -1
+          return [
+            D(sx * 16.0, -24.0),
+            D(sx * (17.2 + Math.abs(haunchX) * 0.55), -23.6),
+            D(sx * (12.2 + Math.abs(haunchX) * 0.35), -28.9),
+            D(sx * 11.4, -29.2),
+          ]
+        })()
+      : []
+
+  // Wide low-profile radial tyres planted cleanly on y = 0 tarmac.
+  const ry = 7.4
+  const rx = 3.5 + 2.0 * side
   const wheels: DmfWheel[] = []
   for (const sx of [-1, 1]) {
-    wheels.push({ c: [sx * 19.9, -8.4], rx, ry })
-    wheels.push({ c: [sx * 19.9 + back[0] * 0.5, -8.4 - lift * 0.6], rx: rx * 0.92, ry: ry * 0.94 })
+    wheels.push({ c: [sx * 21.4, -7.4], rx, ry })
+    wheels.push({ c: [sx * 20.8 + back[0] * 0.52, -7.8 - lift * 0.42], rx: rx * 0.92, ry: ry * 0.94 })
   }
 
+  const underglow = dmfHull([
+    [-23.8, -1.2],
+    [23.8, -1.2],
+    [20.8 + back[0] * 0.5, -3.4],
+    [-20.8 + back[0] * 0.5, -3.4],
+  ])
+
   const shadow = dmfHull([
-    [-23.4, -0.5],
-    [23.4, -0.5],
-    [20.4 + back[0], -2.8],
-    [-20.4 + back[0], -2.8],
+    [-26.5, 0.2],
+    [26.5, 0.2],
+    [23.2 + back[0], -3.2],
+    [-23.2 + back[0], -3.2],
   ])
 
   return {
     hull,
+    spoiler,
+    mirrors,
+    vents,
+    screenGlare,
     face,
     bonnet,
     cabHull,
     screen,
     roof,
-    cabSide: [],
-    stripeA: stripe(-5.4, -1.6),
-    stripeB: stripe(1.6, 5.4),
+    cabSide,
+    stripeA: stripe(-5.6, -1.6),
+    stripeB: stripe(1.6, 5.6),
+    roofStripeA: roofStripe(-5.6, -1.6),
+    roofStripeB: roofStripe(1.6, 5.6),
+    underglow,
     shadow,
     wheels,
     back,
     side,
   }
+}
+
+/** One wheel rim + spoke cross path inside the tyre ellipse. */
+export function dmfWheelRimPath(c: number[], rx: number, ry: number) {
+  const irx = rx * 0.62
+  const iry = ry * 0.62
+  let d = ""
+  for (let i = 0; i <= 16; i++) {
+    const a = (i / 16) * Math.PI * 2
+    d += (i ? "L" : "M") + (c[0] + irx * Math.cos(a)).toFixed(2) + " " + (c[1] + iry * Math.sin(a)).toFixed(2)
+  }
+  d += "Z"
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2
+    d += "M" + c[0].toFixed(2) + " " + c[1].toFixed(2) +
+      "L" + (c[0] + irx * Math.cos(a)).toFixed(2) + " " + (c[1] + iry * Math.sin(a)).toFixed(2)
+  }
+  return d
+}
+
+/** Visible performance brake caliper wedge inside a wheel rim. */
+export function dmfWheelCaliperPath(c: number[], rx: number, ry: number) {
+  const crx = rx * 0.42
+  const cry = ry * 0.34
+  return `M ${(c[0] - crx * 0.4).toFixed(2)} ${(c[1] - cry * 0.7).toFixed(2)} L ${(c[0] + crx * 0.7).toFixed(2)} ${(c[1] - cry * 0.3).toFixed(2)} L ${(c[0] + crx * 0.5).toFixed(2)} ${(c[1] + cry * 0.7).toFixed(2)} L ${(c[0] - crx * 0.5).toFixed(2)} ${(c[1] + cry * 0.4).toFixed(2)} Z`
 }
 
 /** One wheel as an SVG path: an ellipse of screen radii rx, ry centred at c. */
@@ -697,23 +831,22 @@ export function dmfEaseOut(t: number) {
 }
 // #endregion
 
-// The road on the ground, [X, Z], from the far crest to past your feet.
+// Sweeping coastal highway [X, Z], from the sunset horizon smoothly down toward bottom center.
 const ROAD_PTS = [
-  [12.6, 27],
-  [8, 12],
-  [4.6, 6],
-  [3.25, 3.65],
-  [1.25, 2.3],
-  [-0.2, 1.5],
-  [-0.5, 0.9],
-  [-0.4, 0.55],
+  [2.4, 20],
+  [2.6, 10],
+  [1.9, 5.2],
+  [0.85, 3.0],
+  [0.05, 1.85],
+  [-0.22, 1.05],
+  [-0.12, 0.55],
 ]
-/** Road width, in ground units. */
-const ROAD_W = 0.86
+/** Generous two-lane highway width, in ground units. */
+const ROAD_W = 1.06
 /** Car size per unit of projected scale (F / Z). */
-const CAR_K = 0.0074
-/** Which side of the road the car keeps to: its right-hand lane, in ground units. */
-const LANE = 0.2
+const CAR_K = 0.0078
+/** Center the Mustang cleanly inside the coastal road ribbon so both edges maintain wide clearance. */
+const LANE = 0.0
 
 type DmfLayerKey = "far" | "mid" | "ground" | "front" | "near"
 
@@ -901,6 +1034,7 @@ export default function DuneMustangFooter({
   name = "Dunehaul",
   brandHref = "#",
   logo,
+  brandAccessory,
   columns = DEFAULT_COLUMNS,
   socials = DEFAULT_SOCIALS,
   copyright,
@@ -916,6 +1050,8 @@ export default function DuneMustangFooter({
   fontFamily = SANS_STACK,
   height = "780px",
   sceneMinHeight = "300px",
+  backgroundImage,
+  extraContent,
   className = "",
 }: DuneMustangFooterProps) {
   const rootRef = React.useRef(null as HTMLElement | null)
@@ -1036,16 +1172,17 @@ export default function DuneMustangFooter({
       paved = upto
       const hw = ROAD_W / 2
       const bands = [
-        [-hw * 1.1, hw * 1.1],
+        [-hw * 1.14, hw * 1.14],
         [-hw, hw],
-        [-hw * 0.9, -hw * 0.86],
-        [hw * 0.86, hw * 0.9],
-        [-hw, -hw * 0.95],
+        [-hw * 0.94, -hw * 0.89],
+        [hw * 0.89, hw * 0.94],
       ]
       bands.forEach((b, i) => {
         const el = roadRefs.current[i]
         if (el) el.setAttribute("d", dmfBand(road, b[0], b[1], upto))
       })
+      const centerEl = roadRefs.current[4]
+      if (centerEl) centerEl.setAttribute("d", dmfCenterDashes(road, upto, 0.018))
     }
 
     const set = (k: keyof DmfPartMap, d: string) => {
@@ -1087,18 +1224,28 @@ export default function DuneMustangFooter({
       let carVisible = false
       if (s >= 0) {
         const p = dmfAt(road, s)
-        const [lx, ly] = dmfProject(p.X + p.nX * LANE, p.Z + p.nZ * LANE)
-        const sc = (DMF_F / p.Z) * CAR_K
+        const lX = p.X + p.nX * LANE
+        const lZ = Math.max(0.2, p.Z + p.nZ * LANE)
+        const [lx, ly] = dmfProject(lX, lZ)
+        const sc = (DMF_F / lZ) * CAR_K
         const since2 = now - revAt.current
-        const bounce = reduced ? 0 : Math.sin(Math.min(1, since2 / 420) * Math.PI) * 2.6
-        const idle = reduced ? 0 : Math.sin(now / 62) * 0.22
-        const fade = Math.min(1, s / 2.5)
-        car.setAttribute("transform", "translate(" + lx.toFixed(2) + " " + ly.toFixed(2) + ") scale(" + sc.toFixed(4) + ")")
+        const bounce = reduced ? 0 : Math.sin(Math.min(1, since2 / 420) * Math.PI) * 2.2
+        const idle = reduced ? 0 : Math.sin(now / 62) * 0.18
+        const rollDeg = reduced ? 0 : Math.max(-2.2, Math.min(2.2, p.dx * 2.4))
+        const fade = Math.min(1, s / 2.2)
+        car.setAttribute(
+          "transform",
+          "translate(" + lx.toFixed(2) + " " + ly.toFixed(2) + ") scale(" + sc.toFixed(4) + ") rotate(" + rollDeg.toFixed(2) + " 0 -6)",
+        )
         car.style.opacity = String(fade)
         const geo = dmfCar(p.dx, p.dy)
         const lift = -bounce + idle
         const up = (q: number[][]) => q.map((v) => [v[0], v[1] + lift])
-        set("shadow", dmfPoly(up(geo.shadow)))
+        set("shadow", dmfPoly(geo.shadow))
+        set("underglow", dmfPoly(geo.underglow))
+        set("spoiler", dmfPoly(up(geo.spoiler)))
+        set("mirrors", geo.mirrors.map((m) => dmfPoly(up(m))).join(""))
+        set("vents", geo.vents.map((v) => dmfPoly(up(v))).join(""))
         set("hull", dmfPoly(up(geo.hull)))
         set("face", dmfPoly(up(geo.face)))
         set("bonnet", dmfPoly(up(geo.bonnet)))
@@ -1106,11 +1253,22 @@ export default function DuneMustangFooter({
         set("stripeB", dmfPoly(up(geo.stripeB)))
         set("cabHull", dmfPoly(up(geo.cabHull)))
         set("screen", dmfPoly(up(geo.screen)))
+        set("screenGlare", dmfPoly(up(geo.screenGlare)))
         set("roof", dmfPoly(up(geo.roof)))
+        set("roofStripeA", dmfPoly(up(geo.roofStripeA)))
+        set("roofStripeB", dmfPoly(up(geo.roofStripeB)))
         set("cabSide", dmfPoly(up(geo.cabSide)))
         set(
           "wheels",
-          geo.wheels.map((wh) => dmfWheelPath([wh.c[0], wh.c[1] + lift], wh.rx, wh.ry)).join(""),
+          geo.wheels.map((wh) => dmfWheelPath([wh.c[0], wh.c[1] + lift * 0.3], wh.rx, wh.ry)).join(""),
+        )
+        set(
+          "rims",
+          geo.wheels.map((wh) => dmfWheelRimPath([wh.c[0], wh.c[1] + lift * 0.3], wh.rx, wh.ry)).join(""),
+        )
+        set(
+          "calipers",
+          geo.wheels.map((wh) => dmfWheelCaliperPath([wh.c[0], wh.c[1] + lift * 0.3], wh.rx, wh.ry)).join(""),
         )
         const face = parts.details
         if (face) face.setAttribute("transform", "translate(0 " + lift.toFixed(2) + ")")
@@ -1260,18 +1418,29 @@ export default function DuneMustangFooter({
           "--dmf-max": maxWidth,
           "--dmf-scene-min": sceneMinHeight,
           "--dmf-sans": fontFamily,
-          background: "linear-gradient(180deg, " + c.sky[0] + " 0%, " + c.sky[0] + " 22%, " + c.sky[1] + " 62%)",
+          background: backgroundImage
+            ? "#070811"
+            : "linear-gradient(180deg, " + c.sky[0] + " 0%, " + c.sky[0] + " 22%, " + c.sky[1] + " 62%)",
         } as React.CSSProperties
       }
     >
       <style>{DMF_CSS}</style>
 
+      {backgroundImage ? (
+        <div className="dmf-bg-wrap" aria-hidden="true">
+          <img src={backgroundImage} alt="" loading="lazy" decoding="async" className="dmf-bg-photo" />
+          <div className="dmf-bg-scrim" />
+        </div>
+      ) : null}
+
       <div ref={sceneRef} className="dmf-scene" aria-hidden="true">
-        <div
-          className="dmf-glow"
-          style={{ background: "radial-gradient(closest-side, " + c.glow + ", transparent)" }}
-        />
-        {c.night ? (
+        {!backgroundImage ? (
+          <div
+            className="dmf-glow"
+            style={{ background: "radial-gradient(closest-side, " + c.glow + ", transparent)" }}
+          />
+        ) : null}
+        {!backgroundImage && c.night ? (
           <div className="dmf-stars">
             {stars.map((st, i) => (
               <i
@@ -1291,6 +1460,7 @@ export default function DuneMustangFooter({
         ) : null}
 
         {LAYERS.map((L, li) => {
+          if (backgroundImage && li !== 2) return null
           const col = layerColors[li]
           return (
             <div key={L.key} className={"dmf-layer dmf-layer-" + L.key} style={{ "--dmf-i": li } as React.CSSProperties}>
@@ -1347,7 +1517,7 @@ export default function DuneMustangFooter({
                         </g>
                       ))
                     : null}
-                  {L.domes.map((d, di) => (
+                  {!backgroundImage && L.domes.map((d, di) => (
                     <g key={di}>
                       <path d={dmfDomePath(d)} fill={"url(#" + g("d" + li) + ")"} />
                       <path d={dmfCrestPath(d)} fill="none" stroke={col[0]} strokeWidth={1.5 + li * 0.5} strokeLinecap="round" opacity={c.night ? 0.35 : 0.7} />
@@ -1397,11 +1567,11 @@ export default function DuneMustangFooter({
                         </filter>
                       </defs>
                       <g mask={"url(#" + g("mask") + ")"}>
-                        <path ref={(el) => { roadRefs.current[0] = el }} fill={c.roadShade} opacity={c.night ? 0.6 : 0.32} />
+                        <path ref={(el) => { roadRefs.current[0] = el }} fill={c.roadShade} opacity={c.night ? 0.65 : 0.36} />
                         <path ref={(el) => { roadRefs.current[1] = el }} fill={"url(#" + g("road") + ")"} />
-                        <path ref={(el) => { roadRefs.current[2] = el }} fill={c.roadEdge} opacity="0.75" />
-                        <path ref={(el) => { roadRefs.current[3] = el }} fill={c.roadEdge} opacity="0.75" />
-                        <path ref={(el) => { roadRefs.current[4] = el }} fill="#fff" opacity={c.night ? 0.08 : 0.35} />
+                        <path ref={(el) => { roadRefs.current[2] = el }} fill={c.roadEdge} opacity="0.82" />
+                        <path ref={(el) => { roadRefs.current[3] = el }} fill={c.roadEdge} opacity="0.82" />
+                        <path ref={(el) => { roadRefs.current[4] = el }} fill={c.car.trim} opacity={c.night ? 0.45 : 0.6} />
                       </g>
                       {Array.from({ length: 10 }, (_, i) => (
                         <circle
@@ -1419,26 +1589,41 @@ export default function DuneMustangFooter({
                         {/* headlamps, only at night or on a rev */}
                         <path
                           ref={(el) => { partRefs.current.beams = el }}
-                          d="M-17 -18 L-56 52 L56 52 L17 -18 Z"
+                          d="M-20 -16 L-64 58 L64 58 L20 -16 Z"
                           fill={"url(#" + g("beam") + ")"}
                           style={{ opacity: 0, mixBlendMode: "screen" }}
                         />
-                        <path ref={(el) => { partRefs.current.shadow = el }} fill={c.roadShade} opacity="0.45" filter={"url(#" + g("soft") + ")"} />
+                        <path ref={(el) => { partRefs.current.shadow = el }} fill={c.roadShade} opacity="0.52" filter={"url(#" + g("soft") + ")"} />
+                        <path ref={(el) => { partRefs.current.underglow = el }} fill={c.accent} opacity="0.34" filter={"url(#" + g("soft") + ")"} />
                         <path ref={(el) => { partRefs.current.wheels = el }} fill={c.car.wheel} />
+                        <path ref={(el) => { partRefs.current.calipers = el }} fill={c.accent} opacity="0.9" />
+                        <path
+                          ref={(el) => { partRefs.current.rims = el }}
+                          fill="none"
+                          stroke={c.car.trim}
+                          strokeWidth="0.7"
+                          strokeOpacity="0.65"
+                        />
+                        <path ref={(el) => { partRefs.current.spoiler = el }} fill={c.car.wheel} opacity="0.95" />
+                        <path ref={(el) => { partRefs.current.mirrors = el }} fill={c.car.body} />
                         <path ref={(el) => { partRefs.current.hull = el }} fill={c.car.bodySide} />
                         <path ref={(el) => { partRefs.current.face = el }} fill={"url(#" + g("paint") + ")"} />
                         <path ref={(el) => { partRefs.current.bonnet = el }} fill={c.car.bodyTop} />
-                        <path ref={(el) => { partRefs.current.stripeA = el }} fill={c.car.stripe} opacity="0.95" />
-                        <path ref={(el) => { partRefs.current.stripeB = el }} fill={c.car.stripe} opacity="0.95" />
+                        <path ref={(el) => { partRefs.current.stripeA = el }} fill={c.car.stripe} opacity="0.96" />
+                        <path ref={(el) => { partRefs.current.stripeB = el }} fill={c.car.stripe} opacity="0.96" />
+                        <path ref={(el) => { partRefs.current.vents = el }} fill={c.car.grille} opacity="0.88" />
                         <path ref={(el) => { partRefs.current.cabHull = el }} fill={c.car.bodySide} />
                         <path ref={(el) => { partRefs.current.roof = el }} fill={c.car.bodyTop} />
+                        <path ref={(el) => { partRefs.current.roofStripeA = el }} fill={c.car.stripe} opacity="0.92" />
+                        <path ref={(el) => { partRefs.current.roofStripeB = el }} fill={c.car.stripe} opacity="0.92" />
                         <path ref={(el) => { partRefs.current.cabSide = el }} fill={"url(#" + g("glass") + ")"} />
                         <path ref={(el) => { partRefs.current.screen = el }} fill={"url(#" + g("glass") + ")"} />
+                        <path ref={(el) => { partRefs.current.screenGlare = el }} fill="#ffffff" opacity="0.16" />
                         <g ref={(el) => { partRefs.current.details = el }}>
                           <CarFace colors={c.car} />
                           <path
                             ref={(el) => { partRefs.current.flare = el }}
-                            d="M-19 -21 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 M9.8 -21 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0"
+                            d="M-24.8 -16.8 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 M15.6 -16.8 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0"
                             fill={c.car.lights}
                             filter={"url(#" + g("soft") + ")"}
                             style={{ opacity: 0 }}
@@ -1468,36 +1653,48 @@ export default function DuneMustangFooter({
               {logo ?? <CarMark />}
               <span>{name}</span>
             </a>
-            <div className="dmf-cols">
-              {columns.map((col, ci) => (
-                <nav className="dmf-col" key={col.title} aria-label={col.title}>
-                  <h3 className="dmf-r" style={{ "--d": 1 + ci } as React.CSSProperties}>
-                    {col.title}
-                  </h3>
-                  <ul>
-                    {col.links.map((l, li) => (
-                      <li key={l.label} className="dmf-r" style={{ "--d": 1.6 + ci + li * 0.45 } as React.CSSProperties}>
-                        <a
-                          className="dmf-link"
-                          href={l.href || "#"}
-                          onClick={
-                            l.onClick
-                              ? (e) => {
-                                  e.preventDefault()
-                                  l.onClick?.()
-                                }
-                              : undefined
-                          }
-                        >
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
-            </div>
+            {brandAccessory ? (
+              <div className="dmf-r" style={{ "--d": 0.6 } as React.CSSProperties}>
+                {brandAccessory}
+              </div>
+            ) : null}
+            {columns.length ? (
+              <div className="dmf-cols">
+                {columns.map((col, ci) => (
+                  <nav className="dmf-col" key={col.title} aria-label={col.title}>
+                    <h3 className="dmf-r" style={{ "--d": 1 + ci } as React.CSSProperties}>
+                      {col.title}
+                    </h3>
+                    <ul>
+                      {col.links.map((l, li) => (
+                        <li key={l.label} className="dmf-r" style={{ "--d": 1.6 + ci + li * 0.45 } as React.CSSProperties}>
+                          <a
+                            className="dmf-link"
+                            href={l.href || "#"}
+                            onClick={
+                              l.onClick
+                                ? (e) => {
+                                    e.preventDefault()
+                                    l.onClick?.()
+                                  }
+                                : undefined
+                            }
+                          >
+                            {l.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ))}
+              </div>
+            ) : null}
           </div>
+          {extraContent ? (
+            <div className="dmf-extra dmf-r" style={{ "--d": 3.5 } as React.CSSProperties}>
+              {extraContent}
+            </div>
+          ) : null}
           <div className="dmf-rule" />
           <div className="dmf-bar">
             <p className="dmf-r" style={{ "--d": 4.5 } as React.CSSProperties}>
@@ -1540,38 +1737,103 @@ export default function DuneMustangFooter({
 function CarFace({ colors }: { colors: DuneMustangCarColors }) {
   return (
     <g>
-      {/* front splitter */}
-      <path d="M-18.6 -5 H18.6 L16.8 -3 H-16.8 Z" fill={colors.wheel} opacity="0.85" />
-      {/* lower intake */}
-      <path d="M-14.4 -10.8 H14.4 L13.2 -6.4 Q13 -5.4 12 -5.4 H-12 Q-13 -5.4 -13.2 -6.4 Z" fill={colors.grille} />
-      {/* fog lamps in the intake corners */}
-      <ellipse cx="-11.6" cy="-8.2" rx="1.6" ry="1.1" fill={colors.lights} opacity="0.5" />
-      <ellipse cx="11.6" cy="-8.2" rx="1.6" ry="1.1" fill={colors.lights} opacity="0.5" />
-      {/* lamp housings */}
-      <rect x="-22" y="-23.2" width="7.4" height="7" rx="2.2" fill={colors.grille} />
-      <rect x="14.6" y="-23.2" width="7.4" height="7" rx="2.2" fill={colors.grille} />
-      {/* the grille mouth */}
-      <path d="M-13.6 -22.6 H13.6 L12.8 -15.4 Q12.6 -14.2 11.4 -14.2 H-11.4 Q-12.6 -14.2 -12.8 -15.4 Z" fill={colors.grille} />
-      {/* mesh, barely there */}
-      <g stroke={colors.trim} strokeOpacity="0.1" strokeWidth="0.5">
-        <path d="M-12.8 -20.4 H12.8" />
-        <path d="M-12.6 -18.2 H12.6" />
-        <path d="M-12.4 -16.2 H12.4" />
+      {/* aggressive wide carbon front splitter + side canard winglets */}
+      <path d="M-24.2 -3.8 H24.2 L22.4 -1.9 H-22.4 Z" fill={colors.wheel} opacity="0.96" />
+      <path d="M-25.2 -6.0 L-23.0 -3.8 L-22.4 -2.4 L-25.6 -3.5 Z" fill={colors.wheel} />
+      <path d="M25.2 -6.0 L23.0 -3.8 L22.4 -2.4 L25.6 -3.5 Z" fill={colors.wheel} />
+      <path d="M-22.0 -2.4 H22.0" stroke={colors.trim} strokeWidth="0.48" opacity="0.72" />
+
+      {/* lower cooling air dam + surround */}
+      <path d="M-16.8 -10.2 H16.8 L15.2 -5.0 Q14.8 -4.2 13.5 -4.2 H-13.5 Q-14.8 -4.2 -15.2 -5.0 Z" fill={colors.grille} />
+      <path
+        d="M-16.8 -10.2 H16.8 L15.2 -5.0 Q14.8 -4.2 13.5 -4.2 H-13.5 Q-14.8 -4.2 -15.2 -5.0 Z"
+        fill="none"
+        stroke={colors.trim}
+        strokeWidth="0.4"
+        opacity="0.35"
+      />
+      {/* GT center radar/aero slat + badge bar inside lower intake */}
+      <rect x="-6.4" y="-8.2" width="12.8" height="2.0" rx="0.6" fill={colors.bodySide} opacity="0.72" />
+      <rect x="-3.8" y="-7.6" width="7.6" height="0.9" rx="0.4" fill={colors.trim} opacity="0.82" />
+
+      {/* vertical corner brake-cooling aero curtains */}
+      <path d="M-24.0 -12.6 L-19.6 -12.6 L-18.4 -5.8 L-22.6 -5.8 Z" fill={colors.grille} opacity="0.92" />
+      <path d="M24.0 -12.6 L19.6 -12.6 L18.4 -5.8 L22.6 -5.8 Z" fill={colors.grille} opacity="0.92" />
+
+      {/* corner fog projector lamps */}
+      <circle cx="-21.0" cy="-8.2" r="1.45" fill={colors.lights} opacity="0.82" />
+      <circle cx="-21.0" cy="-8.2" r="0.65" fill="#ffffff" />
+      <circle cx="21.0" cy="-8.2" r="1.45" fill={colors.lights} opacity="0.82" />
+      <circle cx="21.0" cy="-8.2" r="0.65" fill="#ffffff" />
+
+      {/* smoked angular S650 headlamp housings */}
+      <path d="M-25.0 -19.6 L-15.4 -18.8 L-15.6 -13.6 L-24.6 -14.8 Z" fill={colors.grille} />
+      <path d="M25.0 -19.6 L15.4 -18.8 L15.6 -13.6 L24.6 -14.8 Z" fill={colors.grille} />
+
+      {/* wide hexagonal Mustang shark-nose upper grille + metallic surround */}
+      <path d="M-14.6 -19.2 H14.6 L13.4 -12.0 Q13.0 -11.0 11.6 -11.0 H-11.6 Q-13.0 -11.0 -13.4 -12.0 Z" fill={colors.grille} />
+      <path
+        d="M-14.6 -19.2 H14.6 L13.4 -12.0 Q13.0 -11.0 11.6 -11.0 H-11.6 Q-13.0 -11.0 -13.4 -12.0 Z"
+        fill="none"
+        stroke={colors.trim}
+        strokeWidth="0.65"
+        strokeOpacity="0.54"
+      />
+      {/* hexagonal honeycomb mesh pattern */}
+      <g stroke={colors.trim} strokeOpacity="0.18" strokeWidth="0.45">
+        <path d="M-14.0 -17.4 H14.0" />
+        <path d="M-13.8 -15.6 H13.8" />
+        <path d="M-13.5 -13.8 H13.5" />
+        <path d="M-13.2 -12.2 H13.2" />
+        <path d="M-10.2 -19.0 L-9.2 -11.2" />
+        <path d="M-5.2 -19.0 L-4.5 -11.2" />
+        <path d="M5.2 -19.0 L4.5 -11.2" />
+        <path d="M10.2 -19.0 L9.2 -11.2" />
       </g>
-      {/* the pony, front and centre */}
-      <g transform="translate(-4.6 -20.4) scale(0.38)">
+
+      {/* signature galloping Pony emblem in bright metallic sheen */}
+      <g transform="translate(-4.6 -17.8) scale(0.39)">
         <PonyMark fill={colors.lights} />
       </g>
-      {/* tri-bar daytime lamps, three per side */}
+
+      {/* slanted iconic Mustang Tri-Bar DRLs + glowing HID projector core */}
       {[-1, 1].map((s) => (
-        <g key={s} transform={"translate(" + s * 18.3 + " 0)"}>
-          {[-2.3, 0, 2.3].map((o) => (
-            <rect key={o} x={o - 0.68} y={-22.6} width="1.36" height="5.8" rx="0.68" fill={colors.lights} />
+        <g key={s} transform={`translate(${s * 20.2} 0)`}>
+          {/* outer amber turn-signal marker */}
+          <rect
+            x={s > 0 ? 3.2 : -4.1}
+            y={-18.6}
+            width="0.9"
+            height="3.0"
+            rx="0.45"
+            fill="#ff8a3d"
+            opacity="0.92"
+          />
+          {/* main HID projector eye */}
+          <circle cx={s * -2.2} cy={-16.8} r="1.6" fill={colors.lights} />
+          <circle cx={s * -2.2} cy={-16.8} r="0.78" fill="#ffffff" />
+          {/* three slanted LED signature bars */}
+          {[-2.1, 0, 2.1].map((o) => (
+            <rect
+              key={o}
+              x={o - 0.55}
+              y={-19.2}
+              width="1.1"
+              height="4.8"
+              rx="0.55"
+              fill={colors.lights}
+              transform={`rotate(${s * 12} ${o} -16.8)`}
+            />
           ))}
         </g>
       ))}
-      {/* bonnet shut line */}
-      <path d="M-18.2 -24.2 H18.2" stroke={colors.bodySide} strokeWidth="0.5" opacity="0.4" />
+
+      {/* sculpted bumper creases, bonnet shut line & power bulge highlights */}
+      <path d="M-20.8 -20.4 H20.8" stroke={colors.bodySide} strokeWidth="0.6" opacity="0.5" />
+      <path d="M-17.2 -11.6 Q-18.6 -8.8 -18.2 -5.6" fill="none" stroke={colors.bodyTop} strokeWidth="0.45" opacity="0.5" />
+      <path d="M17.2 -11.6 Q18.6 -8.8 18.2 -5.6" fill="none" stroke={colors.bodyTop} strokeWidth="0.45" opacity="0.5" />
+      {/* subtle windshield wipers resting above bonnet cowl */}
+      <path d="M-13.6 -23.8 L-2.6 -24.1 M2.6 -24.1 L13.6 -23.8" stroke={colors.wheel} strokeWidth="0.65" opacity="0.72" />
     </g>
   )
 }
@@ -1673,15 +1935,24 @@ type DuneMustangSocialNameMap = { [K in DuneMustangSocialIcon]: string }
 type DuneMustangPaletteOverrides = Partial<Omit<DuneMustangPalette, "car">> & { car?: Partial<DuneMustangCarColors> }
 type DmfPartMap = {
   shadow?: SVGPathElement | null
+  underglow?: SVGPathElement | null
   beams?: SVGPathElement | null
   wheels?: SVGPathElement | null
+  rims?: SVGPathElement | null
+  calipers?: SVGPathElement | null
+  spoiler?: SVGPathElement | null
+  mirrors?: SVGPathElement | null
+  vents?: SVGPathElement | null
   hull?: SVGPathElement | null
   face?: SVGPathElement | null
   bonnet?: SVGPathElement | null
   stripeA?: SVGPathElement | null
   stripeB?: SVGPathElement | null
+  roofStripeA?: SVGPathElement | null
+  roofStripeB?: SVGPathElement | null
   cabHull?: SVGPathElement | null
   screen?: SVGPathElement | null
+  screenGlare?: SVGPathElement | null
   roof?: SVGPathElement | null
   cabSide?: SVGPathElement | null
   details?: SVGGElement | null
@@ -1694,7 +1965,15 @@ const DMF_CSS = `
   width: 100%; overflow: hidden; isolation: isolate; color: var(--dmf-ink);
   font-family: var(--dmf-sans); -webkit-font-smoothing: antialiased;
 }
-.dmf-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dmf-bg-wrap { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.dmf-bg-photo {
+  width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center bottom; display: block;
+}
+.dmf-bg-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #070811 0%, rgba(7, 8, 17, 0.48) 18%, rgba(7, 8, 17, 0.14) 55%, rgba(7, 8, 17, 0.34) 100%);
+}
+.dmf-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .dmf-glow {
   position: absolute; left: 50%; top: 30%; width: 120%; height: 46%; transform: translateX(-50%);
   opacity: 0; transition: opacity 2.4s ease;
@@ -1726,16 +2005,20 @@ const DMF_CSS = `
 .dmf-in .dmf-shrub { transform: none; }
 
 .dmf-wrap {
-  position: relative; z-index: 2; padding: clamp(28px, 6vw, 76px) 16px 0;
+  position: relative; z-index: 2; padding: clamp(20px, 3.6vw, 44px) 16px 0;
 }
 .dmf-card {
   position: relative; width: 100%; max-width: var(--dmf-max); margin: 0 auto;
-  background: var(--dmf-card); border-radius: 22px; padding: clamp(22px, 3vw, 30px) clamp(20px, 3vw, 30px) clamp(18px, 2.4vw, 22px);
-  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 0 0 1px rgba(60, 30, 10, .05), 0 30px 60px -32px rgba(120, 50, 10, .38), 0 12px 24px -18px rgba(120, 50, 10, .2);
+  background: var(--dmf-card); border-radius: 18px; padding: clamp(14px, 2vw, 20px) clamp(16px, 2.2vw, 22px) clamp(12px, 1.8vw, 16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 60px -32px rgba(0, 0, 0, .55), 0 12px 24px -18px rgba(0, 0, 0, .35);
   opacity: 0; transform: translateY(28px) scale(.985);
   transition: opacity .9s ease .2s, transform 1.2s cubic-bezier(.16,1,.3,1) .2s;
 }
-.dmf-night .dmf-card { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 70px -30px rgba(0,0,0,.7); }
+.dmf-night .dmf-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 1px rgba(255,255,255,.06), 0 30px 70px -30px rgba(0,0,0,.65); }
+.dmf-extra { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dmf-line); }
 .dmf-in .dmf-card { opacity: 1; transform: none; }
 .dmf-r {
   opacity: 0; transform: translateY(10px); filter: blur(4px);
@@ -1768,15 +2051,15 @@ const DMF_CSS = `
 .dmf-link:hover { color: var(--dmf-ink); transform: translateX(2px); }
 .dmf-link:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
 .dmf-rule {
-  height: 1px; margin: clamp(24px, 3.4vw, 34px) 0 clamp(16px, 2vw, 18px); background: var(--dmf-line);
+  height: 1px; margin: 12px 0 10px; background: var(--dmf-line);
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s cubic-bezier(.16,1,.3,1) .7s;
 }
 .dmf-in .dmf-rule { transform: none; }
-.dmf-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.dmf-bar p { margin: 0; font-size: 12.5px; color: var(--dmf-muted); }
-.dmf-social { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dmf-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dmf-bar p { margin: 0; font-size: 11.5px; color: var(--dmf-muted); }
+.dmf-social { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .dmf-social a {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   color: var(--dmf-ink); border: 1px solid var(--dmf-line); background: var(--dmf-card); outline: none;
   box-shadow: 0 1px 2px rgba(60, 30, 10, .06);
   transition: background .3s ease, color .3s ease, border-color .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;

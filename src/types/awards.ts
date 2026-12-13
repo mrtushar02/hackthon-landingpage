@@ -6,8 +6,8 @@
  * the centralized awards configuration in `@/lib/content/awards-data`.
  */
 
-/** Placement on the podium. 1 = champion, 2 = first runners-up, 3 = second runners-up. */
-export type AwardRank = 1 | 2 | 3;
+/** Placement on the podium. 1 = champion (winners), 2 = first runners-up. */
+export type AwardRank = 1 | 2;
 
 /**
  * How an award is decided.

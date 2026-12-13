@@ -15,6 +15,14 @@ import { tracks } from "@/lib/content/event-data";
 
 export const ADMIN_TOKEN_KEY = "ix6_admin_token";
 
+export function navigateAdminTab(tab: string) {
+  if (typeof window === "undefined") return;
+  const next = `#/${tab}`;
+  if (window.location.hash !== next) {
+    window.location.hash = next;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* API                                                                 */
 /* ------------------------------------------------------------------ */
@@ -35,6 +43,7 @@ export async function apiFetch<T>(
       token = null;
     }
     res = await fetch(url, {
+      credentials: "include",
       ...init,
       headers: {
         ...(init?.body ? { "Content-Type": "application/json" } : {}),

@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Globe, Instagram, Linkedin, Mail, Pause, Play } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import IDCardLanyard from '@/components/ui/id-card-lanyard';
 import { eventConfig } from '@/lib/content/event-data';
-import { departments, type CrewDepartment, type CrewMember } from './data';
+import { DEFAULT_SITE_CONTENT } from '@/lib/live/site-content';
+import { useSiteState } from '@/lib/live/site-state-context';
+import { buildCrewDepartments, type CrewDepartment, type CrewMember } from './data';
 import styles from './showcase.module.css';
 
 const icons = {instagram:Instagram, linkedin:Linkedin, github:Github, email:Mail, website:Globe};
 
-function poseScenes(element: HTMLElement, position: number) {
-  element.style.setProperty('--journey', String(position / 9));
+function poseScenes(element: HTMLElement, position: number, maxIndex = 9) {
+  const denom = Math.max(1, maxIndex);
+  element.style.setProperty('--journey', String(position / denom));
   element.querySelectorAll<HTMLElement>('[data-crew-layer]').forEach(layer => {
     const distance = Number(layer.dataset.crewLayer) - position;
-    // Only the current department is mounted. Fade out before switching sides.
-    const weight = Math.max(0, Math.min(1, (0.5 - Math.abs(distance)) / 0.16));
+    // Keep the active stage readable even if scrolling stops between scenes.
+    const weight = Math.max(.82, 1 - Math.abs(distance) ** 2 * .72);
     layer.style.setProperty('--scene-x', `${distance * 12}%`);
     layer.style.setProperty('--scene-z', `${-Math.abs(distance) * 100}px`);
     layer.style.setProperty('--scene-turn', `${-distance * 10}deg`);
@@ -31,10 +34,9 @@ function SocialLinks({member}:{member:CrewMember}) {
 }
 
 export function StageAssembly({department, highlighted, highlight, open}:{department:CrewDepartment;highlighted:string|null;highlight:(id:string|null)=>void;open:(member:CrewMember)=>void}) {
-  // The podium art is a 1254² image: its walkable top face occupies y≈600–680
-  // of the source. At 120% width / 15.7% top that lands at stage y 720–794, so
-  // feet at 748 sit squarely on it instead of hovering over the back lip.
-  const footY = 748;
+  // Ground figures cleanly onto the podium surface while keeping generous top headroom
+  // (~14%+) inside the 1000x930 stage so heads are never clipped at any zoom.
+  const footY = 772;
   return <div className={styles.stage} aria-label={`${department.title} character stage`}>
     <div aria-hidden="true" className={styles.deptType}>{department.title}</div>
     <div className={styles.floorShadow}/>
@@ -42,9 +44,10 @@ export function StageAssembly({department, highlighted, highlight, open}:{depart
     <div key={department.id} className={styles.characters}>
       {department.members.map((member,index)=>{
         const a=member.alignment;
-        const height=720*a.scaleCorrection, width=height*a.width/a.height;
+        const height=605*a.scaleCorrection, width=height*a.width/a.height;
         const x=department.members.length===1?500:index===0?338:662;
-        const left=x-width*a.footAnchorX, top=footY-height*a.footAnchorY+a.verticalOffset;
+        const left=x-width*a.footAnchorX;
+        const top=Math.max(118, footY-height*a.footAnchorY+a.verticalOffset);
         return <div key={member.id}>
           <div className={styles.castClip} aria-hidden="true"><div className={styles.castShadow} style={{left:`${left/10}%`,top:`${footY/9.3}%`,width:`${width/10}%`,height:`${height/9.3}%`,maskImage:`url("${member.image}")`}}/></div>
           {a.feet.map((foot,i)=><span key={i} aria-hidden="true" className={styles.contactShadow} style={{left:`${(left+foot.x*width)/10}%`,top:`${(top+foot.y*height)/9.3}%`}}/>)}
@@ -58,27 +61,35 @@ export function StageAssembly({department, highlighted, highlight, open}:{depart
 }
 
 export function CrewShowcase() {
+  const { state } = useSiteState();
+  const cs = state?.config.siteContent?.crewsSection ?? DEFAULT_SITE_CONTENT.crewsSection;
+  const departments = useMemo(() => buildCrewDepartments(cs.members), [cs.members]);
+
   const track=useRef<HTMLDivElement>(null), viewport=useRef<HTMLDivElement>(null), activeRef=useRef(0);
   const positionRef=useRef(0), pointerFrame=useRef(0);
   const opener=useRef<HTMLElement|null>(null);
   const [active,setActive]=useState(0), [pinned,setPinned]=useState(false);
   const [ambientPaused,setAmbientPaused]=useState(false), [visible,setVisible]=useState(false);
   const [highlighted,setHighlighted]=useState<string|null>(null), [profile,setProfile]=useState<CrewMember|null>(null);
-  const department=departments[active];
+  const safeActive = Math.min(active, Math.max(0, departments.length - 1));
+  const department=departments[safeActive] ?? departments[0];
   const cardMember=department.members.find(m=>m.id===highlighted) ?? department.members[0];
+  const maxIndex = Math.max(1, departments.length - 1);
   useEffect(()=>{
-    const media=window.matchMedia('(min-width: 1000px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)');
+    const media=window.matchMedia('(min-width: 900px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)');
     let raf=0;
     const update=()=>{
       raf=0;
       const el=track.current, stage=viewport.current;
       if(!el||!stage||!media.matches) return;
-      const progress=Math.max(0,Math.min(1,-el.getBoundingClientRect().top/(el.offsetHeight-stage.offsetHeight)));
-      const target=progress*9;
+      const range = el.offsetHeight - stage.offsetHeight;
+      if(range <= 0) return;
+      const progress=Math.max(0,Math.min(1,-el.getBoundingClientRect().top/range));
+      const target=progress*maxIndex;
       const position=Math.abs(target-positionRef.current)<.002?target:positionRef.current+(target-positionRef.current)*.18;
       const candidate=Math.round(position);
       positionRef.current=position;
-      poseScenes(stage,position);
+      poseScenes(stage,position,maxIndex);
       if(candidate!==activeRef.current){activeRef.current=candidate;setActive(candidate);setHighlighted(null);}
       if(position!==target)raf=requestAnimationFrame(update);
     };
@@ -88,10 +99,10 @@ export function CrewShowcase() {
     mode();
     const resize=new ResizeObserver(scroll);if(track.current)resize.observe(track.current);
     return ()=>{media.removeEventListener('change',mode);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);resize.disconnect();cancelAnimationFrame(raf);};
-  },[]);
+  },[maxIndex]);
   useEffect(()=>{
-    if(viewport.current) poseScenes(viewport.current, pinned ? positionRef.current : active);
-  },[active,pinned]);
+    if(viewport.current) poseScenes(viewport.current, pinned ? positionRef.current : safeActive, maxIndex);
+  },[safeActive,pinned,maxIndex]);
   useEffect(()=>{
     const element=viewport.current;if(!element)return;
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
@@ -116,26 +127,23 @@ export function CrewShowcase() {
     return ()=>{images.length=0;};
   },[active]);
   const navigate=(index:number)=>{
-    const i=Math.max(0,Math.min(9,index));
+    const i=Math.max(0,Math.min(maxIndex,index));
     if(pinned&&track.current&&viewport.current){
       const top=window.scrollY+track.current.getBoundingClientRect().top;
       // Direct jumps avoid cycling through unwanted departments on marker clicks.
-      window.scrollTo({top:top+(i/9)*(track.current.offsetHeight-viewport.current.offsetHeight),behavior:'instant'});
+      window.scrollTo({top:top+(i/maxIndex)*(track.current.offsetHeight-viewport.current.offsetHeight),behavior:'instant'});
     }
     positionRef.current=i;activeRef.current=i;setActive(i);setHighlighted(null);
-    if(viewport.current)poseScenes(viewport.current,i);
+    if(viewport.current)poseScenes(viewport.current,i,maxIndex);
   };
   const open=(member:CrewMember)=>{opener.current=document.activeElement as HTMLElement;setProfile(member);};
   const skip=()=>{const next=document.getElementById('crew-patrons');next?.scrollIntoView({behavior:'instant',block:'start'});next?.focus({preventScroll:true});};
   return <>
     <div ref={track} className={styles.track} data-pinned={pinned}>
       <div ref={viewport} className={styles.viewport} data-ambient={visible&&!ambientPaused} onPointerMove={aim} onPointerLeave={resetAim} style={{'--accent':department.accent} as CSSProperties}>
-        <div className={styles.world} aria-hidden="true">
-          <div className={styles.sky}/><div className={styles.sun}/>
-          <img className={styles.skyline} src="/assets/crew/scenery/skyline.svg" alt="" loading="lazy"/>
-          <img className={styles.palmLeft} src="/assets/crew/scenery/palm.svg" alt="" loading="lazy"/>
-          <img className={styles.palmRight} src="/assets/crew/scenery/palm.svg" alt="" loading="lazy"/>
-          <div className={styles.water}/><div className={styles.boardwalk}/><div className={styles.searchlight}/>
+        <div className={styles.world} data-reversed={active%2===1} aria-hidden="true">
+          <div className={styles.bay}/>
+          <div className={styles.haze}/>
         </div>
         <header className={styles.header}>
           <div><p className={styles.eyebrow}>09 / THE PEOPLE BEHIND THE EVENT</p><h2 id="team-title">THE CREW.<span>BEHIND THE CHAOS.</span></h2></div>
@@ -171,7 +179,7 @@ export function CrewShowcase() {
                 idNumber={cardMember.id}
                 validThru="12/2027"
                 site={eventConfig.socials.website}
-                linkedinUrl={eventConfig.socials.linkedin}
+                linkedinUrl={cardMember.socials.find((s) => s.kind === 'linkedin')?.url ?? eventConfig.socials.linkedin}
                 instagramUrl={eventConfig.socials.instagram}
                 photoUrl={cardMember.image}
                 accent={department.accent}
@@ -179,11 +187,11 @@ export function CrewShowcase() {
             </div>
           </article>
         </div>
-        <nav className={styles.navigation} aria-label="Crew departments" onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();navigate(active+(e.key==='ArrowRight'?1:-1));}if(e.key==='Home'){e.preventDefault();navigate(0);}if(e.key==='End'){e.preventDefault();navigate(9);}}}>
-          <span className={styles.index} aria-live="polite">{String(active+1).padStart(2,'0')} <small>/ 10</small></span>
-          <button className={styles.arrow} disabled={active===0} onClick={()=>navigate(active-1)} aria-label="Previous department"><ChevronLeft size={18}/></button>
-          <div className={styles.rail}>{departments.map((d,i)=><button key={d.id} onClick={()=>navigate(i)} aria-label={`Scene ${i+1}: ${d.title}`} aria-current={active===i?'step':undefined} title={d.title}><span data-complete={i<=active}/></button>)}</div>
-          <button className={styles.arrow} disabled={active===9} onClick={()=>navigate(active+1)} aria-label="Next department"><ChevronRight size={18}/></button>
+        <nav className={styles.navigation} aria-label="Crew departments" onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();navigate(safeActive+(e.key==='ArrowRight'?1:-1));}if(e.key==='Home'){e.preventDefault();navigate(0);}if(e.key==='End'){e.preventDefault();navigate(maxIndex);}}}>
+          <span className={styles.index} aria-live="polite">{String(safeActive+1).padStart(2,'0')} <small>/ {String(departments.length).padStart(2,'0')}</small></span>
+          <button className={styles.arrow} disabled={safeActive===0} onClick={()=>navigate(safeActive-1)} aria-label="Previous department"><ChevronLeft size={18}/></button>
+          <div className={styles.rail}>{departments.map((d,i)=><button key={d.id} onClick={()=>navigate(i)} aria-label={`Scene ${i+1}: ${d.title}`} aria-current={safeActive===i?'step':undefined} title={d.title}><span data-complete={i<=safeActive}/></button>)}</div>
+          <button className={styles.arrow} disabled={safeActive===maxIndex} onClick={()=>navigate(safeActive+1)} aria-label="Next department"><ChevronRight size={18}/></button>
           <button className={styles.skip} onClick={skip}>SKIP SHOWCASE <ArrowUpRight size={15}/></button>
         </nav>
       </div>

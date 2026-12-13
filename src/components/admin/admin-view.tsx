@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 import { toast } from "sonner";
-import { useRoute, navigate } from "@/lib/router";
 import { useSiteState } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import {
@@ -38,7 +37,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
-import { ADMIN_TOKEN_KEY } from "./utils";
+import { ADMIN_TOKEN_KEY, navigateAdminTab } from "./utils";
 import { useRegistrationsData } from "./hooks";
 import { LoginScreen } from "./login-screen";
 import { GdDialog } from "./glass-primitives";
@@ -157,8 +156,8 @@ const NAV_ITEMS: NavItem[] = [
     label: "Settings",
     short: "Settings",
     icon: Settings,
-    description: "Event configuration summary and demo database reset utilities.",
-    prompt: "Review configuration or reset demo data.",
+    description: "Edit all site texts, images, cards, places, people, QR, footer & backups.",
+    prompt: "Edit site content, images, cards, people, or places.",
   },
 ];
 
@@ -355,8 +354,13 @@ function PendingNotificationsDialog({
 /* Admin view                                                          */
 /* ------------------------------------------------------------------ */
 
+function readAdminTabFromHash(): AdminTab {
+  if (typeof window === "undefined") return "overview";
+  const seg = window.location.hash.replace(/^#\/?/, "").split("/")[0]?.split("?")[0] ?? "";
+  return NAV_ITEMS.some((n) => n.id === seg) ? (seg as AdminTab) : "overview";
+}
+
 export function AdminView() {
-  const route = useRoute();
   const { state, connected } = useSiteState();
   const [token, setToken] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
@@ -366,6 +370,10 @@ export function AdminView() {
       return null;
     }
   });
+  const [authStatus, setAuthStatus] = useState<"checking" | "authenticated" | "unauthenticated">(
+    "checking"
+  );
+  const [tab, setTab] = useState<AdminTab>(readAdminTabFromHash);
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "dark";
     try {
@@ -381,10 +389,55 @@ export function AdminView() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const tab: AdminTab = NAV_ITEMS.some((n) => n.id === route.sub)
-    ? (route.sub as AdminTab)
-    : "overview";
   const currentItem = NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0];
+
+  useEffect(() => {
+    const syncTab = () => setTab(readAdminTabFromHash());
+    syncTab();
+    window.addEventListener("hashchange", syncTab);
+    return () => window.removeEventListener("hashchange", syncTab);
+  }, []);
+
+  // Verify admin session strictly with the server on mount — prevents URL or forged localStorage bypass
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        let storedToken: string | null = null;
+        try {
+          storedToken = window.localStorage.getItem(ADMIN_TOKEN_KEY);
+        } catch {
+          storedToken = null;
+        }
+        const res = await fetch("/api/admin/login", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+        });
+        const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+        if (cancelled) return;
+        if (res.ok && json?.ok) {
+          setAuthStatus("authenticated");
+          return;
+        }
+      } catch {
+        // fail closed below
+      }
+      if (!cancelled) {
+        try {
+          window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+        } catch {
+          // ignore
+        }
+        setToken(null);
+        setAuthStatus("unauthenticated");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => {
@@ -413,6 +466,7 @@ export function AdminView() {
         // ignore storage failure
       }
       setToken(null);
+      setAuthStatus("unauthenticated");
       toast.error("Admin session expired — please sign in again.");
     };
     window.addEventListener("ix6-admin-unauthorized", onUnauthorized);
@@ -437,7 +491,7 @@ export function AdminView() {
   // Subtle GSAP spatial entrance on tab switch (respects reduced motion)
   useEffect(() => {
     const layer = contentRef.current;
-    if (!layer || !token) return;
+    if (!layer || authStatus !== "authenticated") return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -468,31 +522,49 @@ export function AdminView() {
       }
     }, layer);
     return () => ctx.revert();
-  }, [tab, token]);
+  }, [tab, authStatus]);
 
   function goTab(next: AdminTab) {
     setMenuOpen(false);
-    navigate("admin", next);
+    setTab(next);
+    navigateAdminTab(next);
   }
 
   function handleLogout() {
-    if (token) {
-      void fetch("/api/admin/login", {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
-    }
+    void fetch("/api/admin/login", {
+      method: "DELETE",
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }).catch(() => {});
     try {
       window.localStorage.removeItem(ADMIN_TOKEN_KEY);
     } catch {
       // storage unavailable — nothing to clear
     }
     setToken(null);
+    setAuthStatus("unauthenticated");
     toast.message("Signed out of the admin console.");
   }
 
+  /* Verifying server session (fail-closed) */
+  if (authStatus === "checking") {
+    return (
+      <div
+        className="gd-app flex min-h-screen items-center justify-center p-4"
+        data-theme={theme}
+      >
+        <div className="gd-stage px-8 py-6 text-center">
+          <p className="font-hud text-xs font-semibold tracking-[0.3em] uppercase opacity-75">
+            INNOVATEX 6.0 · Organizer Auth
+          </p>
+          <p className="mt-2 text-sm opacity-80">Verifying server session...</p>
+        </div>
+      </div>
+    );
+  }
+
   /* Auth gate */
-  if (!token) {
+  if (authStatus !== "authenticated") {
     return (
       <>
         <LoginScreen
@@ -505,6 +577,7 @@ export function AdminView() {
               // storage unavailable — keep in memory for the session
             }
             setToken(newToken);
+            setAuthStatus("authenticated");
             toast.success("Welcome back — admin console unlocked.");
           }}
         />
@@ -572,7 +645,7 @@ export function AdminView() {
             <button
               type="button"
               className="gd-pill-action"
-              onClick={() => navigate("home")}
+              onClick={() => window.location.assign("/")}
               aria-label="Back to site"
             >
               <ArrowLeft aria-hidden="true" />
@@ -669,7 +742,7 @@ export function AdminView() {
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
-                      navigate("home");
+                      window.location.assign("/");
                     }}
                     className="glass-chip flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ivory/75"
                   >

@@ -54,6 +54,8 @@ export interface Sponsor {
   website?: string;
   description: string;
   placeholder: boolean;
+  /** Optional custom emblem / institutional logo URL. */
+  logoUrl?: string;
   /**
    * Generated monogram mark shown on the partner card. These are original
    * typographic marks, not official trademarks — swap in real logo files
@@ -205,8 +207,8 @@ export const eventConfig = {
   prizePool: "₹2,00,000",
   organizerLine: "Organized by the GIET innovation community",
   socials: {
-    whatsapp: "https://wa.me/916371850005",
-    instagram: "https://www.instagram.com/innovatex_5.0_giet",
+    whatsapp: "https://chat.whatsapp.com/JkV3nAseOgCDFCzicxZAI8?s=cl&p=a&iam=2",
+    instagram: "https://www.instagram.com/innovatex_6.0_giet?avpt=MWQ2c3Vycm44a3Fxag==",
     linkedin: "https://www.linkedin.com/company/giet-hackathon-club-baniatangi/",
     website: "https://giet.edu.in/",
   },
@@ -379,32 +381,33 @@ export const prizes: Prize[] = [
     id: "winner",
     title: "Winner",
     amount: null,
-    category: "Every Theme",
-    benefits: ["Top project from each theme crowned as Winner"],
+    category: "1st Prize",
+    benefits: ["Champion team across INNOVATEX 6.0"],
     sponsor: null,
-    accent: "#ff9b58",
+    accent: "#ffc857",
   },
   {
     id: "first-runners-up",
     title: "1st Runners Up",
     amount: null,
-    category: "Every Theme",
-    benefits: ["Outstanding second-best project from every theme"],
+    category: "2nd Prize",
+    benefits: ["1st Runners-Up team across INNOVATEX 6.0"],
     sponsor: null,
-    accent: "#e15aa8",
-  },
-  {
-    id: "second-runners-up",
-    title: "2nd Runners Up",
-    amount: null,
-    category: "Overall",
-    benefits: ["Third-best team across the event"],
-    sponsor: null,
-    accent: "#8d47e8",
+    accent: "#b9c7e8",
   },
 ];
 
 export const sponsors: Sponsor[] = [
+  {
+    id: "sp0",
+    name: "GIET",
+    category: "Host Institution",
+    website: "https://giet.edu.in/",
+    description: "Gandhi Institute for Education & Technology, Bhubaneswar.",
+    placeholder: false,
+    logo: { monogram: "GIET", shape: "crest" },
+    logoUrl: "/images/giet-logo.png",
+  },
   {
     id: "sp1",
     name: "IIC",
@@ -575,8 +578,8 @@ export const contactChannels: ContactChannel[] = [
   {
     id: "instagram",
     label: "Instagram",
-    value: "@innovatex_5.0_giet",
-    href: "https://www.instagram.com/innovatex_5.0_giet",
+    value: "@innovatex_6.0_giet",
+    href: "https://www.instagram.com/innovatex_6.0_giet?avpt=MWQ2c3Vycm44a3Fxag==",
     icon: "instagram",
     accent: "#e15aa8",
   },

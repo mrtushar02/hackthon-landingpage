@@ -10,6 +10,7 @@ import {
   normalizeScheduleItems,
   normalizeSponsors,
 } from "@/lib/live/site-state";
+import { normalizeSiteContent } from "@/lib/live/site-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -109,6 +110,21 @@ export async function PATCH(req: NextRequest) {
           { status: 400 }
         );
       }
+      const rawLogoUrl = (item as Record<string, unknown>).logoUrl;
+      if (typeof rawLogoUrl === "string" && rawLogoUrl.trim().length > 0) {
+        const cleanUrl = rawLogoUrl.trim();
+        const valid =
+          cleanUrl.length <= 380_000 &&
+          (/^https?:\/\//i.test(cleanUrl) ||
+            /^\/[a-zA-Z0-9/_\-.%]+$/.test(cleanUrl) ||
+            /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,[a-zA-Z0-9+/=]+$/i.test(cleanUrl));
+        if (!valid) {
+          return NextResponse.json(
+            { ok: false, error: "Partner logo must be a valid image upload (under 350 KB) or http(s) URL." },
+            { status: 400 }
+          );
+        }
+      }
     }
     data.sponsorsJson = JSON.stringify({
       configured: true,
@@ -125,6 +141,12 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Contact email is invalid." }, { status: 400 });
     }
     data.eventSettingsJson = JSON.stringify(normalizeEventSettings(body.eventSettings));
+  }
+  if ("siteContent" in body) {
+    if (!body.siteContent || typeof body.siteContent !== "object" || Array.isArray(body.siteContent)) {
+      return NextResponse.json({ ok: false, error: "Invalid site content payload." }, { status: 400 });
+    }
+    data.siteContentJson = JSON.stringify(normalizeSiteContent(body.siteContent));
   }
   await getConfigRow();
   await db.siteConfig.update({ where: { id: "singleton" }, data });

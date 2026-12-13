@@ -24,25 +24,22 @@ import type {
   Team,
 } from "@/types/awards";
 
-/** Podium accent ramp — gold / silver / rose, matched to the supplied podium art. */
-const RANK_ACCENTS: Record<1 | 2 | 3, { accent: string; accentSoft: string }> = {
+/** Podium accent ramp — gold & silver, matched to the 2-tier winners podium. */
+const RANK_ACCENTS: Record<1 | 2, { accent: string; accentSoft: string }> = {
   1: { accent: "#ffc857", accentSoft: "#ff9b58" },
   2: { accent: "#b9c7e8", accentSoft: "#7fd4e0" },
-  3: { accent: "#ff7aa8", accentSoft: "#e15aa8" },
 };
 
 /** Cash-card headline and badge copy per placement. */
-const RANK_COPY: Record<1 | 2 | 3, { title: string; badge: string }> = {
+const RANK_COPY: Record<1 | 2, { title: string; badge: string }> = {
   1: { title: "1ST PRIZE", badge: "CHAMPION TEAM" },
   2: { title: "2ND PRIZE", badge: "1ST RUNNERS UP" },
-  3: { title: "3RD PRIZE", badge: "2ND RUNNERS UP" },
 };
 
 /** Source prize id for each podium placement, in `prizes` order. */
-const RANK_SOURCE_ID: Record<1 | 2 | 3, string> = {
+const RANK_SOURCE_ID: Record<1 | 2, string> = {
   1: "winner",
   2: "first-runners-up",
-  3: "second-runners-up",
 };
 
 /** Short theme labels used by the leaderboard chips and the theme selector. */
@@ -64,9 +61,9 @@ export const awardThemes: AwardTheme[] = tracks
 
 /**
  * Podium awards, derived from the official `prizes` list so the eligibility
- * rules stay identical to the rest of the site.
+ * rules stay identical to the rest of the site (Winners & Runners Up only).
  */
-export const podiumAwards: Award[] = ([1, 2, 3] as const).map((rank) => {
+export const podiumAwards: Award[] = ([1, 2] as const).map((rank) => {
   const source = prizes.find((prize) => prize.id === RANK_SOURCE_ID[rank]);
   const accents = RANK_ACCENTS[rank];
   return {

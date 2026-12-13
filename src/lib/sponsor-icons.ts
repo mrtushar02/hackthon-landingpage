@@ -1,5 +1,6 @@
 import {
   Award,
+  BadgeCheck,
   Building2,
   Code2,
   Cpu,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 export const SPONSOR_ICON_OPTIONS: { name: string; label: string; icon: LucideIcon }[] = [
+  { name: "Brand", label: "Brand Crest", icon: BadgeCheck },
   { name: "Handshake", label: "Partner", icon: Handshake },
   { name: "Cpu", label: "AI / Tech", icon: Cpu },
   { name: "Globe", label: "Global", icon: Globe },

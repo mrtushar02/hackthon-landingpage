@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { WelcomeDrive } from "./welcome-drive";
 import dynamic from "next/dynamic";
 import { useRoute } from "@/lib/router";
 import { SiteStateProvider } from "@/lib/live/site-state-context";
 import { ButterflyMark } from "@/components/shell/butterfly-mark";
 import { GlobalVideoBackground } from "@/components/shell/global-video-background";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 
 function ViewLoader() {
   return (
@@ -46,13 +48,22 @@ const ParticipantPage = dynamic(
   { ssr: false, loading: () => <ViewLoader /> }
 );
 
-const AdminView = dynamic(
-  () => import("@/components/admin/admin-view").then((m) => m.AdminView),
-  { ssr: false, loading: () => <ViewLoader /> }
-);
+const subscribe = () => () => {};
 
 export function Shell() {
   const route = useRoute();
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const [seen, setSeen] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try { return sessionStorage.getItem("ix-welcome") === "seen"; }
+    catch { return false; }
+  });
+  const welcome = mounted && (route.view === "opening" || (route.view === "home" && !seen));
+  function enter() {
+    try { sessionStorage.setItem("ix-welcome", "seen"); } catch {}
+    setSeen(true);
+    if (route.view === "opening") window.location.hash = "/home";
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -60,18 +71,18 @@ export function Shell() {
 
   return (
     <SiteStateProvider>
-      {/* One frame-sequence instance for public/world routes; admin uses a clean normal background. */}
-      {route.view !== "admin" && <GlobalVideoBackground />}
-      <div className="relative z-10">
+      {!mounted && <div className="fixed inset-0 z-[9999] bg-black" />}
+      {!["register", "login", "participant"].includes(route.view) && <GlobalVideoBackground />}
+      {welcome && <WelcomeDrive onEnter={enter} />}
+      <div inert={welcome} className="relative z-10">
         {/* the site root is the public landing page */}
-        {route.view === "opening" && <HomePage />}
-        {route.view === "home" && <HomePage />}
+        {(route.view === "opening" || route.view === "home") && <HomePage />}
         {route.view === "world" && <WorldView />}
         {route.view === "register" && <RegistrationPage />}
         {route.view === "login" && <LoginPage />}
         {route.view === "participant" && <ParticipantPage />}
-        {route.view === "admin" && <AdminView />}
       </div>
+      <SonnerToaster theme="dark" position="bottom-right" />
     </SiteStateProvider>
   );
 }

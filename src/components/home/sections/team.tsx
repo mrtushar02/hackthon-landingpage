@@ -1,12 +1,18 @@
 "use client";
 
+import { useLayoutEffect, useRef } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { patrons } from '@/lib/content/event-data';
 import { SectionContainer } from '../shared';
 import { CrewShowcase } from './crew/showcase';
 
 export function Team() {
-  return <section id="team" tabIndex={-1} aria-labelledby="team-title" className="outline-none">
+  const section = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    section.current?.scrollIntoView({behavior:'instant',block:'start'});
+    section.current?.focus({preventScroll:true});
+  }, []);
+  return <section ref={section} id="team" tabIndex={-1} aria-labelledby="team-title" className="outline-none">
     <CrewShowcase/>
     <div id="crew-patrons" tabIndex={-1} className="relative bg-[#130f21] py-14 text-ivory outline-none">
       <SectionContainer>

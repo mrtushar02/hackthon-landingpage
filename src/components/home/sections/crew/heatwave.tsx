@@ -1735,13 +1735,17 @@ const createWorld = async (
     // The cast
     for (const [index, actor] of actors.entries()) {
       const spot: Placement = isTall ? cast[index].place.tall : cast[index].place.wide
-      const scale = spot.height
+      // Space the cast in camera coordinates so staggered depths don't bunch up the outer pairs.
+      const halfWidth = halfWidthAt(spot.z)
+      const spacing = Math.min(halfWidth * 1.76 / cast.length, 3.1 * (rest.eye.z - spot.z) / 29)
+      const x = isTall ? spot.x : (index - (cast.length - 1) / 2) * spacing
+      const scale = isTall ? spot.height : Math.min(spot.height, spacing * 2.95)
 
       actor.height = scale
       actor.mesh.scale.setScalar(scale)
       actor.groundY = DECK_TOP - scale * (1 - (cast[index].footAnchorY ?? 1))
-      actor.mesh.position.set(spot.x, actor.groundY, spot.z)
-      actor.contacts.position.set(spot.x, DECK_TOP + 0.008, spot.z)
+      actor.mesh.position.set(x, actor.groundY, spot.z)
+      actor.contacts.position.set(x, DECK_TOP + 0.008, spot.z)
       actor.contacts.scale.set(scale, 1, scale)
     }
   }

@@ -1,0 +1,321 @@
+/* Parallax 3D Coverflow Cards Carousel — adapted from CodePen Parallax 3D Cards Carousel (Swiper.js) */
+
+.p3d-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 4px 16px;
+}
+
+.p3d-swiper {
+  width: 100%;
+  padding: 18px 14px 36px !important;
+  overflow: visible !important;
+}
+
+.p3d-swiper .swiper-wrapper {
+  align-items: center;
+}
+
+.p3d-parallax-bg {
+  position: absolute;
+  inset: -25% -15%;
+  width: 140%;
+  height: 150%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 42% at 24% 44%, rgba(255, 30, 156, 0.16), transparent 68%),
+    radial-gradient(ellipse 44% 46% at 76% 56%, rgba(38, 73, 255, 0.18), transparent 68%),
+    radial-gradient(ellipse 38% 36% at 50% 50%, rgba(168, 85, 247, 0.12), transparent 72%);
+  filter: blur(28px);
+}
+
+.p3d-slide {
+  position: relative;
+  max-width: 248px;
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  background-color: rgba(110, 110, 128, 0.34);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+  border-radius: 12px;
+  padding: 6px;
+  margin: 0;
+  cursor: grab;
+  user-select: none;
+  text-wrap: pretty;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.68);
+}
+
+.p3d-slide:active {
+  cursor: grabbing;
+}
+
+.p3d-slide::before {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 54px;
+  height: 54px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.78);
+  border-right: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 0 0 12px 0;
+  content: "";
+  pointer-events: none;
+  transition: width 0.32s ease, height 0.32s ease, border-color 0.32s ease;
+}
+
+.p3d-slide::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 54px;
+  height: 54px;
+  border-top: 1px solid rgba(255, 255, 255, 0.78);
+  border-left: 1px dashed rgba(255, 255, 255, 0.78);
+  border-radius: 12px 0 0 0;
+  content: "";
+  pointer-events: none;
+  transition: width 0.32s ease, height 0.32s ease, border-color 0.32s ease;
+}
+
+.p3d-slide:hover,
+.p3d-slide.swiper-slide-active {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 30, 156, 0.6),
+    rgba(246, 32, 255, 0.52),
+    rgba(151, 35, 255, 0.52),
+    rgba(65, 37, 255, 0.56),
+    rgba(38, 73, 255, 0.6)
+  );
+}
+
+.p3d-slide:hover::before,
+.p3d-slide:hover::after {
+  width: 112px;
+  height: 112px;
+}
+
+.p3d-popout {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(165deg, rgba(12, 13, 24, 0.88), rgba(7, 8, 16, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.p3d-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.35;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 16, 28, 0.85);
+}
+
+.p3d-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.p3d-media-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 77, 157, 0.25), rgba(38, 73, 255, 0.22));
+  font-size: 2rem;
+  font-weight: 900;
+  color: #f6f5f2;
+}
+
+.p3d-crest-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  background: rgba(10, 12, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #f6f5f2;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.p3d-crest-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.p3d-crest-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.p3d-title {
+  font-size: clamp(0.95rem, 1.05vw, 1.08rem);
+  font-weight: 850;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
+  color: #ffffff;
+}
+
+.p3d-subtitle {
+  font-size: 0.76rem;
+  line-height: 1.28;
+  font-weight: 700;
+  font-style: italic;
+  margin: 0 0 8px 0;
+  background: linear-gradient(90deg, #ff9b58, #ff5aa8 55%, #8bb4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.p3d-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin: 0 0 11px 0;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+.p3d-caption p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(242, 240, 234, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.p3d-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #06070d;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.45s ease, border-color 0.45s ease !important;
+}
+
+.p3d-action::after {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff1e9c, #2649ff);
+  content: "";
+  z-index: -1;
+  transition: right 0.45s ease;
+}
+
+.p3d-action:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.p3d-action:hover::after {
+  right: 0;
+}
+
+.p3d-action svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.35s ease;
+}
+
+.p3d-action:hover svg {
+  transform: translateX(4px);
+}
+
+.p3d-swiper .swiper-scrollbar {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 22px auto 0 !important;
+  width: min(420px, 78%) !important;
+  height: 6px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+}
+
+.p3d-swiper .swiper-scrollbar-drag {
+  background: linear-gradient(90deg, #ff1e9c, #8d47e8, #2649ff) !important;
+  border-radius: 999px !important;
+  cursor: grab;
+}
+
+.p3d-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.p3d-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6f5f2;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.p3d-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: scale(1.06);
+}

@@ -36,11 +36,10 @@ import { useRegistrationsData } from "../hooks";
 import { apiFetch, errorMessage } from "../utils";
 import { PageHeader } from "../page-header";
 
-const RANKS = [1, 2, 3] as const;
+const RANKS = [1, 2] as const;
 const RANK_NAMES: Record<number, string> = {
   1: "Champion",
   2: "1st Runners Up",
-  3: "2nd Runners Up",
 };
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
